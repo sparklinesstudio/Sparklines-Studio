@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { Upload, Download, FileJson } from "lucide-react";
 import { AdminHeader } from "./AdminHeader";
+import { isBlogFolder } from "@/lib/blog/taxonomy";
 import type { BlogInput } from "@/lib/blog/types";
 type Entry = {
   post: BlogInput;
@@ -12,6 +13,7 @@ type Entry = {
 const template = {
   title: "Your article title",
   slug: "your-article-title",
+  folder: "seo" as const,
   contentHtml: "<h2>Introduction</h2><p>Write your article here.</p>",
   metaTitle: "",
   metaDescription: "",
@@ -19,8 +21,8 @@ const template = {
   imageAlt: "",
   authorName: "Sparklines Studio",
   authorBio: "",
-  categories: ["Blog"],
-  status: "draft",
+  categories: ["Guides"],
+  status: "draft" as const,
   scheduledAt: null,
 };
 export function BulkBlogImport() {
@@ -62,6 +64,7 @@ export function BulkBlogImport() {
           const post = {
             ...template,
             ...raw,
+            folder: isBlogFolder(raw.folder) ? raw.folder : "seo",
             contentHtml: raw.contentHtml || raw.content || "",
             status: "draft",
             scheduledAt: null,

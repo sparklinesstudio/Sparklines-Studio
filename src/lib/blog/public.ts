@@ -1,30 +1,46 @@
 import "server-only";
-import { researchPosts } from "@/data/research";
-import { researchPostRedirects } from "@/data/research/redirects";
-import { findBlog, listBlogs, listBlogSitemapEntries } from "./store";
+import { blogConfigured, blogDatabase, findBlog, listBlogs, listBlogSitemapEntries } from "./store";
+import { DEFAULT_SUBCATEGORIES_BY_FOLDER, type BlogFolder } from "./taxonomy";
 import type { BlogPost } from "./types";
 
-const researchBySlug = new Map(researchPosts.map(post => [post.slug, post]));
-const isResearchSlug = (slug: string) => researchBySlug.has(slug) || Object.hasOwn(researchPostRedirects, slug);
-
-export async function listPublicBlogs() {
-  const existing = await listBlogs().catch(() => []);
-  return [...researchPosts, ...existing.filter(post => !isResearchSlug(post.slug))];
+export async function listPublicBlogs(folder?: BlogFolder) {
+  return listBlogs(false, folder).catch(() => []);
 }
 
-export async function findPublicBlog(slug: string) {
-  const canonicalSlug = Object.hasOwn(researchPostRedirects, slug) ? researchPostRedirects[slug] : slug;
-  return researchBySlug.get(canonicalSlug) ?? findBlog(slug);
+export async function listPublicSubcategories(folder: BlogFolder, posts: BlogPost[] = []): Promise<string[]> {
+  const defaults = DEFAULT_SUBCATEGORIES_BY_FOLDER[folder];
+  const fromPosts = posts.flatMap((p) => p.categories);
+  if (!blogConfigured()) {
+    return [...new Set([...defaults, ...fromPosts])];
+  }
+  try {
+    const db = await blogDatabase();
+    const entries = await db
+      .collection("blogTaxonomy")
+      .find({ kind: "subcategory", folder })
+      .toArray();
+    return [...new Set([...defaults, ...entries.map((e) => String(e.name)), ...fromPosts])];
+  } catch {
+    return [...new Set([...defaults, ...fromPosts])];
+  }
+}
+
+export async function findPublicBlog(slug: string, folder?: BlogFolder) {
+  return findBlog(slug, false, folder);
 }
 
 export async function relatedPublicBlogs(post: BlogPost) {
-  const posts = researchBySlug.has(post.slug) ? researchPosts : await listPublicBlogs();
-  const candidates = posts.filter(item => item.id !== post.id);
-  const sameTopic = (item: BlogPost) => item.categories.some(category => post.categories.includes(category));
-  return [...candidates.filter(sameTopic), ...candidates.filter(item => !sameTopic(item))].slice(0, 3);
+  const posts = await listPublicBlogs();
+  const candidates = posts.filter((item) => item.id !== post.id);
+  const sameFolder = (item: BlogPost) => item.folder === post.folder;
+  const sameTopic = (item: BlogPost) => item.categories.some((category) => post.categories.includes(category));
+  return [
+    ...candidates.filter((item) => sameFolder(item) && sameTopic(item)),
+    ...candidates.filter((item) => sameFolder(item) && !sameTopic(item)),
+    ...candidates.filter((item) => !sameFolder(item)),
+  ].slice(0, 3);
 }
 
 export async function listPublicBlogSitemapEntries() {
-  const existing = (await listBlogSitemapEntries()).filter(post => !isResearchSlug(post.slug));
-  return [...researchPosts.map(post => ({ slug: post.slug, lastModified: new Date(post.updatedAt) })), ...existing];
+  return listBlogSitemapEntries();
 }

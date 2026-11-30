@@ -6,10 +6,19 @@ import { AdminHeader } from "./AdminHeader";
 import { uploadBlogImage } from "./RichTextEditor";
 import VaphersEditor from "./VaphersEditor";
 import { siteConfig } from "@/config/site";
+import {
+  BLOG_FOLDERS,
+  DEFAULT_BLOG_FOLDER,
+  DEFAULT_SUBCATEGORIES_BY_FOLDER,
+  getBlogFolderMeta,
+  type BlogFolder,
+} from "@/lib/blog/taxonomy";
 import type { BlogInput, BlogPost } from "@/lib/blog/types";
+
 const empty: BlogInput = {
   title: "",
   slug: "",
+  folder: DEFAULT_BLOG_FOLDER,
   contentHtml: "<p></p>",
   metaTitle: "",
   metaDescription: "",
@@ -21,6 +30,21 @@ const empty: BlogInput = {
   status: "draft",
   scheduledAt: null,
 };
+
+type TaxonomyState = {
+  authors: string[];
+  subcategoriesByFolder: Record<BlogFolder, string[]>;
+};
+
+const initialTaxonomy: TaxonomyState = {
+  authors: ["Sparklines Studio"],
+  subcategoriesByFolder: {
+    "video-marketing": [...DEFAULT_SUBCATEGORIES_BY_FOLDER["video-marketing"]],
+    seo: [...DEFAULT_SUBCATEGORIES_BY_FOLDER.seo],
+    "paid-ads": [...DEFAULT_SUBCATEGORIES_BY_FOLDER["paid-ads"]],
+  },
+};
+
 export function BlogEditor({ post }: { post?: BlogPost }) {
   const router = useRouter();
   const [form, setForm] = useState<BlogInput>(() =>
@@ -45,13 +69,11 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     [savedSlug, setSavedSlug] = useState(post?.slug || ""),
     [mobile, setMobile] = useState(false),
     [sourceMode, setSourceMode] = useState(false);
-  const [taxonomy, setTaxonomy] = useState<{
-    authors: string[];
-    categories: string[];
-  }>({ authors: ["Sparklines Studio"], categories: [] });
+  const [taxonomy, setTaxonomy] = useState<TaxonomyState>(initialTaxonomy);
   const [newAuthor, setNewAuthor] = useState(""),
     [newCategory, setNewCategory] = useState("");
   const coverRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     const guard = (e: BeforeUnloadEvent) => {
       if (dirty) e.preventDefault();
@@ -59,20 +81,26 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
+
   useEffect(() => {
     fetch("/api/admin/blog-taxonomy")
       .then(async (r) => {
         const data = await r.json();
         if (!r.ok) throw new Error(data.error);
-        setTaxonomy(data);
+        setTaxonomy({
+          authors: data.authors ?? ["Sparklines Studio"],
+          subcategoriesByFolder: data.subcategoriesByFolder ?? initialTaxonomy.subcategoriesByFolder,
+        });
       })
       .catch((e) => setError(e.message));
   }, []);
+
   const update = <K extends keyof BlogInput>(key: K, value: BlogInput[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
     setDirty(true);
     setNotice("");
   };
+
   const save = async () => {
     setBusy(true);
     setError("");
@@ -106,7 +134,8 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
       setBusy(false);
     }
   };
-  const addTerm = async (kind: "author" | "category") => {
+
+  const addTerm = async (kind: "author" | "subcategory") => {
     const name = (kind === "author" ? newAuthor : newCategory).trim();
     if (!name) return;
     setBusy(true);
@@ -115,23 +144,29 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
       const r = await fetch("/api/admin/blog-taxonomy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind, name }),
+        body: JSON.stringify(
+          kind === "author" ? { kind, name } : { kind, folder: form.folder, name },
+        ),
       });
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
-      setTaxonomy((t) => ({
-        ...t,
-        [kind === "author" ? "authors" : "categories"]: [
-          ...new Set([
-            ...t[kind === "author" ? "authors" : "categories"],
-            name,
-          ]),
-        ],
-      }));
       if (kind === "author") {
+        setTaxonomy((t) => ({
+          ...t,
+          authors: [...new Set([...t.authors, name])],
+        }));
         update("authorName", name);
         setNewAuthor("");
       } else {
+        setTaxonomy((t) => ({
+          ...t,
+          subcategoriesByFolder: {
+            ...t.subcategoriesByFolder,
+            [form.folder]: [
+              ...new Set([...(t.subcategoriesByFolder[form.folder] ?? []), name]),
+            ],
+          },
+        }));
         update("categories", [...new Set([...form.categories, name])]);
         setNewCategory("");
       }
@@ -141,6 +176,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
       setBusy(false);
     }
   };
+
   const dateValue = form.scheduledAt
     ? new Date(
         new Date(form.scheduledAt).getTime() -
@@ -149,31 +185,32 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
         .toISOString()
         .slice(0, 16)
     : "";
-  const categories = [...new Set([...taxonomy.categories, ...form.categories])];
+
+  const folderSubcategories = [
+    ...new Set([
+      ...(taxonomy.subcategoriesByFolder[form.folder] ??
+        DEFAULT_SUBCATEGORIES_BY_FOLDER[form.folder]),
+      ...form.categories,
+    ]),
+  ];
+
   const words = form.contentHtml
     .replace(/<[^>]*>/g, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
+
   return (
     <>
       <AdminHeader />
       <main className="publishing-editor">
-        <div className="publishing-editor-top">
-          <Link href="/admin/blogs">← All posts</Link>
-          <span>
-            {dirty
-              ? "Unsaved changes"
-              : savedSlug
-                ? "All changes saved"
-                : "New post"}
-          </span>
-          {savedSlug && (
+        {savedSlug && (
+          <div className="publishing-editor-top">
             <Link target="_blank" href={"/admin/blogs/preview/" + savedSlug}>
               Preview saved post ↗
             </Link>
-          )}
-        </div>
+          </div>
+        )}
         {error && (
           <p role="alert" className="admin-error">
             {error}
@@ -266,7 +303,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
               <div className={"seo-preview" + (mobile ? " seo-mobile" : "")}>
                 <small>{siteConfig.name}</small>
                 <p>
-                  {siteConfig.url}/blogs/{form.slug}
+                  {siteConfig.url}/blog/{form.folder}/{form.slug}
                 </p>
                 <h3>
                   {form.metaTitle ||
@@ -325,6 +362,77 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
             <section>
               <small>POST TITLE</small>
               <h3>{form.title || "Untitled Post"}</h3>
+            </section>
+            <section>
+              <h2>Folder</h2>
+              <label>
+                Publish directory
+                <select
+                  aria-label="Blog folder"
+                  value={form.folder}
+                  onChange={(e) => update("folder", e.target.value as BlogFolder)}
+                >
+                  {BLOG_FOLDERS.map((folder) => (
+                    <option key={folder.slug} value={folder.slug}>
+                      {folder.label} (/blog/{folder.slug})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <small
+                style={{
+                  display: "block",
+                  marginTop: 6,
+                  fontWeight: 500,
+                  letterSpacing: 0,
+                  wordBreak: "break-all",
+                }}
+              >
+                /blog/{form.folder}/{form.slug || "your-slug"}
+              </small>
+            </section>
+            <section>
+              <h2>Sub-categories</h2>
+              <small style={{ display: "block", marginBottom: 10 }}>
+                FOR {getBlogFolderMeta(form.folder).label.toUpperCase()}
+              </small>
+              <div className="category-checklist">
+                {folderSubcategories.map((name) => (
+                  <label key={name}>
+                    <input
+                      type="checkbox"
+                      checked={form.categories.includes(name)}
+                      onChange={(e) =>
+                        update(
+                          "categories",
+                          e.target.checked
+                            ? [...form.categories, name]
+                            : form.categories.filter((c) => c !== name),
+                        )
+                      }
+                    />
+                    {name}
+                  </label>
+                ))}
+                {!folderSubcategories.length && (
+                  <p>No sub-categories yet. Add your first below.</p>
+                )}
+              </div>
+              <div className="publishing-add">
+                <input
+                  aria-label="New sub-category"
+                  maxLength={40}
+                  placeholder="New sub-category"
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                />
+                <button
+                  disabled={busy || !newCategory.trim()}
+                  onClick={() => void addTerm("subcategory")}
+                >
+                  Add
+                </button>
+              </div>
             </section>
             <section>
               <h2>Featured image</h2>
@@ -417,46 +525,6 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
                   onChange={(e) => update("authorBio", e.target.value)}
                 />
               </label>
-            </section>
-            <section>
-              <h2>Categories</h2>
-              <div className="category-checklist">
-                {categories.map((name) => (
-                  <label key={name}>
-                    <input
-                      type="checkbox"
-                      checked={form.categories.includes(name)}
-                      onChange={(e) =>
-                        update(
-                          "categories",
-                          e.target.checked
-                            ? [...form.categories, name]
-                            : form.categories.filter((c) => c !== name),
-                        )
-                      }
-                    />
-                    {name}
-                  </label>
-                ))}
-                {!categories.length && (
-                  <p>No categories yet. Add your first below.</p>
-                )}
-              </div>
-              <div className="publishing-add">
-                <input
-                  aria-label="New category"
-                  maxLength={40}
-                  placeholder="New category"
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value)}
-                />
-                <button
-                  disabled={busy || !newCategory.trim()}
-                  onClick={() => void addTerm("category")}
-                >
-                  Add
-                </button>
-              </div>
             </section>
             <section>
               <h2>Publish</h2>

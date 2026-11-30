@@ -26,9 +26,9 @@ export const pageMetadata: Readonly<Partial<Record<string, PageCopy>>> = {
     title: "Video Gallery for Brand Films and Reels in Kolkata",
     description: "Browse our video gallery by food, fashion, personal branding and real estate.",
   },
-  blogs: {
-    title: "Blogs on SEO, AI Search and Video Production",
-    description: "Read research on SEO, AI search, video and web design from our Kolkata studio.",
+  blog: {
+    title: "Blogs on SEO, Video Marketing and Paid Ads",
+    description: "Read guides, tips and insights on video marketing, SEO and paid ads from our Kolkata studio.",
   },
   "privacy-policy": {
     title: "Website Privacy Policy for Our Kolkata Creative Studio",

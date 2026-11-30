@@ -3,6 +3,7 @@ import dns from "node:dns";
 import { MongoClient, type Filter, type WithId } from "mongodb";
 import { cache } from "react";
 import { cleanHtml, textContent } from "./content";
+import { isBlogFolder, normalizeBlogFolder, type BlogFolder } from "./taxonomy";
 import type { BlogInput, BlogPost } from "./types";
 
 try {
@@ -18,6 +19,13 @@ type BlogDocument = BlogInput & {
   updatedAt: Date;
   publishedAt: Date | null;
   deletedAt: Date | null;
+};
+
+type GoneBlogDocument = {
+  slug: string;
+  folder: BlogFolder | null;
+  deletedAt: Date;
+  reason?: string;
 };
 
 const state = globalThis as typeof globalThis & {
@@ -41,27 +49,38 @@ export async function blogsCollection() {
       const options = { serverSelectionTimeoutMS: 8000, connectTimeoutMS: 8000, maxPoolSize: 10 };
       for (let attempt = 0; attempt < 2; attempt++) {
         const client = new MongoClient(process.env.MONGODB_URI!, options);
-        try { return await client.connect(); }
-        catch (error) {
+        try {
+          return await client.connect();
+        } catch (error) {
           await client.close();
           const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
           if (attempt === 0 && ["ECONNREFUSED", "ETIMEOUT", "EAI_AGAIN", "ENOTFOUND"].includes(code)) {
-            try { dns.setServers((process.env.MONGODB_DNS_SERVERS || "1.1.1.1,8.8.8.8").split(",")); } catch { /* use existing resolver */ }
+            try {
+              dns.setServers((process.env.MONGODB_DNS_SERVERS || "1.1.1.1,8.8.8.8").split(","));
+            } catch {
+              /* use existing resolver */
+            }
             continue;
           }
           throw error;
         }
       }
       throw new Error("Blog storage connection failed.");
-    })().catch(error => { state.studioMongo = undefined; throw error; });
+    })().catch((error) => {
+      state.studioMongo = undefined;
+      throw error;
+    });
   }
   const client = await state.studioMongo;
-  const collection = client.db(process.env.MONGODB_DB || "sparklines_blog").collection<BlogDocument>("blogs");
+  const db = client.db(process.env.MONGODB_DB || "sparklines_blog");
+  const collection = db.collection<BlogDocument>("blogs");
 
   if (!state.studioBlogIndexes) {
     state.studioBlogIndexes = Promise.all([
       collection.createIndex({ slug: 1 }, { unique: true }),
       collection.createIndex({ deletedAt: 1, status: 1, scheduledAt: 1, publishedAt: -1 }),
+      collection.createIndex({ folder: 1, deletedAt: 1, status: 1, publishedAt: -1 }),
+      db.collection<GoneBlogDocument>("goneBlogs").createIndex({ slug: 1, folder: 1 }, { unique: true }),
     ]).catch((error) => {
       state.studioBlogIndexes = undefined;
       throw error;
@@ -69,6 +88,12 @@ export async function blogsCollection() {
   }
   await state.studioBlogIndexes;
   return collection;
+}
+
+export async function goneBlogsCollection() {
+  await blogsCollection();
+  const client = await state.studioMongo!;
+  return client.db(process.env.MONGODB_DB || "sparklines_blog").collection<GoneBlogDocument>("goneBlogs");
 }
 
 export function publicFilter(): Filter<BlogDocument> {
@@ -85,28 +110,31 @@ function serialize(doc: WithId<BlogDocument>): BlogPost {
   const { _id, ...data } = doc;
   return {
     ...data,
+    folder: normalizeBlogFolder(data.folder),
     id: _id.toString(),
     createdAt: new Date(data.createdAt).toISOString(),
     updatedAt: new Date(data.updatedAt).toISOString(),
     publishedAt: data.publishedAt
       ? new Date(data.publishedAt).toISOString()
       : data.status === "scheduled"
-      ? data.scheduledAt
-      : null,
+        ? data.scheduledAt
+        : null,
     deletedAt: data.deletedAt ? new Date(data.deletedAt).toISOString() : null,
   };
 }
 
-export async function listBlogs(admin = false): Promise<BlogPost[]> {
+export async function listBlogs(admin = false, folder?: BlogFolder): Promise<BlogPost[]> {
   if (!blogConfigured() && !admin) return [];
   try {
     const collection = await blogsCollection();
-    return (
-      await collection
-        .find(admin ? {} : publicFilter())
-        .sort({ publishedAt: -1, createdAt: -1 })
-        .toArray()
-    ).map(serialize);
+    const filter: Filter<BlogDocument> = admin
+      ? folder
+        ? { folder }
+        : {}
+      : folder
+        ? { ...publicFilter(), folder }
+        : publicFilter();
+    return (await collection.find(filter).sort({ publishedAt: -1, createdAt: -1 }).toArray()).map(serialize);
   } catch (error) {
     if (!admin) {
       console.error("Blog storage is temporarily unavailable.");
@@ -118,21 +146,35 @@ export async function listBlogs(admin = false): Promise<BlogPost[]> {
 
 // Query the same public visibility rules as the blog on every sitemap request.
 // Project metadata only; article bodies do not need to be loaded for XML generation.
-export async function listBlogSitemapEntries(): Promise<{slug:string;lastModified:Date}[]> {
+export async function listBlogSitemapEntries(): Promise<{ slug: string; folder: BlogFolder; lastModified: Date }[]> {
   if (!blogConfigured()) return [];
   const collection = await blogsCollection();
-  const posts = await collection.find(publicFilter(), {projection:{slug:1,createdAt:1,updatedAt:1,publishedAt:1,scheduledAt:1}}).toArray();
-  return posts.map(post => ({
+  const posts = await collection
+    .find(publicFilter(), { projection: { slug: 1, folder: 1, createdAt: 1, updatedAt: 1, publishedAt: 1, scheduledAt: 1 } })
+    .toArray();
+  return posts.map((post) => ({
     slug: post.slug,
-    lastModified: new Date(Math.max(...[post.createdAt,post.updatedAt,post.publishedAt || post.scheduledAt].filter(Boolean).map(value=>new Date(value!).getTime()))),
+    folder: normalizeBlogFolder(post.folder),
+    lastModified: new Date(
+      Math.max(
+        ...[post.createdAt, post.updatedAt, post.publishedAt || post.scheduledAt]
+          .filter(Boolean)
+          .map((value) => new Date(value!).getTime()),
+      ),
+    ),
   }));
 }
 
-export const findBlog = cache(async (slug: string, admin = false): Promise<BlogPost | null> => {
+export const findBlog = cache(async (slug: string, admin = false, folder?: BlogFolder): Promise<BlogPost | null> => {
   if (!blogConfigured()) return null;
   try {
     const collection = await blogsCollection();
-    const doc = await collection.findOne(admin ? { slug } : { ...publicFilter(), slug });
+    const filter: Filter<BlogDocument> = admin
+      ? { slug }
+      : folder
+        ? { ...publicFilter(), slug, folder }
+        : { ...publicFilter(), slug };
+    const doc = await collection.findOne(filter);
     return doc ? serialize(doc) : null;
   } catch (error) {
     if (!admin) {
@@ -156,6 +198,11 @@ export function validateBlog(value: unknown): BlogInput {
   const slug = str("slug", 180, true);
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     throw new BlogError("Use lowercase words separated by hyphens for the URL slug.");
+  }
+
+  const folder = b.folder;
+  if (!isBlogFolder(folder)) {
+    throw new BlogError("Choose a valid blog folder (Video Marketing, SEO, or Paid Ads).");
   }
 
   const contentHtml = cleanHtml(str("contentHtml", 120000, true));
@@ -183,12 +230,13 @@ export function validateBlog(value: unknown): BlogInput {
     ? [...new Set(b.categories.filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean))]
     : [];
   if (categories.length > 10 || categories.some((c) => c.length > 40)) {
-    throw new BlogError("Use up to 10 categories, each under 40 characters.");
+    throw new BlogError("Use up to 10 sub-categories, each under 40 characters.");
   }
 
   return {
     title,
     slug,
+    folder,
     contentHtml,
     metaTitle: str("metaTitle", 180) || title,
     metaDescription: str("metaDescription", 320) || textContent(contentHtml).slice(0, 160),
@@ -204,6 +252,7 @@ export function validateBlog(value: unknown): BlogInput {
 
 export async function saveBlog(input: BlogInput, oldSlug?: string) {
   const collection = await blogsCollection();
+  const goneCollection = await goneBlogsCollection();
   const now = new Date();
   if (oldSlug) {
     const previous = await collection.findOne({ slug: oldSlug, deletedAt: null });
@@ -216,7 +265,7 @@ export async function saveBlog(input: BlogInput, oldSlug?: string) {
           updatedAt: now,
           publishedAt: input.status === "published" ? previous.publishedAt || now : previous.publishedAt,
         },
-      }
+      },
     );
   } else {
     await collection.insertOne({
@@ -227,7 +276,38 @@ export async function saveBlog(input: BlogInput, oldSlug?: string) {
       deletedAt: null,
     });
   }
+  await goneCollection.deleteOne({ slug: input.slug, folder: input.folder });
   return input.slug;
 }
 
-export async function blogDatabase(){await blogsCollection();return (await state.studioMongo!).db(process.env.MONGODB_DB||"sparklines_blog");}
+export async function markBlogGone(slug: string, folder: BlogFolder | null = null, reason = "deleted") {
+  const goneCollection = await goneBlogsCollection();
+  await goneCollection.updateOne(
+    { slug, folder },
+    { $set: { slug, folder, deletedAt: new Date(), reason } },
+    { upsert: true },
+  );
+}
+
+export async function isBlogGoneInDb(slug: string, folder?: BlogFolder): Promise<boolean> {
+  if (!blogConfigured()) return false;
+  try {
+    const collection = await blogsCollection();
+    const goneCollection = await goneBlogsCollection();
+    if (folder) {
+      const active = await collection.findOne({ slug, folder, deletedAt: null }, { projection: { _id: 1 } });
+      if (active) return false;
+      const gone = await goneCollection.findOne({ slug, folder }, { projection: { _id: 1 } });
+      return Boolean(gone);
+    }
+    const gone = await goneCollection.findOne({ slug }, { projection: { _id: 1 } });
+    return Boolean(gone);
+  } catch {
+    return false;
+  }
+}
+
+export async function blogDatabase() {
+  await blogsCollection();
+  return (await state.studioMongo!).db(process.env.MONGODB_DB || "sparklines_blog");
+}

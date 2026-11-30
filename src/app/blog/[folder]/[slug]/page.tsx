@@ -3,21 +3,28 @@ import { notFound } from "next/navigation";
 import { BlogArticle } from "@/components/blog/BlogArticle";
 import { findPublicBlog, relatedPublicBlogs } from "@/lib/blog/public";
 import { blogThumbnail } from "@/lib/blog/thumbnail";
+import { isBlogFolder } from "@/lib/blog/taxonomy";
 import { serviceMetadata } from "@/lib/serviceMetadata";
 import { absoluteUrl } from "@/lib/structuredData";
 import "@/components/blog/blog.css";
 import "@/components/blog/journal.css";
 
 export const dynamic = "force-dynamic";
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ folder: string; slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await findPublicBlog((await params).slug);
+  const { folder, slug } = await params;
+  if (!isBlogFolder(folder)) {
+    return { title: "Article not found", robots: { index: false, follow: true } };
+  }
+  const post = await findPublicBlog(slug, folder);
   if (!post) return { title: "Article not found", robots: { index: false, follow: true } };
+
   const copy = { title: post.metaTitle || post.title, description: post.metaDescription };
-  const base = serviceMetadata({ ...copy, slug: "blogs/" + post.slug }, copy);
+  const base = serviceMetadata({ ...copy, slug: `blog/${post.folder}/${post.slug}` }, copy);
   const image = blogThumbnail(post);
   const imageUrl = absoluteUrl(image.src);
+
   return {
     ...base,
     openGraph: {
@@ -32,8 +39,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ArticlePage({ params }: Props) {
-  const post = await findPublicBlog((await params).slug);
+export default async function BlogArticlePage({ params }: Props) {
+  const { folder, slug } = await params;
+  if (!isBlogFolder(folder)) notFound();
+  const post = await findPublicBlog(slug, folder);
   if (!post) notFound();
   return <BlogArticle post={post} related={await relatedPublicBlogs(post)} />;
 }

@@ -102,7 +102,7 @@ export function AdminLogin() {
               className="w-auto h-7"
             />
           </Link>
-          <Link href="/blogs" className="text-xs text-[#2383e2] hover:underline">View the blog &rarr;</Link>
+          <Link href="/blog" className="text-xs text-[#2383e2] hover:underline">View the blog &rarr;</Link>
         </div>
 
         <div className="max-w-sm w-full mx-auto my-auto py-6">

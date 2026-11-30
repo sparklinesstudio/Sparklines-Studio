@@ -128,7 +128,7 @@ export function AdminHeader() {
               </Link>
             );
           })}
-          <Link href="/blogs" target="_blank" title="Live Site">
+          <Link href="/blog" target="_blank" title="Live Site">
             <ExternalLink size={17} />
             <span>Live Site</span>
           </Link>

@@ -15,8 +15,16 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { AdminHeader } from "./AdminHeader";
+import {
+  BLOG_FOLDERS,
+  DEFAULT_SUBCATEGORIES_BY_FOLDER,
+  getBlogFolderMeta,
+  type BlogFolder,
+} from "@/lib/blog/taxonomy";
 import type { BlogInput, BlogPost } from "@/lib/blog/types";
+
 const PAGE_SIZE = 15;
+
 function status(post: BlogPost) {
   return post.deletedAt
     ? "trash"
@@ -26,21 +34,25 @@ function status(post: BlogPost) {
       ? "published"
       : post.status;
 }
+
 export function AdminPosts() {
   const [posts, setPosts] = useState<BlogPost[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all"),
+    [folderFilter, setFolderFilter] = useState("all"),
     [category, setCategory] = useState("all"),
     [page, setPage] = useState(1);
   const [busy, setBusy] = useState(false),
-    [deleting, setDeleting] = useState<BlogPost | null>(null),
+    [deleting, setDeleting] = useState<{ post: BlogPost; permanent: boolean } | null>(null),
     [editing, setEditing] = useState<BlogPost | null>(null);
   const [taxonomy, setTaxonomy] = useState<{
     authors: string[];
     categories: string[];
+    subcategoriesByFolder?: Record<BlogFolder, string[]>;
   }>({ authors: [], categories: [] });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -55,6 +67,7 @@ export function AdminPosts() {
       setLoading(false);
     }
   }, []);
+
   useEffect(() => {
     const initial = window.setTimeout(() => void load(), 0);
     fetch("/api/admin/blog-taxonomy")
@@ -64,6 +77,7 @@ export function AdminPosts() {
       .catch(() => {});
     return () => window.clearTimeout(initial);
   }, [load]);
+
   useEffect(() => {
     if (!deleting) return;
     const close = (e: KeyboardEvent) => {
@@ -72,40 +86,56 @@ export function AdminPosts() {
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [deleting, busy]);
+
   const categories = [
-    ...new Set([...taxonomy.categories, ...posts.flatMap((p) => p.categories)]),
+    ...new Set([
+      ...(folderFilter !== "all"
+        ? taxonomy.subcategoriesByFolder?.[folderFilter as BlogFolder] ??
+          DEFAULT_SUBCATEGORIES_BY_FOLDER[folderFilter as BlogFolder]
+        : taxonomy.categories),
+      ...posts.flatMap((p) => p.categories),
+    ]),
   ].sort();
+
   const authors = [
     ...new Set([...taxonomy.authors, ...posts.map((p) => p.authorName)]),
   ];
+
   const visible = posts.filter(
     (p) =>
       (filter === "all" ? !p.deletedAt : status(p) === filter) &&
+      (folderFilter === "all" || p.folder === folderFilter) &&
       (category === "all" || p.categories.includes(category)) &&
-      [p.title, p.slug, p.authorName, ...p.categories]
+      [p.title, p.slug, p.folder, p.authorName, ...p.categories]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+
   const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE)),
     currentPage = Math.min(page, pages);
+
   const mutate = async (
     post: BlogPost,
     method: "DELETE" | "PATCH" | "PUT",
     body?: BlogInput,
+    permanent = false,
   ) => {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch("/api/admin/blogs/" + post.slug, {
-        method,
-        ...(body
-          ? {
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(body),
-            }
-          : {}),
-      });
+      const r = await fetch(
+        "/api/admin/blogs/" + post.slug + (permanent ? "?permanent=true" : ""),
+        {
+          method,
+          ...(body
+            ? {
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {}),
+        },
+      );
       const data = await r.json();
       if (!r.ok) throw new Error(data.error);
       setDeleting(null);
@@ -117,6 +147,7 @@ export function AdminPosts() {
       setBusy(false);
     }
   };
+
   return (
     <>
       <AdminHeader />
@@ -136,14 +167,30 @@ export function AdminPosts() {
               />
             </label>
             <select
-              aria-label="Filter by category"
+              aria-label="Filter by folder"
+              value={folderFilter}
+              onChange={(e) => {
+                setFolderFilter(e.target.value);
+                setCategory("all");
+                setPage(1);
+              }}
+            >
+              <option value="all">All folders</option>
+              {BLOG_FOLDERS.map((folder) => (
+                <option key={folder.slug} value={folder.slug}>
+                  {folder.label}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Filter by sub-category"
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
                 setPage(1);
               }}
             >
-              <option value="all">All categories</option>
+              <option value="all">All sub-categories</option>
               {categories.map((c) => (
                 <option key={c}>{c}</option>
               ))}
@@ -200,8 +247,9 @@ export function AdminPosts() {
               <thead>
                 <tr>
                   <th>Post</th>
+                  <th>Folder</th>
                   <th>Author</th>
-                  <th>Categories</th>
+                  <th>Sub-categories</th>
                   <th>Status</th>
                   <th>Date</th>
                   <th>Actions</th>
@@ -212,6 +260,7 @@ export function AdminPosts() {
                   Array.from({ length: 6 }).map((_, idx) => (
                     <tr key={idx}>
                       <td><div className="admin-skeleton" style={{ height: 18, width: "75%" }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 18, width: 85 }} /></td>
                       <td><div className="admin-skeleton" style={{ height: 14, width: 90 }} /></td>
                       <td><div className="admin-skeleton" style={{ height: 14, width: 110 }} /></td>
                       <td><div className="admin-skeleton" style={{ height: 22, width: 70 }} /></td>
@@ -247,9 +296,14 @@ export function AdminPosts() {
                                 >
                                   {post.title}
                                 </Link>
-                                <small>/{post.slug}</small>
+                                <small>/blog/{post.folder}/{post.slug}</small>
                               </div>
                             </div>
+                          </td>
+                          <td>
+                            <span className="admin-status admin-status-scheduled">
+                              {getBlogFolderMeta(post.folder).label}
+                            </span>
                           </td>
                           <td>
                             <span className="post-author-avatar">
@@ -264,7 +318,7 @@ export function AdminPosts() {
                                   <span key={c}>{c}</span>
                                 ))
                               ) : (
-                                <small>Uncategorized</small>
+                                <small>None</small>
                               )}
                             </div>
                           </td>
@@ -293,14 +347,24 @@ export function AdminPosts() {
                           <td>
                             <div className="post-actions">
                               {post.deletedAt ? (
-                                <button
-                                  disabled={busy}
-                                  aria-label={"Restore " + post.title}
-                                  title="Restore draft"
-                                  onClick={() => void mutate(post, "PATCH")}
-                                >
-                                  <RotateCcw size={17} />
-                                </button>
+                                <>
+                                  <button
+                                    disabled={busy}
+                                    aria-label={"Restore " + post.title}
+                                    title="Restore draft"
+                                    onClick={() => void mutate(post, "PATCH")}
+                                  >
+                                    <RotateCcw size={17} />
+                                  </button>
+                                  <button
+                                    disabled={busy}
+                                    aria-label={"Delete permanently " + post.title}
+                                    title="Delete permanently (410)"
+                                    onClick={() => setDeleting({ post, permanent: true })}
+                                  >
+                                    <Trash2 size={17} />
+                                  </button>
+                                </>
                               ) : (
                                 <>
                                   <button
@@ -341,7 +405,7 @@ export function AdminPosts() {
                                     disabled={busy}
                                     title="Move to trash"
                                     aria-label={"Trash " + post.title}
-                                    onClick={() => setDeleting(post)}
+                                    onClick={() => setDeleting({ post, permanent: false })}
                                   >
                                     <Trash2 size={17} />
                                   </button>
@@ -352,7 +416,7 @@ export function AdminPosts() {
                         </tr>
                         {editing?.id === post.id && (
                           <tr className="quick-edit-row">
-                            <td colSpan={6}>
+                            <td colSpan={7}>
                               <div className="quick-edit-grid">
                                 <label>
                                   Title
@@ -379,6 +443,24 @@ export function AdminPosts() {
                                       })
                                     }
                                   />
+                                </label>
+                                <label>
+                                  Folder
+                                  <select
+                                    value={editing.folder}
+                                    onChange={(e) =>
+                                      setEditing({
+                                        ...editing,
+                                        folder: e.target.value as BlogFolder,
+                                      })
+                                    }
+                                  >
+                                    {BLOG_FOLDERS.map((folder) => (
+                                      <option key={folder.slug} value={folder.slug}>
+                                        {folder.label}
+                                      </option>
+                                    ))}
+                                  </select>
                                 </label>
                                 <label>
                                   Status
@@ -414,8 +496,14 @@ export function AdminPosts() {
                                   </select>
                                 </label>
                                 <fieldset>
-                                  <legend>Categories</legend>
-                                  {categories.map((c) => (
+                                  <legend>Sub-categories</legend>
+                                  {[
+                                    ...new Set([
+                                      ...(taxonomy.subcategoriesByFolder?.[editing.folder] ??
+                                        DEFAULT_SUBCATEGORIES_BY_FOLDER[editing.folder]),
+                                      ...editing.categories,
+                                    ]),
+                                  ].map((c) => (
                                     <label className="quick-category" key={c}>
                                       <input
                                         type="checkbox"
@@ -492,7 +580,7 @@ export function AdminPosts() {
                     ))
                 ) : (
                   <tr>
-                    <td colSpan={6}>
+                    <td colSpan={7}>
                       <div className="admin-empty">
                         <FileText size={42} />
                         <h2>No posts found</h2>
@@ -553,10 +641,13 @@ export function AdminPosts() {
             aria-labelledby="delete-title"
           >
             <Trash2 size={28} />
-            <h2 id="delete-title">Move post to trash?</h2>
+            <h2 id="delete-title">
+              {deleting.permanent ? "Permanently delete post?" : "Move post to trash?"}
+            </h2>
             <p>
-              “{deleting.title}” will be removed from the public blog. You can
-              restore it as a draft from Trash.
+              {deleting.permanent
+                ? `“${deleting.post.title}” will be permanently deleted and /blog/${deleting.post.folder}/${deleting.post.slug} will return HTTP 410 Gone.`
+                : `“${deleting.post.title}” will be removed from the public blog. You can restore it as a draft from Trash.`}
             </p>
             <div>
               <button
@@ -570,9 +661,15 @@ export function AdminPosts() {
               <button
                 disabled={busy}
                 className="admin-primary danger"
-                onClick={() => void mutate(deleting, "DELETE")}
+                onClick={() => void mutate(deleting.post, "DELETE", undefined, deleting.permanent)}
               >
-                {busy ? "Moving…" : "Move to trash"}
+                {busy
+                  ? deleting.permanent
+                    ? "Deleting…"
+                    : "Moving…"
+                  : deleting.permanent
+                    ? "Delete permanently (410)"
+                    : "Move to trash"}
               </button>
             </div>
           </section>

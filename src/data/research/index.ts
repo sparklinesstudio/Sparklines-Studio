@@ -14,6 +14,7 @@ export const researchPosts: BlogPost[] = [
 ].map(article => ({
   id: "research:" + article.slug,
   slug: article.slug,
+  folder: "seo",
   title: article.title,
   contentHtml: article.body,
   metaTitle: article.title,
