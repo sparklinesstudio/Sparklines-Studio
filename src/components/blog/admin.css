@@ -493,7 +493,7 @@
 }
 .publishing-canvas {
   min-width: 0;
-  padding: 24px 32px 60px;
+  padding: 0 24px 60px;
 }
 .publishing-sidebar {
   border-left: 1px solid #e5e7eb;
@@ -750,7 +750,7 @@
 }
 @media (min-width: 1100px) {
   .publishing-canvas {
-    padding: 28px 48px 60px;
+    padding: 0 36px 60px;
   }
 }
 @media (max-width: 900px) {
@@ -758,7 +758,7 @@
     grid-template-columns: minmax(0, 1fr) 290px;
   }
   .publishing-canvas {
-    padding: 20px 12px;
+    padding: 0 12px 40px;
   }
   .publishing-sidebar {
     padding: 24px 16px;
@@ -1143,12 +1143,12 @@
 }
 
 /* ============================================================================
-   Universal Admin Overhaul: Montserrat, Full-Width, Light Theme, Sharp Corners,
-   Collapsible Sidebar, No Top Navbar, No Neon/Badges, Skeleton Loaders
+   Sparklines Studio Admin Theme: Cobalt Blue (#2055e8) & Studio Orange (#f45c2a)
+   Accents, Crisp Paper Surface, Fixed Editor Toolbar, Collapsible Sidebar
    ============================================================================ */
 .blog-admin {
-  background: #f8fafc;
-  color: #0f172a;
+  background: #f4f6fb;
+  color: #121b34;
   font-family: inherit;
   min-height: 100vh;
 }
@@ -1164,16 +1164,16 @@
 .blog-admin input,
 .blog-admin textarea,
 .blog-admin select {
-  border-radius: 4px;
+  border-radius: 5px;
   border: 1px solid #cbd5e1;
   background: #ffffff;
-  color: #0f172a;
+  color: #121b34;
 }
 
 .blog-admin input:focus,
 .blog-admin textarea:focus,
 .blog-admin select:focus {
-  outline: 2px solid #94a3b8;
+  outline: 2px solid #2055e8;
   outline-offset: 0;
 }
 
@@ -1185,16 +1185,16 @@
   padding: 28px 32px;
 }
 
-/* Universal consistent buttons & 36px control grid */
+/* Consistent Sparklines-accented buttons & 36px control grid */
 .blog-admin .admin-primary,
 .blog-admin .admin-secondary {
-  border-radius: 4px;
+  border-radius: 5px;
   font-weight: 600;
   font-size: 13px;
   height: 36px;
-  padding: 0 14px;
+  padding: 0 15px;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .blog-admin input:not([type="checkbox"]):not([type="radio"]),
@@ -1210,38 +1210,100 @@
 }
 
 .blog-admin .admin-primary {
-  background: #0f172a;
+  background: #2055e8;
   color: #ffffff;
-  border: 1px solid #0f172a;
+  border: 1px solid #2055e8;
 }
 
 .blog-admin .admin-primary:hover {
-  background: #1e293b;
-  border-color: #1e293b;
+  background: #f45c2a;
+  border-color: #f45c2a;
+}
+
+.blog-admin .admin-primary.danger {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.blog-admin .admin-primary.danger:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
 }
 
 .blog-admin .admin-secondary {
   background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  color: #121b34;
+  border: 1px solid #cad4e9;
 }
 
 .blog-admin .admin-secondary:hover {
-  background: #f1f5f9;
+  background: #edf2ff;
+  border-color: #2055e8;
+  color: #2055e8;
 }
 
-/* Sharp corners on cards, tables, and calendar */
+/* Cards, tables, and calendar with crisp cobalt accent top rule */
 .blog-admin .post-table-card,
 .blog-admin .crm-card,
 .blog-admin .publishing-calendar {
-  border-radius: 4px;
-  border: 1px solid #e2e8f0;
-  box-shadow: none;
+  border-radius: 6px;
+  border: 1px solid #d7e0f2;
+  border-top: 3px solid #2055e8;
+  box-shadow: 0 4px 18px rgba(18, 27, 52, 0.04);
+}
+
+.blog-admin .post-table th {
+  background: #f4f7ff;
+  color: #121b34;
+  border-bottom: 1px solid #d7e0f2;
+}
+
+.blog-admin .post-table tbody > tr:hover {
+  background: #f8faff;
+}
+
+.blog-admin .post-categories span {
+  background: #fff0e7;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  font-weight: 500;
+}
+
+.blog-admin .publishing-sidebar {
+  background: #fafbff;
+  border-left: 1px solid #d7e0f2;
+}
+
+.blog-admin .publishing-sidebar h2 {
+  color: #121b34;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.blog-admin .publishing-sidebar h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f45c2a;
+  display: inline-block;
+}
+
+.blog-admin .seo-panel {
+  border: 1px solid #cad4e9;
+  border-top: 3px solid #2055e8;
+  background: #fafbff;
 }
 
 .blog-admin .publishing-calendar > button[aria-pressed="true"] {
-  background: #f1f5f9;
-  box-shadow: inset 0 0 0 1px #0f172a;
+  background: #edf2ff;
+  box-shadow: inset 0 0 0 1px #2055e8;
+}
+
+.blog-admin .publishing-calendar .calendar-today {
+  background: #f45c2a;
+  color: #ffffff;
 }
 
 .blog-admin .publishing-calendar-heading {
@@ -1250,43 +1312,73 @@
 }
 
 .blog-admin .publishing-calendar-heading button {
-  border-radius: 4px;
-  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  border: 1px solid #cad4e9;
   height: 34px;
   padding: 0 12px;
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: #121b34;
 }
 
-/* Neutral enterprise status tags (no pill badges or funky colors) */
-.blog-admin .admin-status,
-.blog-admin .admin-status-published,
-.blog-admin .admin-status-draft,
-.blog-admin .admin-status-scheduled,
-.blog-admin .admin-status-trash {
+.blog-admin .publishing-calendar-heading button:hover {
+  border-color: #2055e8;
+  color: #2055e8;
+}
+
+/* Accented Status Badges */
+.blog-admin .admin-status {
   border-radius: 4px;
   font-weight: 600;
   font-size: 11px;
-  padding: 2px 8px;
-  background: #f8fafc;
-  color: #334155;
-  border: 1px solid #cbd5e1;
+  padding: 3px 9px;
+}
+
+.blog-admin .admin-status-published {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.blog-admin .admin-status-draft {
+  background: #f3f3ef;
+  color: #475569;
+  border: 1px solid #d9dbd5;
+}
+
+.blog-admin .admin-status-scheduled {
+  background: #edf2ff;
+  color: #2055e8;
+  border: 1px solid #cad4e9;
+}
+
+.blog-admin .admin-status-trash {
+  background: #fff0e7;
+  color: #c2410c;
+  border: 1px solid #fdba74;
 }
 
 .blog-admin .post-status-tabs span {
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: #edf2ff;
+  color: #2055e8;
 }
 
 .blog-admin .post-status-tabs button[aria-pressed="true"] {
-  border-bottom-color: #0f172a;
-  color: #0f172a;
+  border-bottom-color: #f45c2a;
+  color: #2055e8;
   font-weight: 600;
 }
 
-/* Collapsible Sidebar */
+.blog-admin .bulk-upload-panel {
+  border: 2px dashed #cad4e9;
+}
+
+.blog-admin .bulk-upload-panel > svg {
+  color: #2055e8;
+}
+
+/* Collapsible Sidebar with Sparklines Cobalt & Orange Accent */
 .blog-admin:has(.publishing-navigation) {
   padding-left: 232px;
   transition: padding-left 0.18s ease;
@@ -1299,7 +1391,8 @@
 .publishing-navigation {
   width: 232px;
   background: #ffffff;
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid #d7e0f2;
+  border-top: 4px solid #2055e8;
   padding: 18px 12px;
   transition: width 0.18s ease;
 }
@@ -1333,13 +1426,14 @@
 .admin-logo-mark {
   width: 30px;
   height: 30px;
-  border-radius: 4px;
-  background: #0f172a;
+  border-radius: 5px;
+  background: #2055e8;
   color: #ffffff;
   font-weight: 700;
   font-size: 14px;
   display: grid;
   place-items: center;
+  box-shadow: 2px 2px 0 #f45c2a;
 }
 
 .sidebar-collapse-btn {
@@ -1353,8 +1447,8 @@
 }
 
 .sidebar-collapse-btn:hover {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: #edf2ff;
+  color: #2055e8;
 }
 
 .publishing-navigation.is-collapsed .sidebar-top-row {
@@ -1363,18 +1457,28 @@
 }
 
 .publishing-navigation nav a {
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 9px 10px;
   color: #475569;
   font-weight: 500;
   font-size: 13px;
+  border-left: 3px solid transparent;
 }
 
-.publishing-navigation nav a:hover,
+.publishing-navigation nav a:hover {
+  background: #f4f7ff;
+  color: #2055e8;
+}
+
 .publishing-navigation nav a[aria-current="page"] {
-  background: #f1f5f9;
-  color: #0f172a;
+  background: #edf2ff;
+  color: #2055e8;
   font-weight: 600;
+  border-left-color: #f45c2a;
+}
+
+.publishing-navigation nav a[aria-current="page"] svg {
+  color: #f45c2a;
 }
 
 .publishing-navigation.is-collapsed nav a {

@@ -204,13 +204,6 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     <>
       <AdminHeader />
       <main className="publishing-editor">
-        {savedSlug && (
-          <div className="publishing-editor-top">
-            <Link target="_blank" href={"/admin/blogs/preview/" + savedSlug}>
-              Preview saved post ↗
-            </Link>
-          </div>
-        )}
         {error && (
           <p role="alert" className="admin-error">
             {error}
@@ -223,61 +216,30 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
         )}
         <div className="publishing-columns">
           <div className="publishing-canvas">
-            <div className="publishing-editor-modes">
-              <button
-                aria-pressed={!sourceMode}
-                onClick={() => setSourceMode(false)}
-              >
-                Visual
-              </button>
-              <button
-                aria-pressed={sourceMode}
-                onClick={() => setSourceMode(true)}
-              >
-                HTML
-              </button>
-            </div>
-            {sourceMode ? (
-              <>
-                <label className="source-title-label">
-                  Post title
-                  <input
-                    maxLength={180}
-                    value={form.title}
-                    onChange={(e) => update("title", e.target.value)}
-                  />
-                </label>
-                <textarea
-                  className="publishing-source"
-                  aria-label="Article HTML"
-                  value={form.contentHtml}
-                  onChange={(e) => update("contentHtml", e.target.value)}
-                />
-              </>
-            ) : (
-              <VaphersEditor
-                content={form.contentHtml}
-                onChange={(html) => update("contentHtml", html)}
-                title={form.title}
-                onTitleChange={(title) => {
-                  setForm((f) => ({
-                    ...f,
-                    title,
-                    ...(!slugEdited
-                      ? {
-                          slug: title
-                            .toLowerCase()
-                            .normalize("NFKD")
-                            .replace(/[\u0300-\u036f]/g, "")
-                            .replace(/[^a-z0-9]+/g, "-")
-                            .replace(/^-|-$/g, ""),
-                        }
-                      : {}),
-                  }));
-                  setDirty(true);
-                }}
-              />
-            )}
+            <VaphersEditor
+              content={form.contentHtml}
+              onChange={(html) => update("contentHtml", html)}
+              title={form.title}
+              sourceMode={sourceMode}
+              onSourceModeChange={setSourceMode}
+              onTitleChange={(title) => {
+                setForm((f) => ({
+                  ...f,
+                  title,
+                  ...(!slugEdited
+                    ? {
+                        slug: title
+                          .toLowerCase()
+                          .normalize("NFKD")
+                          .replace(/[\u0300-\u036f]/g, "")
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-|-$/g, ""),
+                      }
+                    : {}),
+                }));
+                setDirty(true);
+              }}
+            />
             <p className="publishing-word-count">
               {words} words · {Math.max(1, Math.ceil(words / 220))} min read
             </p>
@@ -573,6 +535,16 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
                         ? "Update post"
                         : "Publish post"}
               </button>
+              {savedSlug && (
+                <Link
+                  target="_blank"
+                  href={"/admin/blogs/preview/" + savedSlug}
+                  className="admin-secondary"
+                  style={{ width: "100%", marginTop: 10 }}
+                >
+                  Preview saved post ↗
+                </Link>
+              )}
             </section>
           </aside>
         </div>

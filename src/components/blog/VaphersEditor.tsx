@@ -69,7 +69,14 @@ import {
   Video as Youtube,
   Globe,
   Images,
+  TrendingUp,
+  Gift,
+  CheckSquare,
+  Film,
+  Target,
+  Lightbulb,
 } from "lucide-react";
+import { founders } from "@/data/founders";
 import {
   YouTubeEmbedNode,
   WebsiteCardNode,
@@ -87,6 +94,8 @@ type EditorProps = {
   title: string;
   onTitleChange: (value: string) => void;
   hideWidgets?: boolean;
+  sourceMode?: boolean;
+  onSourceModeChange?: (value: boolean) => void;
 };
 
 const Divider = () => (
@@ -295,6 +304,41 @@ const StrategyBox = Node.create({
                 "font-mono text-[10px] tracking-widest uppercase text-[#d2ddff] mb-3",
             },
             "✳ 01 / STUDIO STRATEGY",
+          ],
+          [
+            "div",
+            {
+              class:
+                "flex items-center gap-3 mb-4 pb-4 border-b border-white/20",
+            },
+            [
+              "div",
+              { class: "flex -space-x-2 shrink-0" },
+              [
+                "img",
+                {
+                  src: founders[0].image,
+                  alt: founders[0].name,
+                  class:
+                    "w-9 h-9 rounded-full object-cover bg-[#edf2ff] border-2 border-[#f45c2a] m-0",
+                },
+              ],
+              [
+                "img",
+                {
+                  src: founders[1].image,
+                  alt: founders[1].name,
+                  class:
+                    "w-9 h-9 rounded-full object-cover bg-[#edf2ff] border-2 border-white m-0",
+                },
+              ],
+            ],
+            [
+              "div",
+              { class: "text-[11px] leading-tight text-[#e8edff]" },
+              ["strong", { class: "block text-white font-semibold" }, "Asad & Saif"],
+              ["span", { class: "text-[#d2ddff]" }, "Studio Directors"],
+            ],
           ],
           [
             "div",
@@ -688,12 +732,553 @@ const TestimonialBox = Node.create({
   },
 });
 
+const SeoChecklistBox = Node.create({
+  name: "seoChecklistBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="seo-checklist"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "seo-checklist",
+        class:
+          "widget-container relative overflow-hidden bg-[#fafbff] border border-[#cad4e9] border-l-4 border-l-[#2055e8] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose shadow-[4px_6px_0_#edf2ff]",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-8 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>ul]:!list-none [&>ul]:!pl-0 [&>ul]:!space-y-2 [&>ul>li]:!relative [&>ul>li]:!pl-6 [&>ul>li]:!text-[14px] [&>ul>li]:!text-[#353d49] [&>ul>li]:before:!content-['✓'] [&>ul>li]:before:!absolute [&>ul>li]:before:!left-0 [&>ul>li]:before:!text-[#2055e8] [&>ul>li]:before:!font-bold",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-4 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          {
+            class:
+              "bg-[#2055e8] text-white p-5 shadow-[4px_5px_0_#121b34] text-left",
+          },
+          [
+            "span",
+            {
+              class:
+                "font-mono text-[10px] uppercase tracking-widest text-[#ffa373] block mb-2",
+            },
+            "✳ SEO PLAYBOOK",
+          ],
+          [
+            "div",
+            { class: "font-serif italic text-xl leading-snug mb-3" },
+            "Rankings follow structure.",
+          ],
+          [
+            "p",
+            { class: "text-xs text-[#d2ddff] m-0 leading-relaxed" },
+            "Verify canonicals, internal links, and search intent before publishing.",
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const AdsAuditBox = Node.create({
+  name: "adsAuditBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="ads-audit"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "ads-audit",
+        class:
+          "widget-container relative overflow-hidden bg-[#fff0e7] border border-[#f5cbb7] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-5 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          {
+            class:
+              "relative bg-[#121b34] p-6 text-white shadow-[4px_6px_0_#f45c2a] text-left",
+          },
+          [
+            "div",
+            { class: "flex items-center gap-3 mb-4 pb-4 border-b border-white/15" },
+            [
+              "img",
+              {
+                src: founders[0].image,
+                alt: founders[0].name,
+                class:
+                  "w-11 h-11 rounded-full object-cover bg-[#edf2ff] border-2 border-[#f45c2a] shrink-0 m-0",
+              },
+            ],
+            [
+              "div",
+              { class: "text-xs leading-snug" },
+              [
+                "span",
+                { class: "font-mono text-[10px] uppercase tracking-widest text-[#ffa373] block" },
+                "PAID ADS REVIEW",
+              ],
+              ["strong", { class: "text-white font-semibold" }, `${founders[0].name} · Director`],
+            ],
+          ],
+          [
+            "div",
+            { class: "text-white font-serif italic text-xl leading-snug mb-4" },
+            "Cut wasted ad spend before scaling budget.",
+          ],
+          [
+            "div",
+            { class: "space-y-2 text-xs text-[#d2ddff]" },
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Google Search & Shopping"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "ROAS"],
+            ],
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Meta Hook & Creative Tests"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "CPL"],
+            ],
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Landing Page Conversion"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "CVR"],
+            ],
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const AdsCreativeBox = Node.create({
+  name: "adsCreativeBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="ads-creative"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "ads-creative",
+        class:
+          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#f45c2a] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-2.5 [&>h2,&>h3]:!mt-0 [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[14px] [&>p:not(:last-of-type)]:!mb-5 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-2.5 [&_a]:!px-5 [&_a]:!rounded-full [&_a]:!text-xs [&_a]:!transition-colors [&_a]:!no-underline [&_a]:!w-fit",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-5 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          {
+            class:
+              "bg-white border-2 border-[#121b34] p-5 shadow-[4px_5px_0_#f45c2a] text-left",
+          },
+          [
+            "span",
+            {
+              class:
+                "font-mono text-[10px] uppercase tracking-widest text-[#f45c2a] block mb-3",
+            },
+            "✳ AD CREATIVE BENCHMARKS",
+          ],
+          [
+            "div",
+            { class: "grid grid-cols-3 gap-2 text-center" },
+            [
+              "div",
+              { class: "bg-[#edf2ff] p-2.5" },
+              ["strong", { class: "block text-base text-[#2055e8]" }, "3s"],
+              ["span", { class: "text-[10px] text-[#586274]" }, "Thumbstop"],
+            ],
+            [
+              "div",
+              { class: "bg-[#fff0e7] p-2.5" },
+              ["strong", { class: "block text-base text-[#f45c2a]" }, "15s"],
+              ["span", { class: "text-[10px] text-[#586274]" }, "Offer Hook"],
+            ],
+            [
+              "div",
+              { class: "bg-[#f3f3ef] p-2.5" },
+              ["strong", { class: "block text-base text-[#121b34]" }, "1:1"],
+              ["span", { class: "text-[10px] text-[#586274]" }, "Clear CTA"],
+            ],
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const VideoBriefBox = Node.create({
+  name: "videoBriefBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="video-brief"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "video-brief",
+        class:
+          "widget-container relative overflow-hidden bg-[#edf2ff] border border-[#cad4e9] border-t-4 border-t-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-5 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          {
+            class:
+              "relative bg-[#2055e8] p-6 text-white shadow-[4px_6px_0_#121b34] text-left",
+          },
+          [
+            "div",
+            { class: "flex items-center gap-3 mb-4 pb-4 border-b border-white/20" },
+            [
+              "img",
+              {
+                src: founders[1].image,
+                alt: founders[1].name,
+                class:
+                  "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#ffa373] shrink-0 m-0",
+              },
+            ],
+            [
+              "div",
+              { class: "text-xs leading-snug" },
+              [
+                "span",
+                { class: "font-mono text-[10px] uppercase tracking-widest text-[#d2ddff] block" },
+                "PRODUCTION BRIEF",
+              ],
+              ["strong", { class: "text-white font-semibold" }, `${founders[1].name} · Film Director`],
+            ],
+          ],
+          [
+            "div",
+            { class: "text-white font-serif italic text-xl leading-snug mb-4" },
+            "Plan every angle before shoot day.",
+          ],
+          [
+            "div",
+            { class: "space-y-2 text-xs text-[#e8edff]" },
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "01 / Script & shot list"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "9:16 + 16:9"],
+            ],
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "02 / Lighting & sound setup"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "ON-SITE"],
+            ],
+            [
+              "div",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "03 / Cutdowns & color grade"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "DELIVERED"],
+            ],
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const VideoSpecBox = Node.create({
+  name: "videoSpecBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="video-spec"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "video-spec",
+        class:
+          "widget-container relative overflow-hidden bg-[#191c19] text-[#f8f7f3] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose shadow-[4px_6px_0_#2055e8]",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-2.5 [&>h2,&>h3]:!mt-0 [&>p]:!text-[#d9dbd5] [&>p]:!text-[14px] [&>p]:!leading-relaxed [&>p]:!mb-0",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-5 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          { class: "grid grid-cols-3 gap-2.5 text-center" },
+          [
+            "div",
+            { class: "border border-white/15 bg-white/5 p-3" },
+            ["span", { class: "font-mono text-xs text-[#f45c2a] block font-bold" }, "9:16"],
+            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Reels & Ads"],
+          ],
+          [
+            "div",
+            { class: "border border-white/15 bg-white/5 p-3" },
+            ["span", { class: "font-mono text-xs text-[#ffa373] block font-bold" }, "4:5"],
+            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Feed Cards"],
+          ],
+          [
+            "div",
+            { class: "border border-white/15 bg-white/5 p-3" },
+            ["span", { class: "font-mono text-xs text-white block font-bold" }, "16:9"],
+            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Hero & YT"],
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const FreebieBox = Node.create({
+  name: "freebieBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="freebie"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "freebie",
+        class:
+          "widget-container relative overflow-hidden bg-[#fafbff] border-2 border-[#121b34] shadow-[5px_7px_0_#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+      }),
+      [
+        "div",
+        {
+          class:
+            "widget-main-col md:col-span-8 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+        },
+        0,
+      ],
+      [
+        "div",
+        {
+          class: "widget-card-col md:col-span-4 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          {
+            class:
+              "bg-[#edf2ff] border border-[#cad4e9] p-5 text-left relative",
+          },
+          [
+            "span",
+            {
+              class:
+                "inline-block font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1 mb-3",
+            },
+            "✳ FREEBIE",
+          ],
+          [
+            "div",
+            { class: "font-serif italic text-xl text-[#121b34] leading-snug mb-2" },
+            "Ready-to-use Studio Template",
+          ],
+          [
+            "p",
+            { class: "text-xs text-[#586274] m-0" },
+            "Copy, customize, and ship with your team right away.",
+          ],
+        ],
+      ],
+    ];
+  },
+});
+
+const StudioTipBox = Node.create({
+  name: "studioTipBox",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="studio-tip"]',
+        contentElement: (node) =>
+          (node as HTMLElement).querySelector(".widget-main-col") ||
+          (node as HTMLElement),
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "studio-tip",
+        class:
+          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#2055e8] p-6 sm:p-7 my-8 flex flex-col sm:flex-row gap-5 items-start not-prose",
+      }),
+      [
+        "div",
+        {
+          class: "widget-card-col flex items-center gap-3 shrink-0 select-none",
+          contenteditable: "false",
+        },
+        [
+          "div",
+          { class: "flex -space-x-2" },
+          [
+            "img",
+            {
+              src: founders[0].image,
+              alt: founders[0].name,
+              class:
+                "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#2055e8] m-0",
+            },
+          ],
+          [
+            "img",
+            {
+              src: founders[1].image,
+              alt: founders[1].name,
+              class:
+                "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#f45c2a] m-0",
+            },
+          ],
+        ],
+      ],
+      [
+        "div",
+        {
+          class:
+            "widget-main-col flex-1 text-left [&>h3,&>h4]:!text-[#121b34] [&>h3,&>h4]:!text-base [&>h3,&>h4]:!font-bold [&>h3,&>h4]:!mb-1.5 [&>h3,&>h4]:!mt-0 [&>p]:!text-[#586274] [&>p]:!text-sm [&>p]:!leading-relaxed [&>p]:!mb-0",
+        },
+        0,
+      ],
+    ];
+  },
+});
+
 const Tiptap: React.FC<EditorProps> = ({
   content,
   onChange,
   title,
   onTitleChange,
   hideWidgets = false,
+  sourceMode = false,
+  onSourceModeChange,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -773,6 +1358,13 @@ const Tiptap: React.FC<EditorProps> = ({
       FaqBox,
       CtaBox,
       TestimonialBox,
+      SeoChecklistBox,
+      AdsAuditBox,
+      AdsCreativeBox,
+      VideoBriefBox,
+      VideoSpecBox,
+      FreebieBox,
+      StudioTipBox,
       CustomImage,
       YouTubeEmbedNode,
       WebsiteCardNode,
@@ -1295,6 +1887,288 @@ const Tiptap: React.FC<EditorProps> = ({
       .run();
   };
 
+  const insertSeoChecklist = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "seoChecklistBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 3 },
+              content: [{ type: "text", text: "SEO Action Checklist" }],
+            },
+            {
+              type: "bulletList",
+              content: [
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Confirm primary keyword intent and clean URL slug." }],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Add internal links to related service and folder guides." }],
+                    },
+                  ],
+                },
+                {
+                  type: "listItem",
+                  content: [
+                    {
+                      type: "paragraph",
+                      content: [{ type: "text", text: "Verify meta title (under 60 chars) and image alt text." }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertAdsAudit = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "adsAuditBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Get a Free Paid Ads Account Audit" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Stop leaking budget on broad keywords and fatigued creatives. Our team reviews your Google and Meta ad structure, tracking, and landing page conversion flow.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
+                  text: "Book Your Ads Audit",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertAdsCreative = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "adsCreativeBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 3 },
+              content: [{ type: "text", text: "Need High-Converting Ad Creative?" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "We pair thumb-stopping video hooks with direct-response landing pages built to lower cost per qualified lead.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/paid-ads-agency-kolkata", target: "_blank" } }],
+                  text: "Explore Paid Ads Services",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertVideoBrief = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "videoBriefBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Plan Your Next Brand Film or Reel Shoot" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Share your campaign goal and channels. Our directors map out the concept, shot list, locations, and both 9:16 and 16:9 deliverables before shoot day.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
+                  text: "Start Your Video Brief",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertVideoSpec = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "videoSpecBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 3 },
+              content: [{ type: "text", text: "Deliverables & Aspect Ratio Plan" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Always capture safe framing for vertical Reels (9:16), feed cards (4:5), and landscape hero embeds (16:9) during the primary shoot.",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertFreebie = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "freebieBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Free Resource: Sparklines Studio Growth Template" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Grab our internal worksheet to plan your next campaign, track deliverables, and align creative with measurable growth targets.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
+                  text: "Get Free Template →",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const insertStudioTip = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "studioTipBox",
+          content: [
+            {
+              type: "heading",
+              attrs: { level: 4 },
+              content: [{ type: "text", text: "Director’s Note · Asad & Saif" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Share a practical field observation or tip from real studio client work here.",
+                },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
+  const switchMode = (nextSource: boolean) => {
+    if (nextSource === sourceMode) return;
+    if (!nextSource && editor) {
+      editor.commands.setContent(content || "<p></p>", { emitUpdate: false });
+      updateToolbarState(editor);
+    }
+    onSourceModeChange?.(nextSource);
+  };
+
   const convertPastedLinkToImage = () => {
     if (!editor || !pastedImagePrompt) return;
     const { url, from, to } = pastedImagePrompt;
@@ -1350,8 +2224,9 @@ const Tiptap: React.FC<EditorProps> = ({
         }}
       />
 
-      {/* Formatting toolbar */}
-      <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#efefef] w-full px-4 py-2 flex flex-wrap items-center gap-1 shadow-[0_1px_2px_rgba(0,0,0,0.02)] no-scrollbar">
+      {/* Fixed / Sticky Top Formatting Toolbar */}
+      <div className="sticky top-0 z-45 bg-white/95 backdrop-blur-md border-b border-[#cad4e9] w-full px-4 py-2 flex flex-wrap items-center gap-1 shadow-[0_2px_10px_rgba(18,27,52,0.05)] no-scrollbar">
+        <div className={`flex flex-wrap items-center gap-1 ${sourceMode ? "opacity-40 pointer-events-none select-none" : ""}`}>
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => editor?.chain().focus().undo().run()}
@@ -1501,29 +2376,25 @@ const Tiptap: React.FC<EditorProps> = ({
               </button>
 
               {isWidgetsMenuOpen && (
-                <div className="absolute left-0 mt-2 w-80 rounded-xl bg-white shadow-2xl ring-1 ring-black/10 focus:outline-none z-50 p-2 border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="px-2.5 py-1.5 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
-                    Growth & Audit Widgets
+                <div className="absolute left-0 mt-2 w-84 max-h-[75vh] overflow-y-auto rounded-lg bg-white shadow-2xl ring-1 ring-[#121b34]/10 focus:outline-none z-50 p-2 border border-[#cad4e9]">
+                  <div className="px-2.5 py-1.5 font-mono text-[10px] font-bold tracking-wider text-[#2055e8] uppercase">
+                    SEO & Search Growth
                   </div>
                   <div className="space-y-0.5">
                     <button
                       type="button"
                       onClick={() => {
-                        insertStrategy();
+                        insertSeoAudit();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-blue-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1.5 rounded-md bg-blue-100/70 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Calendar size={14} />
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <SearchCheck size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800 group-hover:text-blue-700">
-                          Free Strategy Session
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Invite readers to book a strategy session
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">No-Cost SEO Audit</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Technical health & ranking opportunities</div>
                       </div>
                     </button>
 
@@ -1533,39 +2404,14 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertAiAudit();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-purple-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1.5 rounded-md bg-purple-100/70 text-purple-700 group-hover:bg-purple-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Sparkles size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800 group-hover:text-purple-700">
-                          AI Search Visibility Audit
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          ChatGPT, Perplexity & Gemini report
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertSeoAudit();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-teal-50/60 transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded-md bg-teal-100/70 text-teal-700 group-hover:bg-teal-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <SearchCheck size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-gray-800 group-hover:text-teal-700">
-                          No-Cost SEO Audit
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Technical health & ranking opportunities
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">AI Search Visibility Audit</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">ChatGPT, Perplexity & Gemini report</div>
                       </div>
                     </button>
 
@@ -1575,46 +2421,188 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertCompetitorAudit();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg text-left hover:bg-amber-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1.5 rounded-md bg-amber-100/70 text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Crosshair size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800 group-hover:text-amber-700">
-                          Competitor Gap Analysis
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Competitor keyword & traffic X-Ray
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">Competitor Gap Analysis</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Competitor keyword & traffic X-Ray</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertSeoChecklist();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <CheckSquare size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">SEO Action Checklist</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Step-by-step SEO playbook box</div>
                       </div>
                     </button>
                   </div>
 
-                  <div className="my-1.5 border-t border-gray-100" />
+                  <div className="my-1.5 border-t border-[#e6ebf5]" />
 
-                  <div className="px-2.5 py-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
-                    Components
+                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#f45c2a] uppercase">
+                    Paid Ads & Performance
                   </div>
                   <div className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertAdsAudit();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Target size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Paid Ads Audit (Founder Review)</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Includes Asad director badge & ROAS check</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertAdsCreative();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <TrendingUp size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Ad Creative Benchmarks</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">3s hook, 15s offer & CTA scorecard</div>
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="my-1.5 border-t border-[#e6ebf5]" />
+
+                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#2055e8] uppercase">
+                    Video Marketing
+                  </div>
+                  <div className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertVideoBrief();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Film size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Video Shoot Brief (Director-Led)</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Includes Saif director badge & shoot plan</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertVideoSpec();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#191c19] text-white shrink-0 mt-0.5">
+                        <Youtube size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Video Aspect Ratio Spec</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">9:16 Reels, 4:5 Feed & 16:9 Hero guide</div>
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="my-1.5 border-t border-[#e6ebf5]" />
+
+                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#f45c2a] uppercase">
+                    Freebies & Editorial
+                  </div>
+                  <div className="space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertFreebie();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Gift size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Freebie / Template Download</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Lead magnet resource card</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertStudioTip();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Lightbulb size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Director’s Note (Founders)</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Expert tip with Asad & Saif avatars</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        insertStrategy();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Calendar size={14} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">Free Strategy Session</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">1-on-1 session with Asad & Saif</div>
+                      </div>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => {
                         insertCta();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-gray-100 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Megaphone size={13} />
+                      <div className="p-1.5 rounded bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Megaphone size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
-                          CTA Banner
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          High-contrast lead banner
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">CTA Banner</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Cobalt studio conversion banner</div>
                       </div>
                     </button>
 
@@ -1624,18 +2612,14 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertTestimonial();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-gray-100 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-yellow-100 text-yellow-700 group-hover:bg-yellow-500 group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Star size={13} />
+                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Star size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
-                          Testimonial Card
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Client review & rating
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">Testimonial Card</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Client review & 5-star rating</div>
                       </div>
                     </button>
 
@@ -1645,25 +2629,21 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertFaq();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-gray-100 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <HelpCircle size={13} />
+                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <HelpCircle size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
-                          FAQ Section
-                        </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Frequently asked questions
-                        </div>
+                        <div className="text-xs font-semibold text-[#121b34]">FAQ Section</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Frequently asked questions</div>
                       </div>
                     </button>
                   </div>
 
-                  <div className="my-1.5 border-t border-gray-100" />
+                  <div className="my-1.5 border-t border-[#e6ebf5]" />
 
-                  <div className="px-2.5 py-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#586274] uppercase">
                     Rich Embeds & Media
                   </div>
                   <div className="space-y-0.5">
@@ -1673,9 +2653,9 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertMediaEmbed();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1 rounded bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Sparkles size={13} />
                       </div>
                       <div>
@@ -1694,9 +2674,9 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertYouTube();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Youtube size={13} />
                       </div>
                       <div>
@@ -1715,17 +2695,17 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertWebsiteCard();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-blue-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-blue-100 text-blue-700 group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Globe size={13} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
+                        <div className="text-xs font-semibold text-[#121b34]">
                           Website Bookmark Card
                         </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
-                          Auto-fetches OpenGraph preview & favicon
+                        <div className="text-[11px] text-[#586274] leading-tight">
+                          Auto-fetches OpenGraph preview
                         </div>
                       </div>
                     </button>
@@ -1736,16 +2716,16 @@ const Tiptap: React.FC<EditorProps> = ({
                         insertImageGallery();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-indigo-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-indigo-100 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Images size={13} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
+                        <div className="text-xs font-semibold text-[#121b34]">
                           Multi-Image Gallery
                         </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
+                        <div className="text-[11px] text-[#586274] leading-tight">
                           Responsive 2-4 column grid (&lt; 200KB)
                         </div>
                       </div>
@@ -1851,6 +2831,36 @@ const Tiptap: React.FC<EditorProps> = ({
             <Trash2 size={16} />
           </button>
         </div>
+        </div>
+
+        {onSourceModeChange && (
+          <div className="ml-auto flex items-center bg-[#f3f3ef] border border-[#cad4e9] p-0.5 rounded-md shrink-0">
+            <button
+              type="button"
+              aria-pressed={!sourceMode}
+              onClick={() => switchMode(false)}
+              className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                !sourceMode
+                  ? "bg-[#2055e8] text-white"
+                  : "text-[#586274] hover:text-[#121b34]"
+              }`}
+            >
+              Visual
+            </button>
+            <button
+              type="button"
+              aria-pressed={sourceMode}
+              onClick={() => switchMode(true)}
+              className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                sourceMode
+                  ? "bg-[#2055e8] text-white"
+                  : "text-[#586274] hover:text-[#121b34]"
+              }`}
+            >
+              HTML
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Main Content Area */}
@@ -1867,9 +2877,18 @@ const Tiptap: React.FC<EditorProps> = ({
           className="publishing-title"
         />
 
-        <div className="transition-all duration-300">
-          <EditorContent editor={editor} className="w-full" />
-        </div>
+        {sourceMode ? (
+          <textarea
+            className="publishing-source"
+            aria-label="Article HTML"
+            value={content}
+            onChange={(e) => onChange?.(e.target.value)}
+          />
+        ) : (
+          <div className="transition-all duration-300">
+            <EditorContent editor={editor} className="w-full" />
+          </div>
+        )}
       </div>
 
       {pastedImagePrompt && (

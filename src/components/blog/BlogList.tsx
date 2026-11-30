@@ -70,7 +70,7 @@ export function BlogList({
       .includes(q);
   });
 
-  const archive = searching ? matches : matches.filter((post) => post.id !== featured?.id);
+  const archive = matches;
   const pages = Math.max(1, Math.ceil(archive.length / pageSize));
   const visible = archive.slice((page - 1) * pageSize, page * pageSize);
 
