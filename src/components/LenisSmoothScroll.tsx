@@ -9,6 +9,9 @@ export function LenisSmoothScroll() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    if (pathname?.startsWith("/admin")) {
+      return;
+    }
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -73,7 +76,7 @@ export function LenisSmoothScroll() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [pathname]);
 
   // Update scroll bounds on route change
   useEffect(() => {

@@ -30,7 +30,6 @@ import {
   History,
   Target,
   TrendingUp,
-  Flame,
   ArrowUpRight,
 } from "lucide-react";
 import { AdminHeader } from "@/components/blog/AdminHeader";
@@ -82,15 +81,15 @@ interface CrmSettings {
 }
 
 const LEAD_STATUSES = [
-  { id: "new", label: "New", pill: "bg-sky-50 text-sky-700 border-sky-200", dot: "#0284c7" },
-  { id: "called", label: "Called", pill: "bg-teal-50 text-teal-700 border-teal-200", dot: "#0d9488" },
-  { id: "no_answer", label: "No Answer", pill: "bg-amber-50 text-amber-700 border-amber-200", dot: "#d97706" },
-  { id: "voicemail", label: "Voicemail", pill: "bg-purple-50 text-purple-700 border-purple-200", dot: "#9333ea" },
-  { id: "follow_up", label: "Follow-Up", pill: "bg-indigo-50 text-indigo-700 border-indigo-200", dot: "#4f46e5" },
-  { id: "interested", label: "Interested", pill: "bg-emerald-50 text-emerald-700 border-emerald-200", dot: "#059669" },
-  { id: "closed_won", label: "Closed Won", pill: "bg-green-100 text-green-800 border-green-300", dot: "#16a34a" },
-  { id: "not_interested", label: "Not Interested", pill: "bg-gray-100 text-gray-600 border-gray-200", dot: "#6b7280" },
-  { id: "wrong_number", label: "Wrong Number", pill: "bg-rose-50 text-rose-700 border-rose-200", dot: "#e11d48" },
+  { id: "new", label: "New", dot: "#64748b" },
+  { id: "called", label: "Called", dot: "#0f172a" },
+  { id: "no_answer", label: "No Answer", dot: "#94a3b8" },
+  { id: "voicemail", label: "Voicemail", dot: "#64748b" },
+  { id: "follow_up", label: "Follow-Up", dot: "#2563eb" },
+  { id: "interested", label: "Interested", dot: "#15803d" },
+  { id: "closed_won", label: "Closed Won", dot: "#166534" },
+  { id: "not_interested", label: "Not Interested", dot: "#94a3b8" },
+  { id: "wrong_number", label: "Wrong Number", dot: "#b91c1c" },
 ];
 
 const STATUS_MAP = Object.fromEntries(LEAD_STATUSES.map((s) => [s.id, s]));
@@ -660,17 +659,45 @@ export function AdminCrm() {
               >
                 <Icon size={15} />
                 {t.label}
-                {t.badge ? <span className="crm-badge-count">{t.badge}</span> : null}
+                {t.badge ? <span className="crm-count-text">({t.badge})</span> : null}
               </button>
             );
           })}
         </div>
 
         {/* ================================================================ */}
+        {/* SKELETON LOADER                                                  */}
+        {/* ================================================================ */}
+        {loading && leads.length === 0 ? (
+          <div className="space-y-4">
+            <div className="crm-card space-y-3">
+              <div className="admin-skeleton h-5 w-40" />
+              <div className="admin-skeleton h-7 w-72" />
+              <div className="admin-skeleton h-4 w-56" />
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2">
+                <div className="sm:col-span-8 admin-skeleton h-12" />
+                <div className="sm:col-span-4 admin-skeleton h-12" />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                <div className="admin-skeleton h-9" />
+                <div className="admin-skeleton h-9" />
+                <div className="admin-skeleton h-9" />
+                <div className="admin-skeleton h-9" />
+              </div>
+            </div>
+            <div className="crm-card space-y-2.5">
+              <div className="admin-skeleton h-4 w-32" />
+              <div className="admin-skeleton h-10 w-full" />
+              <div className="admin-skeleton h-10 w-full" />
+            </div>
+          </div>
+        ) : (
+          <>
+        {/* ================================================================ */}
         {/* POWER DIALER                                                     */}
         {/* ================================================================ */}
         {tab === "dialer" && (
-          <div className="max-w-2xl mx-auto space-y-4">
+          <div className="w-full space-y-4">
             <div className="crm-card flex flex-wrap items-center gap-2.5 p-3">
               <select
                 value={dialerListFilter}
@@ -724,22 +751,16 @@ export function AdminCrm() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className={`crm-status-pill ${
-                            STATUS_MAP[currentLead.status]?.pill || "bg-gray-100 text-gray-700"
-                          }`}
-                        >
+                        <span className="crm-status-tag">
                           <span
                             className="w-1.5 h-1.5 rounded-full"
-                            style={{ background: STATUS_MAP[currentLead.status]?.dot || "#6b7280" }}
+                            style={{ background: STATUS_MAP[currentLead.status]?.dot || "#64748b" }}
                           />
                           {STATUS_MAP[currentLead.status]?.label || currentLead.status}
                         </span>
 
                         {!currentLead.website ? (
-                          <span className="crm-status-pill bg-amber-50 text-amber-700 border-amber-200">
-                            No Website
-                          </span>
+                          <span className="crm-status-tag">No Website</span>
                         ) : (
                           <a
                             href={
@@ -749,7 +770,7 @@ export function AdminCrm() {
                             }
                             target="_blank"
                             rel="noreferrer"
-                            className="crm-status-pill bg-blue-50 text-blue-700 border-blue-200"
+                            className="crm-status-tag"
                           >
                             <Globe size={11} /> Website
                           </a>
@@ -1000,7 +1021,7 @@ export function AdminCrm() {
         {/* FOLLOW-UPS                                                       */}
         {/* ================================================================ */}
         {tab === "followups" && (
-          <div className="max-w-3xl mx-auto space-y-5">
+          <div className="w-full space-y-5">
             {[
               { title: "Overdue", items: followUpGroups.overdue, color: "text-rose-600" },
               { title: "Due Today", items: followUpGroups.today, color: "text-amber-600" },
@@ -1019,7 +1040,7 @@ export function AdminCrm() {
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-gray-900">{lead.name}</span>
-                          <span className={`crm-status-pill ${STATUS_MAP[lead.status]?.pill || ""}`}>
+                          <span className="crm-status-tag">
                             {STATUS_MAP[lead.status]?.label || lead.status}
                           </span>
                         </div>
@@ -1175,13 +1196,13 @@ export function AdminCrm() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-gray-900 truncate">{lead.name}</span>
-                        <span className={`crm-status-pill ${STATUS_MAP[lead.status]?.pill || ""}`}>
+                        <span className="crm-status-tag">
                           {STATUS_MAP[lead.status]?.label || lead.status}
                         </span>
                         {!lead.website ? (
-                          <span className="crm-status-pill bg-amber-50 text-amber-700 border-amber-200">No Site</span>
+                          <span className="crm-status-tag">No Site</span>
                         ) : (
-                          <span className="text-xs text-blue-600 inline-flex items-center gap-1">
+                          <span className="text-xs text-slate-600 inline-flex items-center gap-1">
                             <Globe size={11} /> Site
                           </span>
                         )}
@@ -1228,10 +1249,10 @@ export function AdminCrm() {
         {/* IMPORT CSV                                                       */}
         {/* ================================================================ */}
         {tab === "import" && (
-          <div className="max-w-2xl mx-auto space-y-4">
-            <label className="crm-card block border-2 border-dashed border-gray-300 hover:border-blue-500 text-center py-10 cursor-pointer">
+          <div className="w-full space-y-4">
+            <label className="crm-card block border border-dashed border-slate-300 hover:border-slate-500 text-center py-10 cursor-pointer">
               <input type="file" accept=".csv" onChange={(e) => void handleCsvFile(e)} className="hidden" />
-              <Upload size={32} className="mx-auto text-blue-600 mb-2" />
+              <Upload size={28} className="mx-auto text-slate-700 mb-2" />
               <div className="font-bold text-gray-900 text-sm">
                 {csvFileName || "Tap to upload a .CSV lead list"}
               </div>
@@ -1311,19 +1332,19 @@ export function AdminCrm() {
         {/* ANALYTICS                                                        */}
         {/* ================================================================ */}
         {tab === "analytics" && (
-          <div className="max-w-4xl mx-auto space-y-4">
+          <div className="w-full space-y-4">
             <div className="crm-card space-y-2.5">
               <div className="flex items-center justify-between text-sm font-bold text-gray-900">
                 <span className="flex items-center gap-2">
-                  <Target size={16} className="text-blue-600" /> Daily Call Goal
+                  <Target size={16} className="text-slate-700" /> Daily Call Goal
                 </span>
                 <span>
                   {analytics.callsToday} / {settings.daily_call_goal} calls
                 </span>
               </div>
-              <div className="h-3 rounded-full bg-gray-100 overflow-hidden">
+              <div className="h-2.5 bg-slate-100 overflow-hidden rounded">
                 <div
-                  className="h-full bg-blue-600 rounded-full transition-all"
+                  className="h-full bg-slate-900 transition-all"
                   style={{
                     width: `${Math.min(
                       100,
@@ -1337,25 +1358,25 @@ export function AdminCrm() {
             <div className="crm-kpi-grid">
               <div className="crm-card space-y-1">
                 <div className="text-xs text-gray-500 flex justify-between">
-                  Calls Today <PhoneCall size={14} className="text-blue-600" />
+                  Calls Today <PhoneCall size={14} className="text-slate-700" />
                 </div>
                 <div className="text-2xl font-bold text-gray-900">{analytics.callsToday}</div>
               </div>
               <div className="crm-card space-y-1">
                 <div className="text-xs text-gray-500 flex justify-between">
-                  Connect Rate <TrendingUp size={14} className="text-indigo-600" />
+                  Connect Rate <TrendingUp size={14} className="text-slate-700" />
                 </div>
                 <div className="text-2xl font-bold text-gray-900">{analytics.connectRate}%</div>
               </div>
               <div className="crm-card space-y-1">
                 <div className="text-xs text-gray-500 flex justify-between">
-                  Interested <Flame size={14} className="text-amber-500" />
+                  Interested <Users size={14} className="text-slate-700" />
                 </div>
                 <div className="text-2xl font-bold text-gray-900">{analytics.interested}</div>
               </div>
               <div className="crm-card space-y-1">
                 <div className="text-xs text-gray-500 flex justify-between">
-                  Closed Won <CheckCircle2 size={14} className="text-emerald-600" />
+                  Closed Won <CheckCircle2 size={14} className="text-slate-700" />
                 </div>
                 <div className="text-2xl font-bold text-gray-900">{analytics.closedWon}</div>
               </div>
@@ -1368,7 +1389,7 @@ export function AdminCrm() {
                   <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
                     <span className="text-[11px] text-gray-500">{d.count}</span>
                     <div
-                      className="w-full max-w-[36px] rounded-t bg-blue-600"
+                      className="w-full max-w-[36px] bg-slate-900"
                       style={{ height: `${Math.max(6, Math.round((d.count / analytics.maxDay) * 100))}%` }}
                     />
                     <span className="text-[11px] text-gray-600">{d.label}</span>
@@ -1377,6 +1398,8 @@ export function AdminCrm() {
               </div>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
 
@@ -1392,9 +1415,6 @@ export function AdminCrm() {
             >
               <Icon size={18} />
               <span>{t.label}</span>
-              {t.badge ? (
-                <span className="crm-badge-count absolute -top-1 right-1">{t.badge}</span>
-              ) : null}
             </button>
           );
         })}

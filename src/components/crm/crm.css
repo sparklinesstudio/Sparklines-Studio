@@ -1,6 +1,6 @@
-/* Sparklines Studio Admin CRM — matches admin.css light UI */
+/* Sparklines Studio Admin CRM — Universal Light Theme, Sharp 4px Corners, Full Width */
 .crm-shell {
-  padding-bottom: 84px;
+  padding-bottom: 72px;
 }
 
 .crm-tabs {
@@ -14,47 +14,38 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 9px 14px;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
+  padding: 8px 14px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
   background: #ffffff;
-  color: #4b5563;
+  color: #475569;
   font-size: 13px;
   font-weight: 600;
-  transition: all 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .crm-tab-btn:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: #f1f5f9;
+  color: #0f172a;
 }
 
 .crm-tab-btn.is-active {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #0f172a;
+  border-color: #0f172a;
   color: #ffffff;
 }
 
-.crm-badge-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9999px;
-  background: #ef4444;
-  color: #ffffff;
+.crm-count-text {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
+  opacity: 0.8;
 }
 
 .crm-card {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
   padding: 20px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .crm-call-btn {
@@ -62,19 +53,19 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 18px;
-  border-radius: 8px;
-  background: #16a34a;
-  border: 1px solid #15803d;
+  padding: 11px 16px;
+  border-radius: 4px;
+  background: #0f172a;
+  border: 1px solid #0f172a;
   color: #ffffff !important;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: 600;
+  font-size: 13px;
   text-decoration: none;
   transition: background 0.15s ease;
 }
 
 .crm-call-btn:hover {
-  background: #15803d;
+  background: #1e293b;
 }
 
 .crm-call-btn-sm {
@@ -82,8 +73,9 @@
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
-  border-radius: 6px;
-  background: #16a34a;
+  border-radius: 4px;
+  background: #0f172a;
+  border: 1px solid #0f172a;
   color: #ffffff !important;
   font-weight: 600;
   font-size: 12px;
@@ -91,18 +83,20 @@
 }
 
 .crm-call-btn-sm:hover {
-  background: #15803d;
+  background: #1e293b;
 }
 
-.crm-status-pill {
+.crm-status-tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 9999px;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
   font-size: 11px;
   font-weight: 600;
-  border: 1px solid transparent;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
 }
 
 .crm-kpi-grid {
@@ -130,7 +124,7 @@
     right: 0;
     z-index: 45;
     background: #ffffff;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #e2e8f0;
     padding: 6px 8px max(8px, env(safe-area-inset-bottom));
     justify-content: space-around;
   }
@@ -142,12 +136,12 @@
     gap: 3px;
     background: transparent;
     border: 0;
-    color: #6b7280;
+    color: #64748b;
     font-size: 11px;
     font-weight: 600;
     padding: 4px 10px;
   }
   .crm-mobile-bar button.is-active {
-    color: #2563eb;
+    color: #0f172a;
   }
 }

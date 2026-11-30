@@ -128,6 +128,10 @@ export function Curtains({
   const navigate = useCallback(
     (href: string, chosenEffect?: CurtainEffect) => {
       if (state !== "idle") return;
+      if (currentPathname?.startsWith("/admin") || href.startsWith("/admin")) {
+        router.push(href);
+        return;
+      }
 
       setActiveEffect(chosenEffect || effect);
       targetHrefRef.current = href;
@@ -152,7 +156,7 @@ export function Curtains({
         }
       }, coverDuration);
     },
-    [state, effect, duration, responsiveCols, stagger, router]
+    [state, effect, duration, responsiveCols, stagger, router, currentPathname]
   );
 
   // Intercept internal link clicks seamlessly across the site
@@ -215,6 +219,9 @@ export function Curtains({
         }
 
         // Internal page transition
+        if (currentPathname?.startsWith("/admin") || targetUrl.pathname.startsWith("/admin")) {
+          return;
+        }
         e.preventDefault();
         navigate(targetUrl.pathname + targetUrl.search + targetUrl.hash);
       } catch {
@@ -228,7 +235,7 @@ export function Curtains({
         capture: true,
       });
     };
-  }, [navigate]);
+  }, [navigate, currentPathname]);
 
   useEffect(() => {
     return () => clearTimers();

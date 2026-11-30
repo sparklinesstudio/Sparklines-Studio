@@ -1,7 +1,8 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FileText,
   PencilLine,
@@ -10,15 +11,40 @@ import {
   Menu,
   X,
   Calendar,
-  Upload,
   PhoneCall,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
+
 export function AdminHeader() {
-  const router = useRouter(),
-    pathname = usePathname();
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [open, setOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("sparklines_admin_sidebar_collapsed");
+      if (saved === "true") setCollapsed(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    const root = document.querySelector(".blog-admin");
+    if (!root) return;
+    if (collapsed) root.classList.add("sidebar-collapsed");
+    else root.classList.remove("sidebar-collapsed");
+    try {
+      localStorage.setItem("sparklines_admin_sidebar_collapsed", String(collapsed));
+    } catch {
+      // ignore
+    }
+  }, [collapsed]);
+
   const logout = async () => {
     setBusy(true);
     setError("");
@@ -32,90 +58,90 @@ export function AdminHeader() {
       setBusy(false);
     }
   };
+
+  const navLinks = [
+    { href: "/admin/crm", label: "CRM", icon: PhoneCall, active: pathname?.startsWith("/admin/crm") },
+    { href: "/admin/blogs", label: "Posts", icon: FileText, active: pathname === "/admin/blogs" },
+    { href: "/admin/blogs/new", label: "New Post", icon: PencilLine, active: pathname === "/admin/blogs/new" },
+    { href: "/admin/calendar", label: "Calendar", icon: Calendar, active: pathname === "/admin/calendar" },
+  ];
+
   return (
     <>
-      <aside className={"publishing-navigation" + (open ? " is-open" : "")}>
-        <Link className="admin-logo" href="/admin/blogs">
-          <span>S*</span>
-          <span>Sparklines Studio</span>
-        </Link>
+      {/* Mobile-only compact menu trigger (no desktop top navbar) */}
+      <div className="admin-mobile-trigger-bar">
         <button
-          className="publishing-nav-close"
-          aria-label="Close navigation"
-          onClick={() => setOpen(false)}
+          className="publishing-nav-toggle"
+          aria-label="Open navigation"
+          onClick={() => setMobileOpen(true)}
         >
-          <X size={18} />
+          <Menu size={20} />
         </button>
-        <p>CONTENT & PUBLISHING</p>
+        <Link href="/admin/crm" className="admin-mobile-logo">
+          <img src="/logo.png" alt="Sparklines Studio" />
+        </Link>
+      </div>
+
+      <aside className={`publishing-navigation${mobileOpen ? " is-open" : ""}${collapsed ? " is-collapsed" : ""}`}>
+        <div className="sidebar-top-row">
+          <Link className="admin-logo" href="/admin/crm" title="Sparklines Studio">
+            {collapsed ? (
+              <span className="admin-logo-mark">S</span>
+            ) : (
+              <img src="/logo.png" alt="Sparklines Studio" className="admin-logo-img" />
+            )}
+          </Link>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            onClick={() => setCollapsed((c) => !c)}
+          >
+            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+
+          <button
+            type="button"
+            className="publishing-nav-close"
+            aria-label="Close navigation"
+            onClick={() => setMobileOpen(false)}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
         <nav>
-          <Link
-            aria-current={pathname === "/admin/blogs" ? "page" : undefined}
-            href="/admin/blogs"
-          >
-            <FileText size={17} />
-            All Blog Posts
-          </Link>
-          <Link
-            aria-current={pathname === "/admin/blogs/new" ? "page" : undefined}
-            href="/admin/blogs/new"
-          >
-            <PencilLine size={17} />
-            Add New Post
-          </Link>
-          <Link
-            href="/admin/calendar"
-            aria-current={pathname === "/admin/calendar" ? "page" : undefined}
-          >
-            <Calendar size={17} />
-            Content Calendar
-          </Link>
-          <Link
-            href="/admin/import"
-            aria-current={pathname === "/admin/import" ? "page" : undefined}
-          >
-            <Upload size={17} />
-            Bulk Upload
-          </Link>
-          <Link
-            href="/admin/crm"
-            aria-current={pathname?.startsWith("/admin/crm") ? "page" : undefined}
-          >
-            <PhoneCall size={17} />
-            Cold-Calling CRM
-          </Link>
-          <Link href="/blogs" target="_blank">
+          {navLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                aria-current={item.active ? "page" : undefined}
+                href={item.href}
+                title={item.label}
+                onClick={() => setMobileOpen(false)}
+              >
+                <Icon size={17} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <Link href="/blogs" target="_blank" title="Live Site">
             <ExternalLink size={17} />
-            View Live Blog
+            <span>Live Site</span>
           </Link>
         </nav>
+
         <footer>
-          <span>Studio publishing</span>
-          <button disabled={busy} onClick={() => void logout()}>
+          <button type="button" disabled={busy} onClick={() => void logout()} title="Sign out">
             <LogOut size={16} />
-            {busy ? "Signing out…" : "Sign out"}
+            <span>{busy ? "Signing out…" : "Sign out"}</span>
           </button>
         </footer>
       </aside>
-      <header className="admin-header">
-        <div className="publishing-header-title">
-          <button
-            className="publishing-nav-toggle"
-            aria-label="Open navigation"
-            onClick={() => setOpen(true)}
-          >
-            <Menu size={20} />
-          </button>
-          <span>Content & Publishing</span>
-        </div>
-        <nav>
-          <Link href="/blogs" target="_blank">
-            View blog ↗
-          </Link>
-          <button disabled={busy} onClick={() => void logout()}>
-            {busy ? "Signing out…" : "Sign out"}
-          </button>
-        </nav>
-      </header>
+
       {error && (
         <p className="admin-error" role="alert">
           {error}
