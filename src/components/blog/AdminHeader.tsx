@@ -11,6 +11,7 @@ import {
   X,
   Calendar,
   Upload,
+  PhoneCall,
 } from "lucide-react";
 export function AdminHeader() {
   const router = useRouter(),
@@ -74,6 +75,13 @@ export function AdminHeader() {
           >
             <Upload size={17} />
             Bulk Upload
+          </Link>
+          <Link
+            href="/admin/crm"
+            aria-current={pathname?.startsWith("/admin/crm") ? "page" : undefined}
+          >
+            <PhoneCall size={17} />
+            Cold-Calling CRM
           </Link>
           <Link href="/blogs" target="_blank">
             <ExternalLink size={17} />

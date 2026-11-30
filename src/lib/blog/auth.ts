@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import { siteConfig } from "@/config/site";
 export const sessionCookie="studio-blog-session";
-export const sessionSeconds=4*60*60;
+export const sessionSeconds=30*24*60*60;
 function same(a:string,b:string){return timingSafeEqual(createHash("sha256").update(a).digest(),createHash("sha256").update(b).digest());}
 export function authConfigured(){return Boolean(process.env.BLOG_ADMIN_EMAIL&&process.env.BLOG_ADMIN_PASSWORD&&process.env.BLOG_SESSION_SECRET&&process.env.BLOG_SESSION_SECRET.length>=32);}
 export function checkCredentials(email:string,password:string){return authConfigured()&&same(email.trim().toLowerCase(),process.env.BLOG_ADMIN_EMAIL!.toLowerCase())&&same(password,process.env.BLOG_ADMIN_PASSWORD!);}
