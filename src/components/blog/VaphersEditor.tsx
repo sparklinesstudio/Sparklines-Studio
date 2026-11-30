@@ -275,99 +275,72 @@ const StrategyBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "strategy",
         class:
-          "widget-container relative overflow-hidden bg-[#edf2ff] border border-[#cad4e9] border-t-4 border-t-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#edf2ff] border-2 border-[#121b34] shadow-[6px_8px_0_#2055e8] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col justify-end select-none pt-2",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-[#2055e8] p-6 text-white shadow-[4px_6px_0_#121b34] text-left",
+              "relative bg-[#2055e8] border-2 border-b-0 border-[#121b34] px-4 pt-5 pb-0 text-white shadow-[4px_0_0_#121b34]",
           },
           [
             "div",
-            {
-              class:
-                "font-mono text-[10px] tracking-widest uppercase text-[#d2ddff] mb-3",
-            },
-            "✳ 01 / STUDIO STRATEGY",
-          ],
-          [
-            "div",
-            {
-              class:
-                "flex items-center gap-3 mb-4 pb-4 border-b border-white/20",
-            },
+            { class: "flex items-center justify-between gap-2 mb-2" },
             [
-              "div",
-              { class: "flex -space-x-2 shrink-0" },
-              [
-                "img",
-                {
-                  src: founders[0].image,
-                  alt: founders[0].name,
-                  class:
-                    "w-9 h-9 rounded-full object-cover bg-[#edf2ff] border-2 border-[#f45c2a] m-0",
-                },
-              ],
-              [
-                "img",
-                {
-                  src: founders[1].image,
-                  alt: founders[1].name,
-                  class:
-                    "w-9 h-9 rounded-full object-cover bg-[#edf2ff] border-2 border-white m-0",
-                },
-              ],
+              "span",
+              {
+                class:
+                  "inline-block font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
+              },
+              "✳ FREE GROWTH CALL",
             ],
             [
-              "div",
-              { class: "text-[11px] leading-tight text-[#e8edff]" },
-              ["strong", { class: "block text-white font-semibold" }, "Asad & Saif"],
-              ["span", { class: "text-[#d2ddff]" }, "Studio Directors"],
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#d2ddff]",
+              },
+              "ASAD & SAIF",
             ],
           ],
           [
             "div",
             {
               class:
-                "text-white font-serif italic text-2xl leading-snug mb-5",
+                "flex items-end justify-center -space-x-8 pt-2 overflow-visible",
             },
-            "Find the spark before you spend.",
-          ],
-          [
-            "div",
-            { class: "space-y-2.5 border-t border-white/20 pt-4 text-xs" },
             [
-              "div",
-              { class: "flex items-center justify-between text-[#e8edff]" },
-              ["span", {}, "01 / Audience & positioning"],
-              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
+              "img",
+              {
+                src: founders[0].image,
+                alt: `${founders[0].name} — Sparklines Studio Co-Founder`,
+                class:
+                  "sparklines-founder-wobble !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.45)]",
+              },
             ],
             [
-              "div",
-              { class: "flex items-center justify-between text-[#e8edff]" },
-              ["span", {}, "02 / Channel & creative mix"],
-              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between text-[#e8edff]" },
-              ["span", {}, "03 / 90-day execution map"],
-              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
+              "img",
+              {
+                src: founders[1].image,
+                alt: `${founders[1].name} — Sparklines Studio Co-Founder`,
+                class:
+                  "sparklines-founder-wobble-alt !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.45)]",
+              },
             ],
           ],
         ],
@@ -397,77 +370,57 @@ const AiAuditBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "ai-audit",
         class:
-          "widget-container relative overflow-hidden bg-[#fafbff] border border-[#cad4e9] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#191c19] text-[#f8f7f3] border-2 border-[#121b34] border-t-4 border-t-[#f45c2a] shadow-[6px_8px_0_#f45c2a] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#d9dbd5] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-[#191c19] p-6 text-[#f8f7f3] shadow-[4px_6px_0_#f45c2a] text-left",
+              "w-full bg-[#2055e8] border-2 border-b-0 border-white/20 px-4 pt-4 pb-0 text-center",
           },
           [
             "div",
-            {
-              class:
-                "font-mono text-[10px] tracking-widest uppercase text-[#f45c2a] mb-3",
-            },
-            "✳ 02 / AI SEARCH AUDIT",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
+              },
+              "✳ FREE AI AUDIT",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-white",
+              },
+              "48-HR TURNAROUND",
+            ],
           ],
           [
-            "div",
+            "img",
             {
+              src: founders[0].image,
+              alt: `${founders[0].name} — AI Search Strategist`,
               class:
-                "text-[#f8f7f3] font-serif italic text-2xl leading-snug mb-5",
+                "sparklines-founder-wobble !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]",
             },
-            "How do assistants describe your brand?",
-          ],
-          [
-            "div",
-            { class: "space-y-3 border-t border-white/15 pt-4 text-xs" },
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", { class: "text-[#d9dbd5]" }, "ChatGPT Citations"],
-              [
-                "span",
-                { class: "font-mono text-[10px] px-2 py-0.5 bg-[#2055e8] text-white" },
-                "CHECKED",
-              ],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", { class: "text-[#d9dbd5]" }, "Gemini & Google AI"],
-              [
-                "span",
-                { class: "font-mono text-[10px] px-2 py-0.5 bg-[#f45c2a] text-white" },
-                "REVIEWED",
-              ],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", { class: "text-[#d9dbd5]" }, "Claude & Perplexity"],
-              [
-                "span",
-                { class: "font-mono text-[10px] px-2 py-0.5 bg-white/15 text-white" },
-                "MAPPED",
-              ],
-            ],
           ],
         ],
       ],
@@ -496,65 +449,57 @@ const SeoAuditBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "seo-audit",
         class:
-          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-white border-2 border-[#121b34] border-l-8 border-l-[#2055e8] shadow-[6px_8px_0_#2055e8] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-white border-2 border-[#121b34] p-6 text-[#121b34] shadow-[4px_6px_0_#2055e8] text-left",
+              "w-full bg-[#edf2ff] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
           },
           [
             "div",
-            {
-              class:
-                "font-mono text-[10px] tracking-widest uppercase text-[#2055e8] mb-3",
-            },
-            "✳ 03 / SEO DIAGNOSTIC",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#2055e8] text-white px-2.5 py-1",
+              },
+              "✳ FREE SEO ROADMAP",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#f45c2a]",
+              },
+              "$0 AUDIT OFFER",
+            ],
           ],
           [
-            "div",
+            "img",
             {
+              src: founders[1].image,
+              alt: `${founders[1].name} — SEO & Content Growth`,
               class:
-                "text-[#121b34] font-serif italic text-2xl leading-snug mb-5",
+                "sparklines-founder-wobble-alt !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(18,27,52,0.28)]",
             },
-            "Make the work visible.",
-          ],
-          [
-            "div",
-            { class: "space-y-2.5 border-t border-[#d9dbd5] pt-4 text-xs text-[#586274]" },
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Crawl & indexing health"],
-              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Local search & map signals"],
-              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Speed & conversion gaps"],
-              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
-            ],
           ],
         ],
       ],
@@ -583,65 +528,57 @@ const CompetitorAuditBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "competitor-audit",
         class:
-          "widget-container relative overflow-hidden bg-[#fff0e7] border border-[#f5cbb7] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#fff0e7] border-2 border-[#121b34] border-t-4 border-t-[#f45c2a] shadow-[6px_8px_0_#121b34] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#f45c2a] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-[#121b34] p-6 text-white shadow-[4px_6px_0_#f45c2a] text-left",
+              "w-full bg-[#f45c2a] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
           },
           [
             "div",
-            {
-              class:
-                "font-mono text-[10px] tracking-widest uppercase text-[#ffa373] mb-3",
-            },
-            "✳ 04 / COMPETITOR X-RAY",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#121b34] text-white px-2.5 py-1",
+              },
+              "✳ COMPETITOR X-RAY",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-white",
+              },
+              "OUTRANK RIVALS",
+            ],
           ],
           [
-            "div",
+            "img",
             {
+              src: founders[0].image,
+              alt: `${founders[0].name} — Competitive Strategy`,
               class:
-                "text-white font-serif italic text-2xl leading-snug mb-5",
+                "sparklines-founder-wobble !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(18,27,52,0.38)]",
             },
-            "Close the gap with evidence.",
-          ],
-          [
-            "div",
-            { class: "space-y-2.5 border-t border-white/15 pt-4 text-xs" },
-            [
-              "div",
-              { class: "flex items-center justify-between text-[#d2ddff]" },
-              ["span", {}, "Search share benchmark"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "TOP 3"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between text-[#d2ddff]" },
-              ["span", {}, "High-intent keyword gaps"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "50+"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between text-[#d2ddff]" },
-              ["span", {}, "Creative & landing edge"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "AUDITED"],
-            ],
           ],
         ],
       ],
@@ -753,45 +690,45 @@ const SeoChecklistBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "seo-checklist",
         class:
-          "widget-container relative overflow-hidden bg-[#fafbff] border border-[#cad4e9] border-l-4 border-l-[#2055e8] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose shadow-[4px_6px_0_#edf2ff]",
+          "widget-container relative overflow-hidden bg-[#2055e8] text-white border-2 border-[#121b34] shadow-[6px_8px_0_#f45c2a] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-8 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>ul]:!list-none [&>ul]:!pl-0 [&>ul]:!space-y-2 [&>ul>li]:!relative [&>ul>li]:!pl-6 [&>ul>li]:!text-[14px] [&>ul>li]:!text-[#353d49] [&>ul>li]:before:!content-['✓'] [&>ul>li]:before:!absolute [&>ul>li]:before:!left-0 [&>ul>li]:before:!text-[#2055e8] [&>ul>li]:before:!font-bold",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#e8edff] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-5 [&>ul]:!list-none [&>ul]:!pl-0 [&>ul]:!space-y-2 [&>ul]:!mb-6 [&>ul>li]:!relative [&>ul>li]:!pl-6 [&>ul>li]:!text-[14px] [&>ul>li]:!text-white [&>ul>li]:before:!content-['✓'] [&>ul>li]:before:!absolute [&>ul>li]:before:!left-0 [&>ul>li]:before:!text-[#ffa373] [&>ul>li]:before:!font-bold [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#121b34] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-4 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "bg-[#2055e8] text-white p-5 shadow-[4px_5px_0_#121b34] text-left",
+              "w-full bg-[#121b34] border-2 border-b-0 border-white/25 px-4 pt-4 pb-0 text-center",
           },
           [
             "span",
             {
               class:
-                "font-mono text-[10px] uppercase tracking-widest text-[#ffa373] block mb-2",
+                "inline-block font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1 mb-1",
             },
-            "✳ SEO PLAYBOOK",
+            "✳ DONE-FOR-YOU SEO ENGINE",
           ],
           [
-            "div",
-            { class: "font-serif italic text-xl leading-snug mb-3" },
-            "Rankings follow structure.",
-          ],
-          [
-            "p",
-            { class: "text-xs text-[#d2ddff] m-0 leading-relaxed" },
-            "Verify canonicals, internal links, and search intent before publishing.",
+            "img",
+            {
+              src: founders[1].image,
+              alt: `${founders[1].name} — SEO Growth Partner`,
+              class:
+                "sparklines-founder-wobble-alt !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]",
+            },
           ],
         ],
       ],
@@ -820,77 +757,57 @@ const AdsAuditBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "ads-audit",
         class:
-          "widget-container relative overflow-hidden bg-[#fff0e7] border border-[#f5cbb7] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#121b34] text-white border-2 border-[#121b34] border-t-4 border-t-[#f45c2a] shadow-[6px_8px_0_#f45c2a] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#d2ddff] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-[#121b34] p-6 text-white shadow-[4px_6px_0_#f45c2a] text-left",
+              "w-full bg-[#f45c2a] border-2 border-b-0 border-white/25 px-4 pt-4 pb-0 text-center",
           },
           [
             "div",
-            { class: "flex items-center gap-3 mb-4 pb-4 border-b border-white/15" },
+            { class: "flex items-center justify-between gap-2 mb-1" },
             [
-              "img",
+              "span",
               {
-                src: founders[0].image,
-                alt: founders[0].name,
                 class:
-                  "w-11 h-11 rounded-full object-cover bg-[#edf2ff] border-2 border-[#f45c2a] shrink-0 m-0",
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#121b34] text-white px-2.5 py-1",
               },
+              "✳ FREE AD ACCOUNT TEARDOWN",
             ],
             [
-              "div",
-              { class: "text-xs leading-snug" },
-              [
-                "span",
-                { class: "font-mono text-[10px] uppercase tracking-widest text-[#ffa373] block" },
-                "PAID ADS REVIEW",
-              ],
-              ["strong", { class: "text-white font-semibold" }, `${founders[0].name} · Director`],
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-white",
+              },
+              "4.2X ROAS FOCUS",
             ],
           ],
           [
-            "div",
-            { class: "text-white font-serif italic text-xl leading-snug mb-4" },
-            "Cut wasted ad spend before scaling budget.",
-          ],
-          [
-            "div",
-            { class: "space-y-2 text-xs text-[#d2ddff]" },
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Google Search & Shopping"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "ROAS"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Meta Hook & Creative Tests"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "CPL"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "Landing Page Conversion"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "CVR"],
-            ],
+            "img",
+            {
+              src: founders[0].image,
+              alt: `${founders[0].name} — Paid Ads Director`,
+              class:
+                "sparklines-founder-wobble !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(18,27,52,0.45)]",
+            },
           ],
         ],
       ],
@@ -919,57 +836,57 @@ const AdsCreativeBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "ads-creative",
         class:
-          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#f45c2a] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#f8f7f3] border-2 border-[#121b34] border-l-8 border-l-[#f45c2a] shadow-[6px_8px_0_#f45c2a] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-2.5 [&>h2,&>h3]:!mt-0 [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[14px] [&>p:not(:last-of-type)]:!mb-5 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-2.5 [&_a]:!px-5 [&_a]:!rounded-full [&_a]:!text-xs [&_a]:!transition-colors [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#2055e8] [&_a]:!transition-all [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "bg-white border-2 border-[#121b34] p-5 shadow-[4px_5px_0_#f45c2a] text-left",
+              "w-full bg-[#fff0e7] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
           },
           [
-            "span",
-            {
-              class:
-                "font-mono text-[10px] uppercase tracking-widest text-[#f45c2a] block mb-3",
-            },
-            "✳ AD CREATIVE BENCHMARKS",
+            "div",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
+              },
+              "✳ HIGH-CONVERTING AD PACKS",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#2055e8]",
+              },
+              "SCRIPT → LAUNCH",
+            ],
           ],
           [
-            "div",
-            { class: "grid grid-cols-3 gap-2 text-center" },
-            [
-              "div",
-              { class: "bg-[#edf2ff] p-2.5" },
-              ["strong", { class: "block text-base text-[#2055e8]" }, "3s"],
-              ["span", { class: "text-[10px] text-[#586274]" }, "Thumbstop"],
-            ],
-            [
-              "div",
-              { class: "bg-[#fff0e7] p-2.5" },
-              ["strong", { class: "block text-base text-[#f45c2a]" }, "15s"],
-              ["span", { class: "text-[10px] text-[#586274]" }, "Offer Hook"],
-            ],
-            [
-              "div",
-              { class: "bg-[#f3f3ef] p-2.5" },
-              ["strong", { class: "block text-base text-[#121b34]" }, "1:1"],
-              ["span", { class: "text-[10px] text-[#586274]" }, "Clear CTA"],
-            ],
+            "img",
+            {
+              src: founders[1].image,
+              alt: `${founders[1].name} — Ad Creative Director`,
+              class:
+                "sparklines-founder-wobble-alt !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(18,27,52,0.28)]",
+            },
           ],
         ],
       ],
@@ -998,77 +915,57 @@ const VideoBriefBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "video-brief",
         class:
-          "widget-container relative overflow-hidden bg-[#edf2ff] border border-[#cad4e9] border-t-4 border-t-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#edf2ff] border-2 border-[#121b34] border-t-4 border-t-[#2055e8] shadow-[6px_8px_0_#2055e8] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "relative bg-[#2055e8] p-6 text-white shadow-[4px_6px_0_#121b34] text-left",
+              "w-full bg-[#2055e8] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
           },
           [
             "div",
-            { class: "flex items-center gap-3 mb-4 pb-4 border-b border-white/20" },
+            { class: "flex items-center justify-between gap-2 mb-1" },
             [
-              "img",
+              "span",
               {
-                src: founders[1].image,
-                alt: founders[1].name,
                 class:
-                  "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#ffa373] shrink-0 m-0",
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
               },
+              "✳ BOOK A STUDIO SHOOT",
             ],
             [
-              "div",
-              { class: "text-xs leading-snug" },
-              [
-                "span",
-                { class: "font-mono text-[10px] uppercase tracking-widest text-[#d2ddff] block" },
-                "PRODUCTION BRIEF",
-              ],
-              ["strong", { class: "text-white font-semibold" }, `${founders[1].name} · Film Director`],
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#d2ddff]",
+              },
+              "30 DAYS OF VIDEO",
             ],
           ],
           [
-            "div",
-            { class: "text-white font-serif italic text-xl leading-snug mb-4" },
-            "Plan every angle before shoot day.",
-          ],
-          [
-            "div",
-            { class: "space-y-2 text-xs text-[#e8edff]" },
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "01 / Script & shot list"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "9:16 + 16:9"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "02 / Lighting & sound setup"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "ON-SITE"],
-            ],
-            [
-              "div",
-              { class: "flex items-center justify-between" },
-              ["span", {}, "03 / Cutdowns & color grade"],
-              ["span", { class: "font-mono text-[#ffa373]" }, "DELIVERED"],
-            ],
+            "img",
+            {
+              src: founders[1].image,
+              alt: `${founders[1].name} — Film Director`,
+              class:
+                "sparklines-founder-wobble-alt !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(18,27,52,0.45)]",
+            },
           ],
         ],
       ],
@@ -1097,42 +994,57 @@ const VideoSpecBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "video-spec",
         class:
-          "widget-container relative overflow-hidden bg-[#191c19] text-[#f8f7f3] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 my-10 grid grid-cols-1 md:grid-cols-12 gap-7 items-center not-prose shadow-[4px_6px_0_#2055e8]",
+          "widget-container relative overflow-hidden bg-[#191c19] text-[#f8f7f3] border-2 border-[#121b34] border-t-4 border-t-[#f45c2a] shadow-[6px_8px_0_#2055e8] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-xl sm:[&>h2,&>h3]:!text-2xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!mb-2.5 [&>h2,&>h3]:!mt-0 [&>p]:!text-[#d9dbd5] [&>p]:!text-[14px] [&>p]:!leading-relaxed [&>p]:!mb-0",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-white [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#d9dbd5] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-5 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col items-center justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
-          { class: "grid grid-cols-3 gap-2.5 text-center" },
+          {
+            class:
+              "w-full bg-[#121b34] border-2 border-b-0 border-[#2055e8] px-4 pt-4 pb-0 text-center",
+          },
           [
             "div",
-            { class: "border border-white/15 bg-white/5 p-3" },
-            ["span", { class: "font-mono text-xs text-[#f45c2a] block font-bold" }, "9:16"],
-            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Reels & Ads"],
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#2055e8] text-white px-2.5 py-1",
+              },
+              "✳ FULL-FUNNEL VIDEO RETAINER",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#ffa373]",
+              },
+              "9:16 + 16:9",
+            ],
           ],
           [
-            "div",
-            { class: "border border-white/15 bg-white/5 p-3" },
-            ["span", { class: "font-mono text-xs text-[#ffa373] block font-bold" }, "4:5"],
-            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Feed Cards"],
-          ],
-          [
-            "div",
-            { class: "border border-white/15 bg-white/5 p-3" },
-            ["span", { class: "font-mono text-xs text-white block font-bold" }, "16:9"],
-            ["span", { class: "text-[11px] text-[#d2ddff]" }, "Hero & YT"],
+            "img",
+            {
+              src: founders[0].image,
+              alt: `${founders[0].name} — Commercial Video Producer`,
+              class:
+                "sparklines-founder-wobble !h-56 sm:!h-64 !w-auto !max-w-none mx-auto object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]",
+            },
           ],
         ],
       ],
@@ -1161,45 +1073,70 @@ const FreebieBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "freebie",
         class:
-          "widget-container relative overflow-hidden bg-[#fafbff] border-2 border-[#121b34] shadow-[5px_7px_0_#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
+          "widget-container relative overflow-hidden bg-[#fafbff] border-2 border-[#121b34] shadow-[6px_8px_0_#f45c2a] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-8 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
       [
         "div",
         {
-          class: "widget-card-col md:col-span-4 select-none",
+          class:
+            "widget-card-col md:col-span-5 relative flex flex-col justify-end select-none",
           contenteditable: "false",
         },
         [
           "div",
           {
             class:
-              "bg-[#edf2ff] border border-[#cad4e9] p-5 text-left relative",
+              "bg-[#fff0e7] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
           },
           [
-            "span",
-            {
-              class:
-                "inline-block font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1 mb-3",
-            },
-            "✳ FREEBIE",
+            "div",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "inline-block font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
+              },
+              "✳ 100% FREE KIT",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-[#2055e8]",
+              },
+              "INSTANT DOWNLOAD",
+            ],
           ],
           [
             "div",
-            { class: "font-serif italic text-xl text-[#121b34] leading-snug mb-2" },
-            "Ready-to-use Studio Template",
-          ],
-          [
-            "p",
-            { class: "text-xs text-[#586274] m-0" },
-            "Copy, customize, and ship with your team right away.",
+            { class: "flex items-end justify-center -space-x-8 pt-1 overflow-visible" },
+            [
+              "img",
+              {
+                src: founders[0].image,
+                alt: `${founders[0].name} — Growth Kit`,
+                class:
+                  "sparklines-founder-wobble !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.3)]",
+              },
+            ],
+            [
+              "img",
+              {
+                src: founders[1].image,
+                alt: `${founders[1].name} — Growth Kit`,
+                class:
+                  "sparklines-founder-wobble-alt !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.3)]",
+              },
+            ],
           ],
         ],
       ],
@@ -1228,44 +1165,72 @@ const StudioTipBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "studio-tip",
         class:
-          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#2055e8] p-6 sm:p-7 my-8 flex flex-col sm:flex-row gap-5 items-start not-prose",
+          "widget-container relative overflow-hidden bg-[#f3f3ef] border-2 border-[#121b34] border-l-8 border-l-[#2055e8] shadow-[6px_8px_0_#121b34] px-6 pt-7 pb-0 sm:px-9 sm:pt-9 sm:pb-0 my-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-end not-prose",
       }),
       [
         "div",
         {
-          class: "widget-card-col flex items-center gap-3 shrink-0 select-none",
-          contenteditable: "false",
+          class:
+            "widget-main-col md:col-span-7 pb-7 sm:pb-9 flex flex-col justify-center text-left [&>h2,&>h3,&>h4]:!text-[#121b34] [&>h2,&>h3,&>h4]:!text-2xl sm:[&>h2,&>h3,&>h4]:!text-3xl [&>h2,&>h3,&>h4]:!font-extrabold [&>h2,&>h3,&>h4]:!mb-3 [&>h2,&>h3,&>h4]:!mt-0 [&>h2,&>h3,&>h4]:!leading-[1.08] [&>p:not(:last-of-type)]:!text-[#353d49] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!shadow-[3px_4px_0_#121b34] [&_a]:!transition-all [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
-        [
-          "div",
-          { class: "flex -space-x-2" },
-          [
-            "img",
-            {
-              src: founders[0].image,
-              alt: founders[0].name,
-              class:
-                "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#2055e8] m-0",
-            },
-          ],
-          [
-            "img",
-            {
-              src: founders[1].image,
-              alt: founders[1].name,
-              class:
-                "w-11 h-11 rounded-full object-cover bg-white border-2 border-[#f45c2a] m-0",
-            },
-          ],
-        ],
+        0,
       ],
       [
         "div",
         {
           class:
-            "widget-main-col flex-1 text-left [&>h3,&>h4]:!text-[#121b34] [&>h3,&>h4]:!text-base [&>h3,&>h4]:!font-bold [&>h3,&>h4]:!mb-1.5 [&>h3,&>h4]:!mt-0 [&>p]:!text-[#586274] [&>p]:!text-sm [&>p]:!leading-relaxed [&>p]:!mb-0",
+            "widget-card-col md:col-span-5 relative flex flex-col justify-end select-none",
+          contenteditable: "false",
         },
-        0,
+        [
+          "div",
+          {
+            class:
+              "bg-[#2055e8] border-2 border-b-0 border-[#121b34] px-4 pt-4 pb-0 text-center",
+          },
+          [
+            "div",
+            { class: "flex items-center justify-between gap-2 mb-1" },
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-widest bg-[#f45c2a] text-white px-2.5 py-1",
+              },
+              "✳ DIRECT FROM FOUNDERS",
+            ],
+            [
+              "span",
+              {
+                class:
+                  "font-mono text-[10px] font-bold uppercase tracking-wider text-white",
+              },
+              "WORK WITH US",
+            ],
+          ],
+          [
+            "div",
+            { class: "flex items-end justify-center -space-x-8 pt-1 overflow-visible" },
+            [
+              "img",
+              {
+                src: founders[0].image,
+                alt: `${founders[0].name} — Co-Founder`,
+                class:
+                  "sparklines-founder-wobble !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.4)]",
+              },
+            ],
+            [
+              "img",
+              {
+                src: founders[1].image,
+                alt: `${founders[1].name} — Co-Founder`,
+                class:
+                  "sparklines-founder-wobble-alt !h-48 sm:!h-56 !w-auto !max-w-none object-contain object-bottom !m-0 !rounded-none !shadow-none !border-0 drop-shadow-[0_10px_18px_rgba(18,27,52,0.4)]",
+              },
+            ],
+          ],
+        ],
       ],
     ];
   },
@@ -1554,7 +1519,7 @@ const Tiptap: React.FC<EditorProps> = ({
             type: "heading",
             attrs: { level: 2 },
             content: [
-              { type: "text", text: "Try our free Marketing Strategy Session" },
+              { type: "text", text: "Turn Readers Into Paying Clients — Book Your Free Strategy Call" },
             ],
           },
           {
@@ -1562,7 +1527,7 @@ const Tiptap: React.FC<EditorProps> = ({
             content: [
               {
                 type: "text",
-                text: "Craft a tailored online marketing strategy! Meet directly with our search and acquisition specialists for a custom plan based on your location, reach, timeframe, and budget.",
+                text: "Get a 1-on-1 growth roadmap directly from founders Asad & Saif. Walk away with a concrete 90-day video, SEO, and paid ads plan built to multiply qualified leads.",
               },
             ],
           },
@@ -1580,7 +1545,7 @@ const Tiptap: React.FC<EditorProps> = ({
                     },
                   },
                 ],
-                text: "Plan Your Marketing Strategy",
+                text: "Claim Your Free Strategy Call →",
               },
             ],
           },
@@ -1601,7 +1566,7 @@ const Tiptap: React.FC<EditorProps> = ({
             type: "heading",
             attrs: { level: 2 },
             content: [
-              { type: "text", text: "Try our free AI Search Visibility Audit" },
+              { type: "text", text: "Get Recommended First in ChatGPT & Google AI" },
             ],
           },
           {
@@ -1609,7 +1574,7 @@ const Tiptap: React.FC<EditorProps> = ({
             content: [
               {
                 type: "text",
-                text: "Find out how ChatGPT, Perplexity, Gemini, and Claude cite and rank your business. Request a custom plan based on your industry, reach, and AI search presence.",
+                text: "Don’t let competitors steal high-intent buyers inside AI search. Grab a free 48-hour AI Visibility Audit showing exact citation wins our studio can unlock for your brand.",
               },
             ],
           },
@@ -1627,7 +1592,7 @@ const Tiptap: React.FC<EditorProps> = ({
                     },
                   },
                 ],
-                text: "Plan Your AI Search Strategy",
+                text: "Get My Free AI Visibility Audit →",
               },
             ],
           },
@@ -1647,14 +1612,14 @@ const Tiptap: React.FC<EditorProps> = ({
           {
             type: "heading",
             attrs: { level: 2 },
-            content: [{ type: "text", text: "Try our free No-Cost SEO Audit" }],
+            content: [{ type: "text", text: "Rank #1 for Buyer Keywords & Own Google Search" }],
           },
           {
             type: "paragraph",
             content: [
               {
                 type: "text",
-                text: "Uncover what is holding your search rankings and website performance back. Receive a diagnostic breakdown of your technical health, Core Web Vitals, and keyword opportunities.",
+                text: "Claim a complimentary Sparklines SEO Growth Audit. We pinpoint the exact technical fixes, money pages, and local signals blocking your revenue growth.",
               },
             ],
           },
@@ -1672,7 +1637,7 @@ const Tiptap: React.FC<EditorProps> = ({
                     },
                   },
                 ],
-                text: "Plan Your SEO Audit",
+                text: "Claim Free SEO Growth Audit →",
               },
             ],
           },
@@ -1693,7 +1658,7 @@ const Tiptap: React.FC<EditorProps> = ({
             type: "heading",
             attrs: { level: 2 },
             content: [
-              { type: "text", text: "Try our free Competitor Gap Analysis" },
+              { type: "text", text: "Steal Your Top Competitors’ Best Traffic & Ad Funnels" },
             ],
           },
           {
@@ -1701,7 +1666,7 @@ const Tiptap: React.FC<EditorProps> = ({
             content: [
               {
                 type: "text",
-                text: "See the exact search queries and content strategies driving traffic to your top competitors — and learn how to outperform them for qualified client leads.",
+                text: "See the exact keywords, offers, and landing pages winning deals in your market — and let Sparklines Studio build an unfair growth advantage around your brand.",
               },
             ],
           },
@@ -1719,7 +1684,7 @@ const Tiptap: React.FC<EditorProps> = ({
                     },
                   },
                 ],
-                text: "Plan Your Competitor Analysis",
+                text: "Unlock Your Competitor X-Ray →",
               },
             ],
           },
@@ -1898,8 +1863,17 @@ const Tiptap: React.FC<EditorProps> = ({
           content: [
             {
               type: "heading",
-              attrs: { level: 3 },
-              content: [{ type: "text", text: "SEO Action Checklist" }],
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Stop Losing Buyers to Page 2 — Let Us Build Your SEO Engine" }],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  text: "Partner with Sparklines Studio for done-for-you technical SEO, high-intent landing pages, and compounding organic leads every single month.",
+                },
+              ],
             },
             {
               type: "bulletList",
@@ -1909,7 +1883,7 @@ const Tiptap: React.FC<EditorProps> = ({
                   content: [
                     {
                       type: "paragraph",
-                      content: [{ type: "text", text: "Confirm primary keyword intent and clean URL slug." }],
+                      content: [{ type: "text", text: "High-converting service & comparison pages written to rank" }],
                     },
                   ],
                 },
@@ -1918,18 +1892,19 @@ const Tiptap: React.FC<EditorProps> = ({
                   content: [
                     {
                       type: "paragraph",
-                      content: [{ type: "text", text: "Add internal links to related service and folder guides." }],
+                      content: [{ type: "text", text: "Full Google Search, Maps & AI citation optimization" }],
                     },
                   ],
                 },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
                 {
-                  type: "listItem",
-                  content: [
-                    {
-                      type: "paragraph",
-                      content: [{ type: "text", text: "Verify meta title (under 60 chars) and image alt text." }],
-                    },
-                  ],
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/seo-agency-kolkata", target: "_blank" } }],
+                  text: "Launch Your SEO Growth Plan →",
                 },
               ],
             },
@@ -1952,14 +1927,14 @@ const Tiptap: React.FC<EditorProps> = ({
             {
               type: "heading",
               attrs: { level: 2 },
-              content: [{ type: "text", text: "Get a Free Paid Ads Account Audit" }],
+              content: [{ type: "text", text: "Scale Profitable ROAS — Get a Free Paid Ads Teardown" }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "Stop leaking budget on broad keywords and fatigued creatives. Our team reviews your Google and Meta ad structure, tracking, and landing page conversion flow.",
+                  text: "Stop burning budget on weak hooks and broken funnels. Let Asad personally audit your Google & Meta ad accounts and show you where fast revenue wins are hiding.",
                 },
               ],
             },
@@ -1969,7 +1944,7 @@ const Tiptap: React.FC<EditorProps> = ({
                 {
                   type: "text",
                   marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
-                  text: "Book Your Ads Audit",
+                  text: "Book Your Free Ads Audit →",
                 },
               ],
             },
@@ -1991,15 +1966,15 @@ const Tiptap: React.FC<EditorProps> = ({
           content: [
             {
               type: "heading",
-              attrs: { level: 3 },
-              content: [{ type: "text", text: "Need High-Converting Ad Creative?" }],
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Need Ad Creatives That Actually Lower Your CPA?" }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "We pair thumb-stopping video hooks with direct-response landing pages built to lower cost per qualified lead.",
+                  text: "Our studio scripts, shoots, edits, and launches scroll-stopping video ads paired with conversion-tested landing pages built to scale your spend profitably.",
                 },
               ],
             },
@@ -2009,7 +1984,7 @@ const Tiptap: React.FC<EditorProps> = ({
                 {
                   type: "text",
                   marks: [{ type: "link", attrs: { href: "/paid-ads-agency-kolkata", target: "_blank" } }],
-                  text: "Explore Paid Ads Services",
+                  text: "Order Your Winning Ad Pack →",
                 },
               ],
             },
@@ -2032,14 +2007,14 @@ const Tiptap: React.FC<EditorProps> = ({
             {
               type: "heading",
               attrs: { level: 2 },
-              content: [{ type: "text", text: "Plan Your Next Brand Film or Reel Shoot" }],
+              content: [{ type: "text", text: "One Studio Shoot. 30 Days of High-Converting Brand Video." }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "Share your campaign goal and channels. Our directors map out the concept, shot list, locations, and both 9:16 and 16:9 deliverables before shoot day.",
+                  text: "Book film director Saif and our production crew for your next flagship brand film, founder reels, and paid video ad library — scripted, shot, and edited end-to-end.",
                 },
               ],
             },
@@ -2049,7 +2024,7 @@ const Tiptap: React.FC<EditorProps> = ({
                 {
                   type: "text",
                   marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
-                  text: "Start Your Video Brief",
+                  text: "Reserve Your Shoot Date →",
                 },
               ],
             },
@@ -2071,15 +2046,25 @@ const Tiptap: React.FC<EditorProps> = ({
           content: [
             {
               type: "heading",
-              attrs: { level: 3 },
-              content: [{ type: "text", text: "Deliverables & Aspect Ratio Plan" }],
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Ready-to-Launch Reels, YouTube & Ad Video Retainers" }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "Always capture safe framing for vertical Reels (9:16), feed cards (4:5), and landscape hero embeds (16:9) during the primary shoot.",
+                  text: "Get studio-grade 9:16 Reels, 4:5 paid social cuts, and 16:9 YouTube hero films delivered on a predictable monthly schedule built to convert prospects into calls.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
+                  text: "See Video Production Packages →",
                 },
               ],
             },
@@ -2102,14 +2087,14 @@ const Tiptap: React.FC<EditorProps> = ({
             {
               type: "heading",
               attrs: { level: 2 },
-              content: [{ type: "text", text: "Free Resource: Sparklines Studio Growth Template" }],
+              content: [{ type: "text", text: "Free Download: Sparklines Studio High-ROI Growth Kit" }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "Grab our internal worksheet to plan your next campaign, track deliverables, and align creative with measurable growth targets.",
+                  text: "Steal the exact ad hook scripts, video brief templates, and SEO conversion checklists Asad & Saif use to scale high-growth client campaigns.",
                 },
               ],
             },
@@ -2119,7 +2104,7 @@ const Tiptap: React.FC<EditorProps> = ({
                 {
                   type: "text",
                   marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
-                  text: "Get Free Template →",
+                  text: "Unlock the Free Kit Now →",
                 },
               ],
             },
@@ -2141,15 +2126,25 @@ const Tiptap: React.FC<EditorProps> = ({
           content: [
             {
               type: "heading",
-              attrs: { level: 4 },
-              content: [{ type: "text", text: "Director’s Note · Asad & Saif" }],
+              attrs: { level: 2 },
+              content: [{ type: "text", text: "Work Directly With Founders Asad & Saif — Zero Junior Handoffs" }],
             },
             {
               type: "paragraph",
               content: [
                 {
                   type: "text",
-                  text: "Share a practical field observation or tip from real studio client work here.",
+                  text: "We only take on a select roster each quarter so your brand films, SEO rankings, and paid acquisition stay directly in our founders’ hands.",
+                },
+              ],
+            },
+            {
+              type: "paragraph",
+              content: [
+                {
+                  type: "text",
+                  marks: [{ type: "link", attrs: { href: "/contact", target: "_blank" } }],
+                  text: "Book a Founder Discovery Call →",
                 },
               ],
             },
@@ -2219,6 +2214,31 @@ const Tiptap: React.FC<EditorProps> = ({
           float: left;
           height: 0;
           pointer-events: none;
+        }
+        @keyframes sparklines-founder-wobble {
+          0%, 100% {
+            transform: rotate(-3deg) translateX(-4px);
+          }
+          50% {
+            transform: rotate(3deg) translateX(4px);
+          }
+        }
+        .sparklines-founder-wobble {
+          display: inline-block;
+          transform-origin: 50% 65%;
+          animation: sparklines-founder-wobble 2s steps(1, end) infinite;
+        }
+        .sparklines-founder-wobble-alt {
+          display: inline-block;
+          transform-origin: 50% 65%;
+          animation: sparklines-founder-wobble 2s steps(1, end) infinite;
+          animation-delay: -1s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .sparklines-founder-wobble,
+          .sparklines-founder-wobble-alt {
+            animation: none;
+          }
         }
       `,
         }}
@@ -2393,8 +2413,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <SearchCheck size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">No-Cost SEO Audit</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Technical health & ranking opportunities</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Free SEO Growth Audit</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Promotional SEO offer + wobbling Saif cutout</div>
                       </div>
                     </button>
 
@@ -2410,8 +2430,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Sparkles size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">AI Search Visibility Audit</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">ChatGPT, Perplexity & Gemini report</div>
+                        <div className="text-xs font-semibold text-[#121b34]">AI Search Visibility Offer</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Win ChatGPT & AI answers + wobbling Asad</div>
                       </div>
                     </button>
 
@@ -2427,8 +2447,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Crosshair size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Competitor Gap Analysis</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Competitor keyword & traffic X-Ray</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Competitor Steal Offer</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Competitor X-Ray promo + wobbling Asad</div>
                       </div>
                     </button>
 
@@ -2444,8 +2464,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <CheckSquare size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">SEO Action Checklist</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Step-by-step SEO playbook box</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Done-For-You SEO Engine</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Commercial SEO retainer + wobbling Saif</div>
                       </div>
                     </button>
                   </div>
@@ -2468,8 +2488,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Target size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Paid Ads Audit (Founder Review)</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Includes Asad director badge & ROAS check</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Free Paid Ads Teardown</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Scale ROAS offer + big wobbling Asad</div>
                       </div>
                     </button>
 
@@ -2485,8 +2505,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <TrendingUp size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Ad Creative Benchmarks</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">3s hook, 15s offer & CTA scorecard</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Winning Ad Creative Pack</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Ad creative offer + big wobbling Saif</div>
                       </div>
                     </button>
                   </div>
@@ -2509,8 +2529,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Film size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Video Shoot Brief (Director-Led)</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Includes Saif director badge & shoot plan</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Book a Studio Video Shoot</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">30 days of video promo + wobbling Saif</div>
                       </div>
                     </button>
 
@@ -2526,8 +2546,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Youtube size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Video Aspect Ratio Spec</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">9:16 Reels, 4:5 Feed & 16:9 Hero guide</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Video Production Retainer</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Full-funnel video offer + wobbling Asad</div>
                       </div>
                     </button>
                   </div>
@@ -2535,7 +2555,7 @@ const Tiptap: React.FC<EditorProps> = ({
                   <div className="my-1.5 border-t border-[#e6ebf5]" />
 
                   <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#f45c2a] uppercase">
-                    Freebies & Editorial
+                    Freebies & Founder Offers
                   </div>
                   <div className="space-y-0.5">
                     <button
@@ -2550,8 +2570,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Gift size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Freebie / Template Download</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Lead magnet resource card</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Free High-ROI Growth Kit</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Lead magnet offer + wobbling Asad & Saif</div>
                       </div>
                     </button>
 
@@ -2567,8 +2587,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Lightbulb size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Director’s Note (Founders)</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Expert tip with Asad & Saif avatars</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Work With Asad & Saif Direct</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">Founders guarantee + dual wobbling cutouts</div>
                       </div>
                     </button>
 
@@ -2584,8 +2604,8 @@ const Tiptap: React.FC<EditorProps> = ({
                         <Calendar size={14} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Free Strategy Session</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">1-on-1 session with Asad & Saif</div>
+                        <div className="text-xs font-semibold text-[#121b34]">Free Strategy Call (Founders)</div>
+                        <div className="text-[11px] text-[#586274] leading-tight">90-day growth sprint + wobbling Asad & Saif</div>
                       </div>
                     </button>
 
