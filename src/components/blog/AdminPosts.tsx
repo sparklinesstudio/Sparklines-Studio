@@ -121,16 +121,6 @@ export function AdminPosts() {
     <>
       <AdminHeader />
       <main className="admin-container publishing-posts">
-        <div className="admin-page-heading">
-          <div>
-            <h1>All Posts</h1>
-            <p>Manage and organize your blog posts.</p>
-          </div>
-          <Link href="/admin/blogs/new" className="admin-primary">
-            <Plus size={17} />
-            Add New Post
-          </Link>
-        </div>
         <div className="post-table-card">
           <div className="post-table-controls">
             <label className="post-search">
@@ -174,6 +164,10 @@ export function AdminPosts() {
                 </option>
               ))}
             </select>
+            <Link href="/admin/blogs/new" className="admin-primary" style={{ marginLeft: "auto" }}>
+              <Plus size={15} />
+              New Post
+            </Link>
           </div>
           <div className="post-status-tabs">
             {["all", "published", "draft", "scheduled", "trash"].map((s) => (
@@ -185,7 +179,7 @@ export function AdminPosts() {
                   setPage(1);
                 }}
               >
-                {s === "all" ? "All posts" : s[0].toUpperCase() + s.slice(1)}{" "}
+                {s === "all" ? "All" : s[0].toUpperCase() + s.slice(1)}{" "}
                 <span>
                   {
                     posts.filter((p) =>
@@ -215,11 +209,16 @@ export function AdminPosts() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr>
-                    <td colSpan={6} className="admin-empty" role="status">
-                      Loading posts…
-                    </td>
-                  </tr>
+                  Array.from({ length: 6 }).map((_, idx) => (
+                    <tr key={idx}>
+                      <td><div className="admin-skeleton" style={{ height: 18, width: "75%" }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 14, width: 90 }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 14, width: 110 }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 22, width: 70 }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 14, width: 85 }} /></td>
+                      <td><div className="admin-skeleton" style={{ height: 24, width: 72 }} /></td>
+                    </tr>
+                  ))
                 ) : visible.length ? (
                   visible
                     .slice(

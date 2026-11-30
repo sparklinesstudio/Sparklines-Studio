@@ -28,38 +28,34 @@ export function PublishingCalendar({ posts }: { posts: BlogPost[] }) {
     <>
       <AdminHeader />
       <main className="admin-container">
-        <div className="admin-page-heading">
-          <div>
-            <h1>Content Calendar</h1>
-            <p>Plan your drafts and upcoming publications.</p>
+        <div className="publishing-calendar-heading">
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <button aria-label="Previous month" onClick={() => changeMonth(-1)}>
+              <ChevronLeft size={18} />
+            </button>
+            <h2 style={{ margin: 0 }}>
+              {month.toLocaleDateString(undefined, {
+                month: "long",
+                year: "numeric",
+              })}
+            </h2>
+            <button aria-label="Next month" onClick={() => changeMonth(1)}>
+              <ChevronRight size={18} />
+            </button>
+            <button
+              onClick={() => {
+                const today = new Date();
+                setMonth(today);
+                setSelected(dayKey(today));
+              }}
+            >
+              Today
+            </button>
           </div>
           <Link className="admin-primary" href="/admin/blogs/new">
-            <Plus size={16} />
+            <Plus size={15} />
             New Post
           </Link>
-        </div>
-        <div className="publishing-calendar-heading">
-          <button aria-label="Previous month" onClick={() => changeMonth(-1)}>
-            <ChevronLeft size={20} />
-          </button>
-          <h2>
-            {month.toLocaleDateString(undefined, {
-              month: "long",
-              year: "numeric",
-            })}
-          </h2>
-          <button aria-label="Next month" onClick={() => changeMonth(1)}>
-            <ChevronRight size={20} />
-          </button>
-          <button
-            onClick={() => {
-              const today = new Date();
-              setMonth(today);
-              setSelected(dayKey(today));
-            }}
-          >
-            Today
-          </button>
         </div>
         <div className="publishing-calendar">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (

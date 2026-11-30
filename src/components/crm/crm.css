@@ -1,27 +1,38 @@
-/* Sparklines Studio Admin CRM — Universal Light Theme, Sharp 4px Corners, Full Width */
+/* Sparklines Studio Enterprise CRM — Full Width, Light Theme, 4px Geometry */
 .crm-shell {
-  padding-bottom: 72px;
+  padding-bottom: 64px;
+}
+
+.crm-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .crm-tabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
 }
 
 .crm-tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 8px 14px;
+  height: 34px;
+  padding: 0 13px;
   border-radius: 4px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
+  border: 1px solid transparent;
+  background: transparent;
   color: #475569;
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.12s ease, color 0.12s ease;
 }
 
 .crm-tab-btn:hover {
@@ -30,30 +41,139 @@
 }
 
 .crm-tab-btn.is-active {
-  background: #0f172a;
-  border-color: #0f172a;
-  color: #ffffff;
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 .crm-count-text {
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.8;
+  color: #64748b;
 }
 
 .crm-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 4px;
-  padding: 20px;
+  padding: 18px;
 }
 
+/* 3-Pane Power Dialer Workspace */
+.crm-dialer-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+.crm-queue-list {
+  max-height: calc(100vh - 210px);
+  overflow-y: auto;
+  border-top: 1px solid #e2e8f0;
+}
+
+.crm-queue-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: background 0.12s ease;
+}
+
+.crm-queue-item:hover {
+  background: #f8fafc;
+}
+
+.crm-queue-item.is-selected {
+  background: #f1f5f9;
+  box-shadow: inset 3px 0 0 #0f172a;
+}
+
+/* 3-Column Follow-Ups Board */
+.crm-board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.crm-board-col {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.crm-board-col-head {
+  padding: 11px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Enterprise Leads Data Table */
+.crm-table-wrap {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+.crm-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 920px;
+}
+
+.crm-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  background: #f8fafc;
+  padding: 11px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 600;
+}
+
+.crm-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: #0f172a;
+  vertical-align: middle;
+}
+
+.crm-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.crm-mobile-leads {
+  display: none;
+}
+
+/* Buttons & Tags */
 .crm-call-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 11px 16px;
+  height: 44px;
+  padding: 0 16px;
   border-radius: 4px;
   background: #0f172a;
   border: 1px solid #0f172a;
@@ -71,8 +191,10 @@
 .crm-call-btn-sm {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: 4px;
   background: #0f172a;
   border: 1px solid #0f172a;
@@ -80,6 +202,7 @@
   font-weight: 600;
   font-size: 12px;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .crm-call-btn-sm:hover {
@@ -97,6 +220,7 @@
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
+  white-space: nowrap;
 }
 
 .crm-kpi-grid {
@@ -105,8 +229,35 @@
   gap: 14px;
 }
 
+.crm-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
 .crm-mobile-bar {
   display: none;
+}
+
+@media (max-width: 1180px) {
+  .crm-dialer-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .crm-dialer-right {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .crm-dialer-grid,
+  .crm-board-grid,
+  .crm-two-col {
+    grid-template-columns: 1fr;
+  }
+  .crm-queue-list {
+    max-height: 220px;
+  }
 }
 
 @media (max-width: 768px) {
@@ -115,6 +266,14 @@
   }
   .crm-tabs-desktop {
     display: none;
+  }
+  .crm-table-wrap {
+    display: none;
+  }
+  .crm-mobile-leads {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   .crm-mobile-bar {
     display: flex;
