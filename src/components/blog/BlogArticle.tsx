@@ -375,7 +375,7 @@ export function BlogArticle({
                     href={blogPostPath(item)}
                     className="group flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white hover:shadow-md transition-shadow duration-200"
                   >
-                    <div className="relative w-full aspect-[16/10] overflow-hidden border-b border-gray-100">
+                    <div className="relative w-full aspect-[16/9] overflow-hidden border-b border-gray-100">
                       <img
                         src={thumbnail.src}
                         alt={thumbnail.alt}
