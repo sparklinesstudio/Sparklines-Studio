@@ -83,11 +83,15 @@ export function cleanHtml(html: string) {
       "th",
       "td",
       "iframe",
+      "video",
+      "source",
     ],
     allowedAttributes: {
       "*": ["class", "style"],
       div: [
         "data-type",
+        "data-kind",
+        "data-caption",
         "data-src",
         "data-url",
         "data-title",
@@ -101,6 +105,8 @@ export function cleanHtml(html: string) {
       a: ["href", "title", "target", "rel"],
       img: ["src", "alt", "title", "width", "height", "loading"],
       iframe: ["src", "title", "allow", "allowfullscreen", "loading"],
+      video: ["src", "poster", "controls", "playsinline", "preload", "muted", "loop"],
+      source: ["src", "type"],
       td: ["colspan", "rowspan", "colwidth"],
       th: ["colspan", "rowspan", "colwidth"],
       col: ["span", "width"],
@@ -115,9 +121,9 @@ export function cleanHtml(html: string) {
         "background-size": [/^\d+px \d+px$/],
       },
     },
-    allowedIframeHostnames: ["www.youtube-nocookie.com"],
+    allowedIframeHostnames: ["www.youtube-nocookie.com", "player.vimeo.com"],
     allowedSchemes: ["https", "http", "mailto", "tel"],
-    allowedSchemesByTag: { img: ["https"], iframe: ["https"] },
+    allowedSchemesByTag: { img: ["https", "http"], iframe: ["https"], video: ["https", "http"], source: ["https", "http"] },
     allowProtocolRelative: false,
     transformTags: {
       a: (tag, attrs) => ({

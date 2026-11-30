@@ -74,6 +74,8 @@ import {
   YouTubeEmbedNode,
   WebsiteCardNode,
   ImageGalleryNode,
+  MediaEmbedNode,
+  isLikelyImageUrl,
   validateImageSize,
 } from "./EditorEmbedExtensions";
 
@@ -259,20 +261,18 @@ const StrategyBox = Node.create({
     ];
   },
   renderHTML({ HTMLAttributes }) {
-    const gridStyle = `background-color: #F8FAFC; background-image: linear-gradient(to right, rgba(14, 165, 233, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(14, 165, 233, 0.08) 1px, transparent 1px); background-size: 24px 24px;`;
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-type": "strategy",
         class:
-          "widget-container relative overflow-hidden rounded-3xl border border-blue-200/70 p-6 sm:p-8 md:p-12 my-10 shadow-lg shadow-blue-500/5 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center not-prose transition-shadow duration-300 hover:shadow-xl hover:shadow-blue-500/10",
-        style: gridStyle,
+          "widget-container relative overflow-hidden bg-[#edf2ff] border border-[#cad4e9] border-t-4 border-t-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>.widget-badge]:!inline-flex [&>.widget-badge]:!items-center [&>.widget-badge]:!text-[11px] [&>.widget-badge]:!font-bold [&>.widget-badge]:!tracking-widest [&>.widget-badge]:!uppercase [&>.widget-badge]:!text-blue-700 [&>.widget-badge]:!bg-blue-100/90 [&>.widget-badge]:!border [&>.widget-badge]:!border-blue-200 [&>.widget-badge]:!px-3.5 [&>.widget-badge]:!py-1 [&>.widget-badge]:!rounded-full [&>.widget-badge]:!mb-4 [&>.widget-badge]:!w-fit [&>h2,&>h3]:!text-[#0F172A] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl md:[&>h2,&>h3]:!text-[2.1rem] [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.15] [&>p:not(:last-of-type)]:!text-[#475569] [&>p:not(:last-of-type)]:!text-base sm:[&>p:not(:last-of-type)]:!text-[1.05rem] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-7 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#0F172A] hover:[&_a]:!bg-[#1E293B] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-lg [&_a]:!text-sm sm:[&_a]:!text-base [&_a]:!will-change-transform [&_a]:!transition-transform [&_a]:!duration-150 [&_a]:!ease-out [&_a]:!shadow-md hover:[&_a]:!-translate-y-0.5 [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
@@ -286,83 +286,44 @@ const StrategyBox = Node.create({
           "div",
           {
             class:
-              "relative rounded-2xl bg-gradient-to-b from-[#003057] to-[#001D38] p-6 sm:p-7 text-white shadow-2xl shadow-blue-950/40 border border-blue-400/20 text-left overflow-hidden",
+              "relative bg-[#2055e8] p-6 text-white shadow-[4px_6px_0_#121b34] text-left",
           },
           [
             "div",
             {
               class:
-                "absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none",
+                "font-mono text-[10px] tracking-widest uppercase text-[#d2ddff] mb-3",
             },
+            "✳ 01 / STUDIO STRATEGY",
           ],
           [
             "div",
             {
               class:
-                "text-white font-bold text-base sm:text-lg mb-6 leading-snug tracking-tight relative z-10",
+                "text-white font-serif italic text-2xl leading-snug mb-5",
             },
-            "Plan your marketing budget with our easy to use Marketing Calculator",
+            "Find the spark before you spend.",
           ],
           [
             "div",
-            { class: "mb-6 relative z-10" },
+            { class: "space-y-2.5 border-t border-white/20 pt-4 text-xs" },
             [
               "div",
-              { class: "text-xs text-blue-200 font-medium mb-3" },
-              "What is your monthly budget?",
+              { class: "flex items-center justify-between text-[#e8edff]" },
+              ["span", {}, "01 / Audience & positioning"],
+              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#001429] rounded-full flex items-center border border-blue-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-2/3 bg-gradient-to-r from-blue-600 to-sky-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[60%] -translate-x-1/2 bg-[#0066FF] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ $4000 ›",
-              ],
-            ],
-          ],
-          [
-            "div",
-            { class: "mb-2 relative z-10" },
-            [
-              "div",
-              { class: "text-xs text-blue-200 font-medium mb-3" },
-              "What is your time frame?",
+              { class: "flex items-center justify-between text-[#e8edff]" },
+              ["span", {}, "02 / Channel & creative mix"],
+              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#001429] rounded-full flex items-center border border-blue-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-3/4 bg-gradient-to-r from-blue-600 to-sky-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[70%] -translate-x-1/2 bg-[#0066FF] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ 12 months ›",
-              ],
+              { class: "flex items-center justify-between text-[#e8edff]" },
+              ["span", {}, "03 / 90-day execution map"],
+              ["span", { class: "text-[#ffa373] font-mono" }, "→"],
             ],
           ],
         ],
@@ -387,20 +348,18 @@ const AiAuditBox = Node.create({
     ];
   },
   renderHTML({ HTMLAttributes }) {
-    const gridStyle = `background-color: #FAF5FF; background-image: linear-gradient(to right, rgba(168, 85, 247, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(168, 85, 247, 0.08) 1px, transparent 1px); background-size: 24px 24px;`;
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-type": "ai-audit",
         class:
-          "widget-container relative overflow-hidden rounded-3xl border border-purple-200/70 p-6 sm:p-8 md:p-12 my-10 shadow-lg shadow-purple-500/5 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center not-prose transition-shadow duration-300 hover:shadow-xl hover:shadow-purple-500/10",
-        style: gridStyle,
+          "widget-container relative overflow-hidden bg-[#fafbff] border border-[#cad4e9] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>.widget-badge]:!inline-flex [&>.widget-badge]:!items-center [&>.widget-badge]:!text-[11px] [&>.widget-badge]:!font-bold [&>.widget-badge]:!tracking-widest [&>.widget-badge]:!uppercase [&>.widget-badge]:!text-purple-700 [&>.widget-badge]:!bg-purple-100/90 [&>.widget-badge]:!border [&>.widget-badge]:!border-purple-200 [&>.widget-badge]:!px-3.5 [&>.widget-badge]:!py-1 [&>.widget-badge]:!rounded-full [&>.widget-badge]:!mb-4 [&>.widget-badge]:!w-fit [&>h2,&>h3]:!text-[#0F172A] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl md:[&>h2,&>h3]:!text-[2.1rem] [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.15] [&>p:not(:last-of-type)]:!text-[#475569] [&>p:not(:last-of-type)]:!text-base sm:[&>p:not(:last-of-type)]:!text-[1.05rem] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-7 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#0F172A] hover:[&_a]:!bg-[#1E293B] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-lg [&_a]:!text-sm sm:[&_a]:!text-base [&_a]:!will-change-transform [&_a]:!transition-transform [&_a]:!duration-150 [&_a]:!ease-out [&_a]:!shadow-md hover:[&_a]:!-translate-y-0.5 [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#121b34] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
@@ -414,82 +373,55 @@ const AiAuditBox = Node.create({
           "div",
           {
             class:
-              "relative rounded-2xl bg-gradient-to-b from-[#1E113A] to-[#120826] p-6 sm:p-7 text-white shadow-2xl shadow-purple-950/40 border border-purple-400/20 text-left overflow-hidden",
+              "relative bg-[#191c19] p-6 text-[#f8f7f3] shadow-[4px_6px_0_#f45c2a] text-left",
           },
           [
             "div",
             {
               class:
-                "absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl pointer-events-none",
+                "font-mono text-[10px] tracking-widest uppercase text-[#f45c2a] mb-3",
             },
+            "✳ 02 / AI SEARCH AUDIT",
           ],
           [
             "div",
             {
               class:
-                "text-white font-bold text-base sm:text-lg mb-6 leading-snug tracking-tight relative z-10",
+                "text-[#f8f7f3] font-serif italic text-2xl leading-snug mb-5",
             },
-            "Benchmark your visibility with our AI Search Calculator",
+            "How do assistants describe your brand?",
           ],
           [
             "div",
-            { class: "mb-6 relative z-10" },
+            { class: "space-y-3 border-t border-white/15 pt-4 text-xs" },
             [
               "div",
-              { class: "text-xs text-purple-200 font-medium mb-3" },
-              "What is your target AI visibility?",
-            ],
-            [
-              "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#0C051A] rounded-full flex items-center border border-purple-900/60",
-              },
+              { class: "flex items-center justify-between" },
+              ["span", { class: "text-[#d9dbd5]" }, "ChatGPT Citations"],
               [
-                "div",
-                {
-                  class:
-                    "h-full w-4/5 bg-gradient-to-r from-purple-600 to-fuchsia-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[70%] -translate-x-1/2 bg-[#7C3AED] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ Top 3 Cited ›",
+                "span",
+                { class: "font-mono text-[10px] px-2 py-0.5 bg-[#2055e8] text-white" },
+                "CHECKED",
               ],
             ],
-          ],
-          [
-            "div",
-            { class: "mb-2 relative z-10" },
             [
               "div",
-              { class: "text-xs text-purple-200 font-medium mb-3" },
-              "What is your industry sector?",
+              { class: "flex items-center justify-between" },
+              ["span", { class: "text-[#d9dbd5]" }, "Gemini & Google AI"],
+              [
+                "span",
+                { class: "font-mono text-[10px] px-2 py-0.5 bg-[#f45c2a] text-white" },
+                "REVIEWED",
+              ],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#0C051A] rounded-full flex items-center border border-purple-900/60",
-              },
+              { class: "flex items-center justify-between" },
+              ["span", { class: "text-[#d9dbd5]" }, "Claude & Perplexity"],
               [
-                "div",
-                {
-                  class:
-                    "h-full w-2/3 bg-gradient-to-r from-purple-600 to-fuchsia-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[60%] -translate-x-1/2 bg-[#7C3AED] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ High Intent ›",
+                "span",
+                { class: "font-mono text-[10px] px-2 py-0.5 bg-white/15 text-white" },
+                "MAPPED",
               ],
             ],
           ],
@@ -515,20 +447,18 @@ const SeoAuditBox = Node.create({
     ];
   },
   renderHTML({ HTMLAttributes }) {
-    const gridStyle = `background-color: #F0FDF4; background-image: linear-gradient(to right, rgba(20, 184, 166, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(20, 184, 166, 0.08) 1px, transparent 1px); background-size: 24px 24px;`;
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-type": "seo-audit",
         class:
-          "widget-container relative overflow-hidden rounded-3xl border border-teal-200/70 p-6 sm:p-8 md:p-12 my-10 shadow-lg shadow-teal-500/5 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center not-prose transition-shadow duration-300 hover:shadow-xl hover:shadow-teal-500/10",
-        style: gridStyle,
+          "widget-container relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#2055e8] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>.widget-badge]:!inline-flex [&>.widget-badge]:!items-center [&>.widget-badge]:!text-[11px] [&>.widget-badge]:!font-bold [&>.widget-badge]:!tracking-widest [&>.widget-badge]:!uppercase [&>.widget-badge]:!text-teal-700 [&>.widget-badge]:!bg-teal-100/90 [&>.widget-badge]:!border [&>.widget-badge]:!border-teal-200 [&>.widget-badge]:!px-3.5 [&>.widget-badge]:!py-1 [&>.widget-badge]:!rounded-full [&>.widget-badge]:!mb-4 [&>.widget-badge]:!w-fit [&>h2,&>h3]:!text-[#0F172A] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl md:[&>h2,&>h3]:!text-[2.1rem] [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.15] [&>p:not(:last-of-type)]:!text-[#475569] [&>p:not(:last-of-type)]:!text-base sm:[&>p:not(:last-of-type)]:!text-[1.05rem] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-7 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#0F172A] hover:[&_a]:!bg-[#1E293B] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-lg [&_a]:!text-sm sm:[&_a]:!text-base [&_a]:!will-change-transform [&_a]:!transition-transform [&_a]:!duration-150 [&_a]:!ease-out [&_a]:!shadow-md hover:[&_a]:!-translate-y-0.5 [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#2055e8] hover:[&_a]:!bg-[#f45c2a] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
@@ -542,83 +472,44 @@ const SeoAuditBox = Node.create({
           "div",
           {
             class:
-              "relative rounded-2xl bg-gradient-to-b from-[#053235] to-[#021F21] p-6 sm:p-7 text-white shadow-2xl shadow-teal-950/40 border border-teal-400/20 text-left overflow-hidden",
+              "relative bg-white border-2 border-[#121b34] p-6 text-[#121b34] shadow-[4px_6px_0_#2055e8] text-left",
           },
           [
             "div",
             {
               class:
-                "absolute top-0 right-0 w-32 h-32 bg-teal-500/10 rounded-full blur-2xl pointer-events-none",
+                "font-mono text-[10px] tracking-widest uppercase text-[#2055e8] mb-3",
             },
+            "✳ 03 / SEO DIAGNOSTIC",
           ],
           [
             "div",
             {
               class:
-                "text-white font-bold text-base sm:text-lg mb-6 leading-snug tracking-tight relative z-10",
+                "text-[#121b34] font-serif italic text-2xl leading-snug mb-5",
             },
-            "Analyze your website health with our SEO Diagnostic Audit",
+            "Make the work visible.",
           ],
           [
             "div",
-            { class: "mb-6 relative z-10" },
+            { class: "space-y-2.5 border-t border-[#d9dbd5] pt-4 text-xs text-[#586274]" },
             [
               "div",
-              { class: "text-xs text-teal-200 font-medium mb-3" },
-              "What is your monthly traffic goal?",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Crawl & indexing health"],
+              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#011415] rounded-full flex items-center border border-teal-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-3/4 bg-gradient-to-r from-teal-600 to-emerald-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[70%] -translate-x-1/2 bg-[#0D9488] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ 50,000+ Visits ›",
-              ],
-            ],
-          ],
-          [
-            "div",
-            { class: "mb-2 relative z-10" },
-            [
-              "div",
-              { class: "text-xs text-teal-200 font-medium mb-3" },
-              "What is your target health score?",
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Local search & map signals"],
+              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#011415] rounded-full flex items-center border border-teal-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-[85%] bg-gradient-to-r from-teal-600 to-emerald-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[80%] -translate-x-1/2 bg-[#0D9488] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ 98 / 100 ›",
-              ],
+              { class: "flex items-center justify-between" },
+              ["span", {}, "Speed & conversion gaps"],
+              ["span", { class: "text-[#f45c2a] font-bold" }, "✓"],
             ],
           ],
         ],
@@ -643,20 +534,18 @@ const CompetitorAuditBox = Node.create({
     ];
   },
   renderHTML({ HTMLAttributes }) {
-    const gridStyle = `background-color: #FFFDF5; background-image: linear-gradient(to right, rgba(217, 119, 6, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(217, 119, 6, 0.08) 1px, transparent 1px); background-size: 24px 24px;`;
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-type": "competitor-audit",
         class:
-          "widget-container relative overflow-hidden rounded-3xl border border-amber-200/70 p-6 sm:p-8 md:p-12 my-10 shadow-lg shadow-amber-500/5 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center not-prose transition-shadow duration-300 hover:shadow-xl hover:shadow-amber-500/10",
-        style: gridStyle,
+          "widget-container relative overflow-hidden bg-[#fff0e7] border border-[#f5cbb7] border-t-4 border-t-[#f45c2a] p-6 sm:p-8 md:p-10 my-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center not-prose",
       }),
       [
         "div",
         {
           class:
-            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>.widget-badge]:!inline-flex [&>.widget-badge]:!items-center [&>.widget-badge]:!text-[11px] [&>.widget-badge]:!font-bold [&>.widget-badge]:!tracking-widest [&>.widget-badge]:!uppercase [&>.widget-badge]:!text-amber-800 [&>.widget-badge]:!bg-amber-100/90 [&>.widget-badge]:!border [&>.widget-badge]:!border-amber-200 [&>.widget-badge]:!px-3.5 [&>.widget-badge]:!py-1 [&>.widget-badge]:!rounded-full [&>.widget-badge]:!mb-4 [&>.widget-badge]:!w-fit [&>h2,&>h3]:!text-[#0F172A] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl md:[&>h2,&>h3]:!text-[2.1rem] [&>h2,&>h3]:!font-extrabold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.15] [&>p:not(:last-of-type)]:!text-[#475569] [&>p:not(:last-of-type)]:!text-base sm:[&>p:not(:last-of-type)]:!text-[1.05rem] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-7 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#0F172A] hover:[&_a]:!bg-[#1E293B] [&_a]:!text-white [&_a]:!font-bold [&_a]:!py-3.5 [&_a]:!px-7 [&_a]:!rounded-lg [&_a]:!text-sm sm:[&_a]:!text-base [&_a]:!will-change-transform [&_a]:!transition-transform [&_a]:!duration-150 [&_a]:!ease-out [&_a]:!shadow-md hover:[&_a]:!-translate-y-0.5 [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
+            "widget-main-col md:col-span-7 flex flex-col justify-center text-left [&>h2,&>h3]:!text-[#121b34] [&>h2,&>h3]:!text-2xl sm:[&>h2,&>h3]:!text-3xl [&>h2,&>h3]:!font-bold [&>h2,&>h3]:!tracking-tight [&>h2,&>h3]:!mb-3 [&>h2,&>h3]:!mt-0 [&>h2,&>h3]:!leading-[1.12] [&>p:not(:last-of-type)]:!text-[#586274] [&>p:not(:last-of-type)]:!text-[15px] [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!mb-6 [&_a]:!inline-flex [&_a]:!items-center [&_a]:!justify-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#2055e8] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3 [&_a]:!px-6 [&_a]:!rounded-full [&_a]:!text-sm [&_a]:!transition-colors [&_a]:!cursor-pointer [&_a]:!no-underline [&_a]:!w-fit",
         },
         0,
       ],
@@ -670,83 +559,44 @@ const CompetitorAuditBox = Node.create({
           "div",
           {
             class:
-              "relative rounded-2xl bg-gradient-to-b from-[#2B1B06] to-[#1A0E02] p-6 sm:p-7 text-white shadow-2xl shadow-amber-950/40 border border-amber-400/20 text-left overflow-hidden",
+              "relative bg-[#121b34] p-6 text-white shadow-[4px_6px_0_#f45c2a] text-left",
           },
           [
             "div",
             {
               class:
-                "absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none",
+                "font-mono text-[10px] tracking-widest uppercase text-[#ffa373] mb-3",
             },
+            "✳ 04 / COMPETITOR X-RAY",
           ],
           [
             "div",
             {
               class:
-                "text-white font-bold text-base sm:text-lg mb-6 leading-snug tracking-tight relative z-10",
+                "text-white font-serif italic text-2xl leading-snug mb-5",
             },
-            "Plan your market share takeover with Competitor Gap Analysis",
+            "Close the gap with evidence.",
           ],
           [
             "div",
-            { class: "mb-6 relative z-10" },
+            { class: "space-y-2.5 border-t border-white/15 pt-4 text-xs" },
             [
               "div",
-              { class: "text-xs text-amber-200 font-medium mb-3" },
-              "How many competitors to analyze?",
+              { class: "flex items-center justify-between text-[#d2ddff]" },
+              ["span", {}, "Search share benchmark"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "TOP 3"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#120901] rounded-full flex items-center border border-amber-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-2/3 bg-gradient-to-r from-amber-600 to-yellow-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[60%] -translate-x-1/2 bg-[#D97706] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ Top 3 Competitors ›",
-              ],
-            ],
-          ],
-          [
-            "div",
-            { class: "mb-2 relative z-10" },
-            [
-              "div",
-              { class: "text-xs text-amber-200 font-medium mb-3" },
-              "What is your keyword gap target?",
+              { class: "flex items-center justify-between text-[#d2ddff]" },
+              ["span", {}, "High-intent keyword gaps"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "50+"],
             ],
             [
               "div",
-              {
-                class:
-                  "relative h-2.5 bg-[#120901] rounded-full flex items-center border border-amber-900/60",
-              },
-              [
-                "div",
-                {
-                  class:
-                    "h-full w-4/5 bg-gradient-to-r from-amber-600 to-yellow-400 rounded-full",
-                },
-              ],
-              [
-                "div",
-                {
-                  class:
-                    "absolute left-[75%] -translate-x-1/2 bg-[#D97706] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-md border border-white/20 whitespace-nowrap flex items-center gap-1",
-                },
-                "‹ 50+ Keywords ›",
-              ],
+              { class: "flex items-center justify-between text-[#d2ddff]" },
+              ["span", {}, "Creative & landing edge"],
+              ["span", { class: "font-mono text-[#ffa373]" }, "AUDITED"],
             ],
           ],
         ],
@@ -764,22 +614,17 @@ const FaqBox = Node.create({
     return [{ tag: 'div[data-type="faq"]' }];
   },
   renderHTML({ HTMLAttributes }) {
-    const style = `--bg-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%231A56DB' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");`;
     const faqClasses = [
-      "relative bg-[#F4F8FD] rounded-lg px-6 py-4 mb-3 border border-transparent hover:border-blue-100 transition-colors",
-      "[&>*:first-child]:!text-[#1A56DB] [&>*:first-child]:!text-[1.05rem] [&>*:first-child]:!font-medium [&>*:first-child]:!m-0 [&>*:first-child]:!pr-8",
-      "[&>*:first-child]:relative [&>*:first-child]:cursor-text",
-      '[&>*:first-child]:after:content-[""] [&>*:first-child]:after:absolute [&>*:first-child]:after:right-0 [&>*:first-child]:after:top-1/2 [&>*:first-child]:after:-translate-y-1/2 [&>*:first-child]:after:w-5 [&>*:first-child]:after:h-5',
-      "[&>*:first-child]:after:bg-[image:var(--bg-chevron)]",
-      "[&>*:first-child]:after:bg-no-repeat [&>*:first-child]:after:bg-center [&>*:first-child]:after:bg-contain",
-      "[&>*:not(:first-child)]:!text-[#37352f] [&>*:not(:first-child)]:!mt-3 [&>*:not(:first-child)]:!pt-3 [&>*:not(:first-child)]:!border-t [&>*:not(:first-child)]:!border-blue-100/60 [&>*:not(:first-child)]:!text-[15px] [&>*:not(:first-child)]:!leading-relaxed",
+      "relative bg-[#fafbff] border-t border-b border-[#cad4e9] px-6 py-5 my-4 transition-colors hover:border-[#2055e8]",
+      "[&>*:first-child]:!text-[#121b34] [&>*:first-child]:!text-[1.05rem] [&>*:first-child]:!font-semibold [&>*:first-child]:!m-0 [&>*:first-child]:!pr-8 [&>*:first-child]:relative",
+      '[&>*:first-child]:after:content-["+"] [&>*:first-child]:after:absolute [&>*:first-child]:after:right-0 [&>*:first-child]:after:top-0 [&>*:first-child]:after:text-[#f45c2a] [&>*:first-child]:after:text-xl [&>*:first-child]:after:font-normal',
+      "[&>*:not(:first-child)]:!text-[#586274] [&>*:not(:first-child)]:!mt-3 [&>*:not(:first-child)]:!pt-3 [&>*:not(:first-child)]:!border-t [&>*:not(:first-child)]:!border-[#e6ebf5] [&>*:not(:first-child)]:!text-[15px] [&>*:not(:first-child)]:!leading-relaxed",
     ].join(" ");
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
         "data-type": "faq",
         class: faqClasses,
-        style,
       }),
       0,
     ];
@@ -796,13 +641,12 @@ const CtaBox = Node.create({
   },
   renderHTML({ HTMLAttributes }) {
     const ctaClasses = [
-      "relative overflow-hidden rounded-md bg-[#0f172a] px-8 py-14 my-8 text-center",
-      'before:absolute before:-top-32 before:-right-16 before:w-80 before:h-80 before:rounded-full before:border-[55px] before:border-[#1e3a8a] before:content-[""] before:pointer-events-none',
-      'after:absolute after:-bottom-32 after:-left-16 after:w-80 after:h-80 after:rounded-full after:border-[55px] after:border-[#1e3a8a] after:content-[""] after:pointer-events-none',
+      "relative overflow-hidden bg-[#2055e8] px-8 py-14 my-10 text-center shadow-[5px_7px_0_#121b34] not-prose",
+      'before:content-["✳"] before:block before:text-[#ffa373] before:text-4xl before:mb-4',
       "[&>*]:relative [&>*]:z-10",
-      "[&>h2]:!text-white [&>h2]:!text-3xl [&>h2]:!font-bold [&>h2]:!mb-4 [&>h2]:!mt-0",
-      "[&>p]:!text-slate-200 [&>p]:!text-lg [&>p]:!mb-8 [&>p]:!max-w-2xl [&>p]:!mx-auto",
-      "[&_a]:!inline-block [&_a]:!bg-[#fbbf24] [&_a]:!text-[#0f172a] [&_a]:!font-bold [&_a]:!py-3 [&_a]:!px-8 [&_a]:!rounded-md [&_a]:!no-underline hover:[&_a]:!bg-[#f59e0b] [&_a]:!transition-colors [&_a]:!cursor-pointer",
+      "[&>h2]:!text-white [&>h2]:!text-3xl sm:[&>h2]:!text-4xl [&>h2]:!font-bold [&>h2]:!tracking-tight [&>h2]:!mb-4 [&>h2]:!mt-0",
+      "[&>p:not(:last-of-type)]:!text-[#e2e8ff] [&>p:not(:last-of-type)]:!text-base sm:[&>p:not(:last-of-type)]:!text-lg [&>p:not(:last-of-type)]:!mb-8 [&>p:not(:last-of-type)]:!max-w-2xl [&>p:not(:last-of-type)]:!mx-auto",
+      "[&_a]:!inline-flex [&_a]:!items-center [&_a]:!gap-2 [&_a]:!bg-[#f45c2a] hover:[&_a]:!bg-[#121b34] [&_a]:!text-white [&_a]:!font-semibold [&_a]:!py-3.5 [&_a]:!px-8 [&_a]:!rounded-full [&_a]:!no-underline [&_a]:!transition-colors [&_a]:!cursor-pointer",
     ].join(" ");
     return [
       "div",
@@ -824,20 +668,13 @@ const TestimonialBox = Node.create({
     return [{ tag: 'div[data-type="testimonial"]' }];
   },
   renderHTML({ HTMLAttributes }) {
-    const style = `
-      --bg-lines: url("data:image/svg+xml,%3Csvg width='200' height='200' viewBox='0 0 200 200' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 -50 C 80 50 250 80 250 130' stroke='%2345E6E6' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M80 -50 C 130 50 250 30 250 80' stroke='%2345E6E6' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M130 -50 C 180 20 250 0 250 30' stroke='%2345E6E6' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
-      --bg-confetti: url("data:image/svg+xml,%3Csvg width='150' height='150' viewBox='0 0 150 150' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 90 L35 110' stroke='%23FFD100' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M50 115 L70 130' stroke='%23FFD100' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M85 135 L105 145' stroke='%23FFD100' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M10 115 L25 130' stroke='%23FFD100' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M50 140 L65 148' stroke='%23FFD100' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
-    `.replace(/\n\s+/g, " ");
-
     const testimonialClasses = [
-      "relative overflow-hidden rounded-xl bg-[#247CE5] px-6 py-14 md:px-12 my-8 text-center shadow-lg",
-      "before:absolute before:top-0 before:right-0 before:w-72 before:h-72 before:bg-[image:var(--bg-lines)] before:bg-no-repeat before:bg-right-top before:pointer-events-none",
-      "after:absolute after:bottom-0 after:left-0 after:w-56 after:h-56 after:bg-[image:var(--bg-confetti)] after:bg-left-bottom after:pointer-events-none",
+      "relative overflow-hidden bg-[#f3f3ef] border border-[#d9dbd5] border-l-4 border-l-[#f45c2a] px-6 py-12 md:px-12 my-10 text-center shadow-[4px_6px_0_#2055e8] not-prose",
       "[&>*]:relative [&>*]:z-10",
-      "[&>:is(h1,h2,h3,h4,h5,h6)]:!text-white [&>:is(h1,h2,h3,h4,h5,h6)]:!text-3xl md:[&>:is(h1,h2,h3,h4,h5,h6)]:!text-4xl [&>:is(h1,h2,h3,h4,h5,h6)]:!font-extrabold [&>:is(h1,h2,h3,h4,h5,h6)]:!mb-1 [&>:is(h1,h2,h3,h4,h5,h6)]:!mt-0",
-      `[&>:first-child]:after:content-["★★★★★"] [&>:first-child]:after:block [&>:first-child]:after:text-[#FACC15] [&>:first-child]:after:text-3xl [&>:first-child]:after:tracking-[0.15em] [&>:first-child]:after:mx-auto [&>:first-child]:after:mt-4 [&>:first-child]:after:mb-4`,
-      "[&>p:not(:last-of-type)]:!text-white [&>p:not(:last-of-type)]:!text-[1.15rem] md:[&>p:not(:last-of-type)]:!text-xl [&>p:not(:last-of-type)]:!mb-8 [&>p:not(:last-of-type)]:!max-w-4xl [&>p:not(:last-of-type)]:!mx-auto [&>p:not(:last-of-type)]:!leading-relaxed [&>p:not(:last-of-type)]:!font-medium",
-      "[&>p:last-of-type]:!text-white [&>p:last-of-type]:!text-[1.05rem] [&>p:last-of-type]:!font-bold [&>p:last-of-type]:!tracking-[0.1em] [&>p:last-of-type]:!uppercase [&>p:last-of-type]:!m-0",
+      "[&>:is(h1,h2,h3,h4,h5,h6)]:!text-[#121b34] [&>:is(h1,h2,h3,h4,h5,h6)]:!text-2xl md:[&>:is(h1,h2,h3,h4,h5,h6)]:!text-3xl [&>:is(h1,h2,h3,h4,h5,h6)]:!font-bold [&>:is(h1,h2,h3,h4,h5,h6)]:!mb-2 [&>:is(h1,h2,h3,h4,h5,h6)]:!mt-0",
+      `[&>:first-child]:after:content-["★★★★★"] [&>:first-child]:after:block [&>:first-child]:after:text-[#f45c2a] [&>:first-child]:after:text-2xl [&>:first-child]:after:tracking-[0.2em] [&>:first-child]:after:mx-auto [&>:first-child]:after:mt-3 [&>:first-child]:after:mb-5`,
+      "[&>p:not(:last-of-type)]:!text-[#121b34] [&>p:not(:last-of-type)]:!font-serif [&>p:not(:last-of-type)]:!italic [&>p:not(:last-of-type)]:!text-xl md:[&>p:not(:last-of-type)]:!text-2xl [&>p:not(:last-of-type)]:!mb-6 [&>p:not(:last-of-type)]:!max-w-3xl [&>p:not(:last-of-type)]:!mx-auto [&>p:not(:last-of-type)]:!leading-relaxed",
+      "[&>p:last-of-type]:!font-mono [&>p:last-of-type]:!text-[#2055e8] [&>p:last-of-type]:!text-xs [&>p:last-of-type]:!font-bold [&>p:last-of-type]:!tracking-[0.14em] [&>p:last-of-type]:!uppercase [&>p:last-of-type]:!m-0",
     ].join(" ");
 
     return [
@@ -845,7 +682,6 @@ const TestimonialBox = Node.create({
       mergeAttributes(HTMLAttributes, {
         "data-type": "testimonial",
         class: testimonialClasses,
-        style,
       }),
       0,
     ];
@@ -867,6 +703,12 @@ const Tiptap: React.FC<EditorProps> = ({
   const [linkUrl, setLinkUrl] = useState("");
   const [linkSelectionActive, setLinkSelectionActive] = useState(false);
   const [activeFormat, setActiveFormat] = useState("0");
+  const [pastedImagePrompt, setPastedImagePrompt] = useState<{
+    url: string;
+    from: number;
+    to: number;
+  } | null>(null);
+  const editorRef = useRef<Editor | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -935,15 +777,17 @@ const Tiptap: React.FC<EditorProps> = ({
       YouTubeEmbedNode,
       WebsiteCardNode,
       ImageGalleryNode,
+      MediaEmbedNode,
       TextAlign.configure({
         types: ["heading", "paragraph", "image"],
         alignments: ["left", "center", "right", "justify"],
       }),
       Link.configure({
         openOnClick: false,
+        linkOnPaste: true,
         HTMLAttributes: {
           class:
-            "text-blue-600 underline underline-offset-2 decoration-[#d3e3fd] hover:decoration-blue-600 transition-colors",
+            "text-[#2055e8] underline underline-offset-2 decoration-[#cad4e9] hover:decoration-[#f45c2a] transition-colors",
           target: "_blank",
           rel: "noopener noreferrer",
         },
@@ -957,17 +801,68 @@ const Tiptap: React.FC<EditorProps> = ({
       HardBreak,
     ],
     content: content,
-    onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
-      updateToolbarState(editor);
+    onCreate: ({ editor: created }) => {
+      editorRef.current = created;
     },
-    onSelectionUpdate: ({ editor }) => updateToolbarState(editor),
+    onUpdate: ({ editor: updated }) => {
+      editorRef.current = updated;
+      onChange?.(updated.getHTML());
+      updateToolbarState(updated);
+    },
+    onSelectionUpdate: ({ editor: selected }) => updateToolbarState(selected),
     editorProps: {
       handleKeyDown(view, event) {
         if (event.key === "Enter" && event.shiftKey) {
           editor?.chain().focus().setHardBreak().run();
           return true;
         }
+        return false;
+      },
+      handlePaste(view, event) {
+        const text = event.clipboardData?.getData("text/plain")?.trim() || "";
+        if (!/^https?:\/\/\S+$/i.test(text)) {
+          return false;
+        }
+        const from = view.state.selection.from;
+        const promptIfImage = async () => {
+          const activeEditor = editorRef.current;
+          if (!activeEditor) return;
+          const docText = activeEditor.state.doc.textBetween(
+            from,
+            Math.min(activeEditor.state.doc.content.size, from + text.length + 4),
+            "",
+          );
+          const to = docText.includes(text)
+            ? from + docText.indexOf(text) + text.length
+            : activeEditor.state.selection.to;
+
+          if (isLikelyImageUrl(text)) {
+            setPastedImagePrompt({ url: text, from, to });
+            return;
+          }
+
+          // Probe extensionless image URLs in the browser
+          const loaded = await new Promise<boolean>((resolve) => {
+            const img = new window.Image();
+            const timer = window.setTimeout(() => {
+              img.src = "";
+              resolve(false);
+            }, 3000);
+            img.onload = () => {
+              window.clearTimeout(timer);
+              resolve(true);
+            };
+            img.onerror = () => {
+              window.clearTimeout(timer);
+              resolve(false);
+            };
+            img.src = text;
+          });
+          if (loaded) {
+            setPastedImagePrompt({ url: text, from, to });
+          }
+        };
+        window.setTimeout(() => void promptIfImage(), 20);
         return false;
       },
       attributes: {
@@ -1388,6 +1283,46 @@ const Tiptap: React.FC<EditorProps> = ({
       .run();
   };
 
+  const insertMediaEmbed = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: "mediaEmbed",
+        attrs: { url: "", kind: "webpage" },
+      })
+      .run();
+  };
+
+  const convertPastedLinkToImage = () => {
+    if (!editor || !pastedImagePrompt) return;
+    const { url, from, to } = pastedImagePrompt;
+    const maxPos = editor.state.doc.content.size;
+    const safeFrom = Math.max(0, Math.min(from, maxPos));
+    const safeTo = Math.max(safeFrom, Math.min(to, maxPos));
+    const currentText = editor.state.doc.textBetween(safeFrom, safeTo, "");
+
+    if (currentText.trim() === url) {
+      editor
+        .chain()
+        .focus()
+        .deleteRange({ from: safeFrom, to: safeTo })
+        .insertContentAt(safeFrom, {
+          type: "image",
+          attrs: { src: url, alt: "" },
+        })
+        .run();
+    } else {
+      editor
+        .chain()
+        .focus()
+        .setImage({ src: url, alt: "" })
+        .run();
+    }
+    setPastedImagePrompt(null);
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#37352f] selection:bg-[#cce2ff] font-sans no-scrollbar">
       <style
@@ -1552,14 +1487,14 @@ const Tiptap: React.FC<EditorProps> = ({
               <button
                 type="button"
                 onClick={() => setIsWidgetsMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50/90 hover:bg-blue-100/90 border border-blue-200/70 rounded-md transition-all shadow-xs cursor-pointer"
-                title="Insert Lead Generation & Growth Widgets"
+                className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#2055e8] hover:bg-[#f45c2a] rounded-full transition-colors cursor-pointer"
+                title="Insert Studio Widgets & Media"
               >
-                <Layers size={13} className="text-blue-600" />
+                <Layers size={13} />
                 <span>+ Widgets</span>
                 <ChevronDown
                   size={12}
-                  className={`text-blue-500 transition-transform duration-200 ${
+                  className={`transition-transform duration-200 ${
                     isWidgetsMenuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -1735,19 +1670,40 @@ const Tiptap: React.FC<EditorProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        insertMediaEmbed();
+                        setIsWidgetsMenuOpen(false);
+                      }}
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
+                    >
+                      <div className="p-1 rounded-md bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
+                        <Sparkles size={13} />
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-[#121b34]">
+                          URL, Image or Video Showcase
+                        </div>
+                        <div className="text-[11px] text-[#586274] leading-tight">
+                          Paste any URL or upload image/video
+                        </div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
                         insertYouTube();
                         setIsWidgetsMenuOpen(false);
                       }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-red-50/60 transition-colors group cursor-pointer"
+                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded-lg text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
                     >
-                      <div className="p-1 rounded-md bg-red-100 text-red-700 group-hover:bg-red-600 group-hover:text-white transition-colors shrink-0 mt-0.5">
+                      <div className="p-1 rounded-md bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
                         <Youtube size={13} />
                       </div>
                       <div>
-                        <div className="text-xs font-semibold text-gray-800">
+                        <div className="text-xs font-semibold text-[#121b34]">
                           YouTube Video
                         </div>
-                        <div className="text-[11px] text-gray-500 leading-tight">
+                        <div className="text-[11px] text-[#586274] leading-tight">
                           Responsive 16:9 video player
                         </div>
                       </div>
@@ -1915,6 +1871,44 @@ const Tiptap: React.FC<EditorProps> = ({
           <EditorContent editor={editor} className="w-full" />
         </div>
       </div>
+
+      {pastedImagePrompt && (
+        <div
+          role="dialog"
+          aria-label="Pasted image URL options"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-wrap items-center gap-3 bg-[#121b34] text-white px-4 py-3 border-2 border-[#2055e8] shadow-[4px_6px_0_#f45c2a] max-w-[92vw]"
+        >
+          <img
+            src={pastedImagePrompt.url}
+            alt=""
+            className="w-8 h-8 object-cover border border-white/20 shrink-0 bg-white"
+          />
+          <div className="text-xs mr-1">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#ffa373] block">
+              Image link pasted
+            </span>
+            <span className="text-[#e2e8ff]">
+              Display it as an image or keep it as a link?
+            </span>
+          </div>
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={convertPastedLinkToImage}
+              className="px-3.5 py-1.5 bg-[#2055e8] hover:bg-[#f45c2a] text-white text-xs font-semibold rounded-full transition-colors cursor-pointer"
+            >
+              Convert to image
+            </button>
+            <button
+              type="button"
+              onClick={() => setPastedImagePrompt(null)}
+              className="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-full transition-colors cursor-pointer"
+            >
+              Keep as link
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Link Dialog */}
       <Transition show={isLinkModalOpen} as={Fragment}>
