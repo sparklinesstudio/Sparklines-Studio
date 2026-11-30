@@ -174,21 +174,23 @@ export function BlogArticle({
         <div className="mx-auto max-w-[1400px]">
           <div className="flex flex-col lg:flex-row justify-center items-start gap-8 xl:gap-16">
             {/* LEFT SIDEBAR: TOC & Share */}
-            <aside className="w-full lg:w-[280px] shrink-0 lg:sticky lg:top-28 space-y-10 order-3 lg:order-1 mt-10 lg:mt-0">
+            <aside className="w-full lg:w-[280px] shrink-0 lg:sticky lg:top-28 space-y-6 order-3 lg:order-1 mt-10 lg:mt-0">
               {toc.length > 0 && (
-                <div className="hidden lg:block border border-gray-200 rounded-md p-5 bg-gray-50/50">
-                  <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">
-                    Table of Contents
+                <div className="hidden lg:block border border-[#d9dbd5] border-t-[3px] border-t-[#2055e8] p-5 bg-white">
+                  <h4 className="font-mono text-[10px] font-bold text-[#2055e8] uppercase tracking-[0.14em] mb-4">
+                    ✳ Table of Contents
                   </h4>
-                  <ul className="space-y-3 text-sm text-gray-600 font-medium max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                  <ul className="space-y-2.5 text-[13px] font-medium max-h-[55vh] overflow-y-auto pr-2 custom-scrollbar border-l border-[#e2e8f0]">
                     {toc.map((item) => (
-                      <li
-                        key={item.id}
-                        className={`hover:text-blue-600 transition ${
-                          item.level === 3 ? "ml-4 text-gray-500 text-[13px]" : "text-gray-700"
-                        }`}
-                      >
-                        <a href={`#${item.id}`} className="block line-clamp-2 leading-relaxed">
+                      <li key={item.id}>
+                        <a
+                          href={`#${item.id}`}
+                          className={`block pl-3.5 py-0.5 -ml-px border-l-2 border-transparent hover:border-[#f45c2a] hover:text-[#2055e8] transition-colors line-clamp-2 leading-snug ${
+                            item.level === 3
+                              ? "pl-6 text-[#586274] text-[12px] font-normal"
+                              : "text-[#121b34]"
+                          }`}
+                        >
                           {item.text}
                         </a>
                       </li>
@@ -197,57 +199,65 @@ export function BlogArticle({
                 </div>
               )}
 
-              <div>
-                <h4 className="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-4">
-                  Share this article
+              <div className="border border-[#d9dbd5] border-t-[3px] border-t-[#f45c2a] p-5 bg-white shadow-[3px_5px_0_#edf2ff]">
+                <h4 className="font-mono text-[10px] font-bold text-[#f45c2a] uppercase tracking-[0.14em] mb-4">
+                  ✳ Share this article
                 </h4>
-                <div className="flex items-center gap-4">
+                <div className="grid grid-cols-4 gap-2.5">
                   <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${blogUrl}`}
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(blogUrl)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="opacity-80 hover:opacity-100 transition"
+                    title="Share on Facebook"
+                    aria-label="Share on Facebook"
+                    className="h-11 flex items-center justify-center border border-[#cad4e9] bg-[#fafbff] hover:border-[#2055e8] hover:bg-[#edf2ff] hover:-translate-y-0.5 transition-all shadow-[2px_3px_0_#121b34]"
                   >
                     <img
                       src="https://res.cloudinary.com/dbwrnwa3l/image/upload/v1772000879/Platform_Facebook_Color_Original_kwwle4.svg"
-                      alt="Share on Facebook"
-                      className="w-6 h-6"
+                      alt="Facebook"
+                      className="w-5 h-5 object-contain"
                     />
                   </a>
                   <a
-                    href={`https://twitter.com/intent/tweet?url=${blogUrl}&text=${blog.title}`}
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(blogUrl)}&text=${encodeURIComponent(blog.title)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="opacity-80 hover:opacity-100 transition"
+                    title="Share on X"
+                    aria-label="Share on X"
+                    className="h-11 flex items-center justify-center border border-[#cad4e9] bg-[#fafbff] hover:border-[#2055e8] hover:bg-[#edf2ff] hover:-translate-y-0.5 transition-all shadow-[2px_3px_0_#121b34]"
                   >
                     <img
                       src="https://res.cloudinary.com/dbwrnwa3l/image/upload/v1772000877/Platform_X_Twitter_Color_Original_qdvllx.png"
-                      alt="Share on X"
-                      className="w-6 h-6"
+                      alt="X"
+                      className="w-5 h-5 object-contain"
                     />
                   </a>
                   <a
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${blogUrl}`}
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(blogUrl)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="opacity-80 hover:opacity-100 transition"
+                    title="Share on LinkedIn"
+                    aria-label="Share on LinkedIn"
+                    className="h-11 flex items-center justify-center border border-[#cad4e9] bg-[#fafbff] hover:border-[#2055e8] hover:bg-[#edf2ff] hover:-translate-y-0.5 transition-all shadow-[2px_3px_0_#121b34]"
                   >
                     <img
                       src="https://res.cloudinary.com/dbwrnwa3l/image/upload/v1772000875/Platform_LinkedIn_Color_Original_gbuviy.svg"
-                      alt="Share on LinkedIn"
-                      className="w-6 h-6"
+                      alt="LinkedIn"
+                      className="w-5 h-5 object-contain"
                     />
                   </a>
                   <a
-                    href={`https://www.reddit.com/submit?url=${blogUrl}&title=${blog.title}`}
+                    href={`https://www.reddit.com/submit?url=${encodeURIComponent(blogUrl)}&title=${encodeURIComponent(blog.title)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="opacity-80 hover:opacity-100 transition"
+                    title="Share on Reddit"
+                    aria-label="Share on Reddit"
+                    className="h-11 flex items-center justify-center border border-[#cad4e9] bg-[#fafbff] hover:border-[#2055e8] hover:bg-[#edf2ff] hover:-translate-y-0.5 transition-all shadow-[2px_3px_0_#121b34]"
                   >
                     <img
                       src="https://res.cloudinary.com/dbwrnwa3l/image/upload/v1772000873/Platform_Reddit_Color_Original_m07wa6.png"
-                      alt="Share on Reddit"
-                      className="w-6 h-6 object-contain"
+                      alt="Reddit"
+                      className="w-5 h-5 object-contain"
                     />
                   </a>
                 </div>
