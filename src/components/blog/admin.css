@@ -1151,6 +1151,9 @@
   color: #121b34;
   font-family: inherit;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 .blog-admin *,

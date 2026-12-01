@@ -12,6 +12,7 @@ import {
   X,
   Calendar,
   PhoneCall,
+  Users,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
@@ -60,7 +61,8 @@ export function AdminHeader() {
   };
 
   const navLinks = [
-    { href: "/admin/crm", label: "CRM", icon: PhoneCall, active: pathname?.startsWith("/admin/crm") },
+    { href: "/admin/crm", label: "Dialer", icon: PhoneCall, active: pathname === "/admin/crm" },
+    { href: "/admin/crm/leads", label: "Leads", icon: Users, active: pathname?.startsWith("/admin/crm/leads") },
     { href: "/admin/blogs", label: "Posts", icon: FileText, active: pathname === "/admin/blogs" },
     { href: "/admin/blogs/new", label: "New Post", icon: PencilLine, active: pathname === "/admin/blogs/new" },
     { href: "/admin/calendar", label: "Calendar", icon: Calendar, active: pathname === "/admin/calendar" },
