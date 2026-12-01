@@ -1,15 +1,21 @@
+export type CallerId = "asad" | "saif";
+
 export interface LeadList {
   id: string;
   name: string;
   source: string;
   script: string;
+  assigned_to?: string | null;
   created_at: string;
 }
 
 export interface Lead {
   id: string;
   list_id: string | null;
+  assigned_to?: string | null;
   name: string;
+  contact_name?: string;
+  email?: string;
   phone: string;
   phone_normalized: string;
   website: string;
@@ -21,6 +27,8 @@ export interface Lead {
   gmb_url: string;
   status: string;
   priority: string;
+  is_bookmarked?: boolean;
+  bookmarked_from?: string | null;
   follow_up_at: string | null;
   notes: string;
   call_attempts: number;
@@ -31,6 +39,7 @@ export interface Lead {
 export interface CallLog {
   id: string;
   lead_id: string;
+  caller?: string | null;
   outcome: string;
   duration_seconds: number;
   notes: string;
@@ -41,6 +50,8 @@ export interface CrmSettings {
   id: number;
   daily_call_goal: number;
   default_script: string;
+  whatsapp_proposal_template?: string;
+  whatsapp_intro_template?: string;
 }
 
 export const LEAD_STATUSES = [
@@ -61,15 +72,15 @@ export const STATUS_MAP = Object.fromEntries(LEAD_STATUSES.map((s) => [s.id, s])
 
 export const PENDING_CALL_KEY = "sparklines_pending_call_lead";
 
-export function setPendingCallLead(leadId: string) {
+export function setPendingCallLead(leadId: string, caller?: CallerId) {
   try {
-    localStorage.setItem(PENDING_CALL_KEY, JSON.stringify({ leadId, ts: Date.now() }));
+    localStorage.setItem(PENDING_CALL_KEY, JSON.stringify({ leadId, caller: caller || null, ts: Date.now() }));
   } catch {
-    // ignore storage errors
+    // ignore
   }
 }
 
-export function getPendingCallLead(): { leadId: string; ts: number } | null {
+export function getPendingCallLead(): { leadId: string; caller?: CallerId | null; ts: number } | null {
   try {
     const raw = localStorage.getItem(PENDING_CALL_KEY);
     if (!raw) return null;
@@ -87,6 +98,61 @@ export function clearPendingCallLead() {
   } catch {
     // ignore
   }
+}
+
+/**
+ * Formats phone for WhatsApp (wa.me):
+ * Converts Indian 0-prefixed (09328178071) or 10-digit (9328178071) numbers -> 919328178071.
+ */
+export function formatWhatsAppNumber(raw: string): string {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return `91${digits.slice(1)}`;
+  }
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return `91${digits}`;
+  }
+  return digits;
+}
+
+export function buildWhatsAppUrl(lead: Lead, template?: string): string {
+  const num = formatWhatsAppNumber(lead.phone_normalized || lead.phone);
+  if (!num) return "#";
+  if (!template) return `https://wa.me/${num}`;
+  const msg = template
+    .replace(/\{\{name\}\}/gi, lead.contact_name?.trim() || lead.name)
+    .replace(/\{\{business\}\}/gi, lead.name);
+  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+}
+
+export function downloadCalendarIcs(lead: Lead, followUpIso: string, label = "Follow-Up Call") {
+  const start = new Date(followUpIso);
+  if (Number.isNaN(start.getTime())) return;
+  const end = new Date(start.getTime() + 30 * 60000);
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const esc = (s: string) => s.replace(/[\r\n]+/g, "\\n").replace(/,/g, "\\,");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Sparklines Studio//CRM//EN",
+    "BEGIN:VEVENT",
+    `UID:${lead.id}-${start.getTime()}@sparklines.studio`,
+    `DTSTAMP:${fmt(new Date())}`,
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${esc(`${label}: ${lead.name} (${lead.phone})`)}`,
+    `DESCRIPTION:${esc(lead.notes || `Phone: ${lead.phone}\nWebsite: ${lead.website || "None"}`)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${lead.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-followup.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function formatRelative(iso: string | null) {

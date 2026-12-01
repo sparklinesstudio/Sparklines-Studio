@@ -9,9 +9,10 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    // Bulk import mode
+    // Bulk import mode (creates into batch list_id)
     if (Array.isArray(body.leads)) {
       const listId = body.list_id || null;
+      const assignedTo = body.assigned_to === "asad" || body.assigned_to === "saif" ? body.assigned_to : null;
       const existing = await sbFetch<{ phone_normalized: string }[]>("leads?select=phone_normalized");
       const existingSet = new Set((existing || []).map((r) => r.phone_normalized));
       const seen = new Set<string>();
@@ -23,7 +24,10 @@ export async function POST(request: Request) {
         seen.add(norm);
         toInsert.push({
           list_id: listId,
+          assigned_to: assignedTo,
           name: String(row.name || "Unknown Business").trim(),
+          contact_name: String(row.contact_name || "").trim(),
+          email: String(row.email || "").trim(),
           phone: String(row.phone).trim(),
           phone_normalized: norm,
           website: String(row.website || "").trim(),
@@ -65,7 +69,10 @@ export async function POST(request: Request) {
       prefer: "return=representation",
       body: JSON.stringify({
         list_id: body.list_id || null,
+        assigned_to: body.assigned_to || null,
         name: String(body.name).trim(),
+        contact_name: String(body.contact_name || "").trim(),
+        email: String(body.email || "").trim(),
         phone: String(body.phone).trim(),
         phone_normalized: norm,
         website: String(body.website || "").trim(),
@@ -95,11 +102,14 @@ export async function PATCH(request: Request) {
     const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
     if (!ids.length) return NextResponse.json({ error: "No ids provided" }, { status: 400 });
 
-    const inList = ids.map((id) => `"${id}"`).join(",");
-    await sbFetch(`leads?id=in.(${inList})`, {
-      method: "PATCH",
-      body: JSON.stringify(body.patch || {}),
-    });
+    for (let i = 0; i < ids.length; i += 150) {
+      const chunk = ids.slice(i, i + 150);
+      const inList = chunk.map((id) => `"${id}"`).join(",");
+      await sbFetch(`leads?id=in.(${inList})`, {
+        method: "PATCH",
+        body: JSON.stringify(body.patch || {}),
+      });
+    }
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || "Bulk update failed" }, { status: 500 });
@@ -115,8 +125,11 @@ export async function DELETE(request: Request) {
     const ids: string[] = Array.isArray(body.ids) ? body.ids : [];
     if (!ids.length) return NextResponse.json({ error: "No ids provided" }, { status: 400 });
 
-    const inList = ids.map((id) => `"${id}"`).join(",");
-    await sbFetch(`leads?id=in.(${inList})`, { method: "DELETE" });
+    for (let i = 0; i < ids.length; i += 150) {
+      const chunk = ids.slice(i, i + 150);
+      const inList = chunk.map((id) => `"${id}"`).join(",");
+      await sbFetch(`leads?id=in.(${inList})`, { method: "DELETE" });
+    }
     return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || "Delete failed" }, { status: 500 });

@@ -2,9 +2,9 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
-  Phone,
-  PhoneCall,
+  Layers,
   Users,
   Upload,
   BarChart3,
@@ -19,9 +19,12 @@ import {
   CheckCircle2,
   Target,
   TrendingUp,
+  Bookmark,
+  Pencil,
+  PhoneCall,
 } from "lucide-react";
 import { AdminHeader } from "@/components/blog/AdminHeader";
-import { PostCallModal } from "./PostCallModal";
+import { EditLeadModal } from "./EditLeadModal";
 import {
   Lead,
   LeadList,
@@ -31,13 +34,13 @@ import {
   STATUS_MAP,
   formatRelative,
   parseCsvText,
-  setPendingCallLead,
-  getPendingCallLead,
-  clearPendingCallLead,
 } from "./crmShared";
 import "./crm.css";
 
 export function LeadsWorkspace() {
+  const searchParams = useSearchParams();
+  const initialBatchParam = searchParams.get("batch") || "all";
+
   const [tab, setTab] = useState<"leads" | "import" | "analytics">("leads");
   const [lists, setLists] = useState<LeadList[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -49,20 +52,23 @@ export function LeadsWorkspace() {
   });
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
-  const [promptLead, setPromptLead] = useState<Lead | null>(null);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
   // Leads filters
   const [search, setSearch] = useState("");
-  const [listFilter, setListFilter] = useState("all");
+  const [listFilter, setListFilter] = useState(initialBatchParam);
+  const [assigneeFilter, setAssigneeFilter] = useState("all"); // 'all' | 'unassigned' | 'asad' | 'saif'
   const [statusFilter, setStatusFilter] = useState("all");
   const [websiteFilter, setWebsiteFilter] = useState("all");
   const [minReviews, setMinReviews] = useState("");
   const [maxReviews, setMaxReviews] = useState("");
-  const [showFilters, setShowFilters] = useState(false);
+  const [showFilters, setShowFilters] = useState(initialBatchParam !== "all");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [showAddModal, setShowAddModal] = useState(false);
   const [newLead, setNewLead] = useState({
     name: "",
+    contact_name: "",
+    email: "",
     phone: "",
     website: "",
     category: "",
@@ -70,16 +76,17 @@ export function LeadsWorkspace() {
     review_count: "",
     rating: "",
     list_id: "",
+    assigned_to: "",
     notes: "",
   });
 
-  // Import state
+  // Import state (always creates a new timestamped batch)
   const [csvRows, setCsvRows] = useState<Record<string, string>[]>([]);
   const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
   const [csvFileName, setCsvFileName] = useState("");
   const [colMap, setColMap] = useState<Record<string, string>>({});
-  const [importListId, setImportListId] = useState("");
-  const [importNewListName, setImportNewListName] = useState("");
+  const [importBatchName, setImportBatchName] = useState("");
+  const [importAssign, setImportAssign] = useState<"unassigned" | "asad" | "saif" | "split">("unassigned");
   const [importing, setImporting] = useState(false);
 
   const notify = useCallback((msg: string, type: "ok" | "err" = "ok") => {
@@ -108,103 +115,38 @@ export function LeadsWorkspace() {
     void loadAll();
   }, [loadAll]);
 
-  // Reopen / return-from-dialer post-call prompt
-  const checkPendingCallPrompt = useCallback(() => {
-    if (!leads.length) return;
-    const pending = getPendingCallLead();
-    if (!pending) return;
-    if (Date.now() - pending.ts > 24 * 60 * 60 * 1000) {
-      clearPendingCallLead();
-      return;
-    }
-    const found = leads.find((l) => l.id === pending.leadId);
-    if (found) setPromptLead(found);
-  }, [leads]);
-
-  useEffect(() => {
-    checkPendingCallPrompt();
-  }, [checkPendingCallPrompt]);
-
-  useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState === "visible") checkPendingCallPrompt();
-    };
-    window.addEventListener("focus", checkPendingCallPrompt);
-    document.addEventListener("visibilitychange", onVis);
-    return () => {
-      window.removeEventListener("focus", checkPendingCallPrompt);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-  }, [checkPendingCallPrompt]);
-
-  const handleStartCall = async (lead: Lead) => {
-    setPendingCallLead(lead.id);
-    try {
-      const res = await fetch(`/api/admin/crm/leads/${lead.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "quick_call" }),
-      });
-      const data = await res.json();
-      if (res.ok && data.lead) {
-        setLeads((prev) => prev.map((l) => (l.id === lead.id ? data.lead : l)));
-        if (data.log) setCallLogs((prev) => [data.log, ...prev]);
-        notify(`Logged call to ${lead.name}`);
-      }
-    } catch {
-      // keep tel: uninterrupted
-    }
-  };
-
-  const handleSaveOutcome = async (payload: {
-    lead: Lead;
-    outcome: string;
-    notes: string;
-    follow_up_at: string | null;
-  }) => {
-    const res = await fetch(`/api/admin/crm/leads/${payload.lead.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "log_call",
-        outcome: payload.outcome,
-        notes: payload.notes,
-        follow_up_at: payload.follow_up_at,
-        duration_seconds: 0,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Failed to save");
-    setLeads((prev) => prev.map((l) => (l.id === payload.lead.id ? data.lead : l)));
-    if (data.log) setCallLogs((prev) => [data.log, ...prev]);
-    clearPendingCallLead();
-    setPromptLead(null);
-    notify("Outcome saved");
-  };
-
   const filteredLeads = useMemo(() => {
     const q = search.trim().toLowerCase();
     const minR = minReviews !== "" ? Number(minReviews) : null;
     const maxR = maxReviews !== "" ? Number(maxReviews) : null;
     return leads.filter((l) => {
       if (listFilter !== "all" && l.list_id !== listFilter) return false;
+      if (assigneeFilter === "unassigned" && l.assigned_to) return false;
+      if (assigneeFilter === "asad" && l.assigned_to !== "asad") return false;
+      if (assigneeFilter === "saif" && l.assigned_to !== "saif") return false;
       if (statusFilter !== "all" && l.status !== statusFilter) return false;
       if (websiteFilter === "yes" && !l.website) return false;
       if (websiteFilter === "no" && Boolean(l.website)) return false;
       if (minR !== null && (l.review_count || 0) < minR) return false;
       if (maxR !== null && (l.review_count || 0) > maxR) return false;
       if (q) {
-        const hay = `${l.name} ${l.phone} ${l.category} ${l.address} ${l.notes}`.toLowerCase();
+        const hay = `${l.name} ${l.contact_name || ""} ${l.phone} ${l.category} ${l.address} ${l.notes}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [leads, search, listFilter, statusFilter, websiteFilter, minReviews, maxReviews]);
+  }, [leads, search, listFilter, assigneeFilter, statusFilter, websiteFilter, minReviews, maxReviews]);
 
   const analytics = useMemo(() => {
     const now = new Date();
     const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const callsToday = callLogs.filter((c) => new Date(c.called_at) >= startToday).length;
+    const asadCallsToday = callLogs.filter(
+      (c) => c.caller === "asad" && new Date(c.called_at) >= startToday
+    ).length;
+    const saifCallsToday = callLogs.filter(
+      (c) => c.caller === "saif" && new Date(c.called_at) >= startToday
+    ).length;
     const interested = leads.filter((l) => l.status === "interested" || l.status === "proposal").length;
     const closedWon = leads.filter((l) => l.status === "closed_won").length;
     const connectedSet = new Set(["called", "interested", "proposal", "later", "follow_up", "not_interested", "closed_won"]);
@@ -228,14 +170,51 @@ export function LeadsWorkspace() {
       ...s,
       count: leads.filter((l) => l.status === s.id).length,
     }));
-    return { callsToday, interested, closedWon, connectRate, days, maxDay, byStatus };
+    return { callsToday, asadCallsToday, saifCallsToday, interested, closedWon, connectRate, days, maxDay, byStatus };
   }, [leads, callLogs]);
+
+  const handleToggleBookmark = async (lead: Lead) => {
+    const nextState = !lead.is_bookmarked;
+    const res = await fetch(`/api/admin/crm/leads/${lead.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "toggle_bookmark",
+        is_bookmarked: nextState,
+        bookmarked_from: nextState ? "main" : null,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.lead) {
+      setLeads((prev) => prev.map((l) => (l.id === lead.id ? data.lead : l)));
+      notify(nextState ? "Bookmarked" : "Bookmark removed");
+    }
+  };
+
+  const handleEditLeadSave = async (id: string, patch: Record<string, unknown>) => {
+    const res = await fetch(`/api/admin/crm/leads/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    setLeads((prev) => prev.map((l) => (l.id === id ? data.lead : l)));
+    notify("Lead updated");
+  };
 
   const handleCsvFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setCsvFileName(file.name);
-    setImportNewListName(file.name.replace(/\.csv$/i, ""));
+    const stamp = new Date().toLocaleString(undefined, {
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+    setImportBatchName(`${file.name.replace(/\.csv$/i, "")} (${stamp})`);
     const text = await file.text();
     const parsed = parseCsvText(text);
     if (!parsed.length) {
@@ -271,20 +250,19 @@ export function LeadsWorkspace() {
     }
     setImporting(true);
     try {
-      let listId = importListId;
-      if (!listId) {
-        const listRes = await fetch("/api/admin/crm/lists", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: importNewListName.trim() || `Import ${new Date().toLocaleDateString()}`,
-            source: "upload",
-          }),
-        });
-        const listData = await listRes.json();
-        if (!listRes.ok) throw new Error(listData.error);
-        listId = listData.list.id;
-      }
+      const assignedTo = importAssign === "asad" || importAssign === "saif" ? importAssign : null;
+      const listRes = await fetch("/api/admin/crm/lists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: importBatchName.trim() || `Batch (${new Date().toLocaleDateString()})`,
+          source: "upload",
+          assigned_to: assignedTo,
+        }),
+      });
+      const listData = await listRes.json();
+      if (!listRes.ok) throw new Error(listData.error);
+      const listId = listData.list.id;
 
       const payloadLeads = csvRows.map((r) => ({
         name: r[colMap.name],
@@ -301,14 +279,24 @@ export function LeadsWorkspace() {
       const res = await fetch("/api/admin/crm/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ leads: payloadLeads, list_id: listId }),
+        body: JSON.stringify({ leads: payloadLeads, list_id: listId, assigned_to: assignedTo }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      notify(`Imported ${data.inserted} leads (${data.skipped} skipped)`);
+
+      if (importAssign === "split") {
+        await fetch("/api/admin/crm/lists", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "split_50_50", list_id: listId, only_unassigned: false }),
+        });
+      }
+
+      notify(`Imported ${data.inserted} leads into new batch (${data.skipped} skipped)`);
       setCsvRows([]);
       setCsvFileName("");
       await loadAll();
+      setListFilter(listId);
       setTab("leads");
     } catch (err: any) {
       notify(err.message || "Import failed", "err");
@@ -323,7 +311,7 @@ export function LeadsWorkspace() {
       const res = await fetch("/api/admin/crm/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newLead),
+        body: JSON.stringify({ ...newLead, assigned_to: newLead.assigned_to || null }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -331,6 +319,8 @@ export function LeadsWorkspace() {
       setShowAddModal(false);
       setNewLead({
         name: "",
+        contact_name: "",
+        email: "",
         phone: "",
         website: "",
         category: "",
@@ -338,6 +328,7 @@ export function LeadsWorkspace() {
         review_count: "",
         rating: "",
         list_id: "",
+        assigned_to: "",
         notes: "",
       });
       notify("Lead added");
@@ -346,17 +337,17 @@ export function LeadsWorkspace() {
     }
   };
 
-  const handleBulkStatus = async (status: string) => {
-    if (!selectedIds.size || !status) return;
+  const handleBulkPatch = async (patch: Record<string, unknown>, label: string) => {
+    if (!selectedIds.size) return;
     const ids = Array.from(selectedIds);
     await fetch("/api/admin/crm/leads", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids, patch: { status } }),
+      body: JSON.stringify({ ids, patch }),
     });
-    setLeads((prev) => prev.map((l) => (selectedIds.has(l.id) ? { ...l, status } : l)));
+    setLeads((prev) => prev.map((l) => (selectedIds.has(l.id) ? { ...l, ...patch } : l)));
     setSelectedIds(new Set());
-    notify(`Updated ${ids.length} leads`);
+    notify(`${label} (${ids.length} leads)`);
   };
 
   const handleBulkDelete = async () => {
@@ -374,10 +365,34 @@ export function LeadsWorkspace() {
   };
 
   const handleExportCsv = () => {
-    const headers = ["Name", "Phone", "Website", "Rating", "Reviews", "Category", "Address", "Status", "Notes"];
+    const headers = [
+      "Name",
+      "Contact",
+      "Email",
+      "Phone",
+      "Website",
+      "Rating",
+      "Reviews",
+      "Category",
+      "Assigned",
+      "Status",
+      "Notes",
+    ];
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const rows = filteredLeads.map((l) =>
-      [l.name, l.phone, l.website, l.rating, l.review_count, l.category, l.address, l.status, l.notes]
+      [
+        l.name,
+        l.contact_name,
+        l.email,
+        l.phone,
+        l.website,
+        l.rating,
+        l.review_count,
+        l.category,
+        l.assigned_to || "unassigned",
+        l.status,
+        l.notes,
+      ]
         .map(esc)
         .join(",")
     );
@@ -398,8 +413,8 @@ export function LeadsWorkspace() {
         <div className="crm-toolbar">
           <div className="crm-tabs">
             <Link href="/admin/crm" className="crm-tab-btn">
-              <PhoneCall size={14} />
-              <span>Dialer</span>
+              <Layers size={14} />
+              <span>Batches &amp; Split</span>
             </Link>
             <button
               onClick={() => setTab("leads")}
@@ -414,7 +429,7 @@ export function LeadsWorkspace() {
               className={`crm-tab-btn ${tab === "import" ? "is-active" : ""}`}
             >
               <Upload size={14} />
-              <span>Import</span>
+              <span>Import Batch</span>
             </button>
             <button
               onClick={() => setTab("analytics")}
@@ -454,7 +469,7 @@ export function LeadsWorkspace() {
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search business, phone, category, notes..."
+                      placeholder="Search business, contact, phone, category..."
                       className="w-full pl-9"
                     />
                   </div>
@@ -467,14 +482,20 @@ export function LeadsWorkspace() {
                 </div>
 
                 {showFilters && (
-                  <div className="crm-card grid grid-cols-1 sm:grid-cols-5 gap-2.5 p-3">
+                  <div className="crm-card grid grid-cols-1 sm:grid-cols-6 gap-2.5 p-3">
                     <select value={listFilter} onChange={(e) => setListFilter(e.target.value)}>
-                      <option value="all">All Lists</option>
+                      <option value="all">All Batches</option>
                       {lists.map((l) => (
                         <option key={l.id} value={l.id}>
                           {l.name}
                         </option>
                       ))}
+                    </select>
+                    <select value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)}>
+                      <option value="all">Caller: All</option>
+                      <option value="unassigned">Unassigned</option>
+                      <option value="asad">Asad</option>
+                      <option value="saif">Saif</option>
                     </select>
                     <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                       <option value="all">All Statuses</option>
@@ -509,10 +530,28 @@ export function LeadsWorkspace() {
                 {selectedIds.size > 0 && (
                   <div className="crm-card flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50">
                     <span className="text-xs font-bold text-[#121b34]">{selectedIds.size} selected</span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => void handleBulkPatch({ assigned_to: "asad" }, "Assigned to Asad")}
+                        className="admin-secondary h-8 px-2.5 text-xs"
+                      >
+                        Assign → Asad
+                      </button>
+                      <button
+                        onClick={() => void handleBulkPatch({ assigned_to: "saif" }, "Assigned to Saif")}
+                        className="admin-secondary h-8 px-2.5 text-xs"
+                      >
+                        Assign → Saif
+                      </button>
+                      <button
+                        onClick={() => void handleBulkPatch({ assigned_to: null }, "Unassigned")}
+                        className="admin-secondary h-8 px-2.5 text-xs"
+                      >
+                        Unassign
+                      </button>
                       <select
                         defaultValue=""
-                        onChange={(e) => void handleBulkStatus(e.target.value)}
+                        onChange={(e) => void handleBulkPatch({ status: e.target.value }, "Updated status")}
                         className="text-xs"
                       >
                         <option value="" disabled>
@@ -524,14 +563,14 @@ export function LeadsWorkspace() {
                           </option>
                         ))}
                       </select>
-                      <button onClick={() => void handleBulkDelete()} className="admin-secondary text-xs">
+                      <button onClick={() => void handleBulkDelete()} className="admin-secondary h-8 px-2.5 text-xs">
                         <Trash2 size={13} /> Delete
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Desktop Data Table */}
+                {/* Desktop Table (No direct Call buttons; calling happens from Asad/Saif) */}
                 <div className="crm-table-wrap">
                   <table className="crm-table">
                     <thead>
@@ -548,10 +587,10 @@ export function LeadsWorkspace() {
                         </th>
                         <th>Business</th>
                         <th>Phone</th>
+                        <th>Assigned</th>
                         <th>Website</th>
                         <th>Reviews</th>
                         <th>Status</th>
-                        <th>Last Called</th>
                         <th style={{ textAlign: "right" }}>Actions</th>
                       </tr>
                     </thead>
@@ -574,9 +613,17 @@ export function LeadsWorkspace() {
                           </td>
                           <td>
                             <div className="font-semibold text-[#121b34]">{lead.name}</div>
-                            {lead.category && <div className="text-xs text-slate-500">{lead.category}</div>}
+                            <div className="text-xs text-slate-500">
+                              {lead.contact_name ? `${lead.contact_name} • ` : ""}
+                              {lead.category || ""}
+                            </div>
                           </td>
                           <td className="font-medium whitespace-nowrap">{lead.phone}</td>
+                          <td>
+                            <span className="crm-status-tag">
+                              {lead.assigned_to ? lead.assigned_to.toUpperCase() : "Unassigned"}
+                            </span>
+                          </td>
                           <td>
                             {lead.website ? (
                               <a
@@ -603,24 +650,32 @@ export function LeadsWorkspace() {
                               {STATUS_MAP[lead.status]?.label || lead.status}
                             </span>
                           </td>
-                          <td className="text-xs text-slate-500 whitespace-nowrap">
-                            {formatRelative(lead.last_called_at)}
-                          </td>
                           <td>
                             <div className="flex items-center justify-end gap-1.5">
-                              <a
-                                href={`tel:${lead.phone_normalized || lead.phone}`}
-                                onClick={() => void handleStartCall(lead)}
-                                className="crm-call-btn-sm"
+                              <button
+                                onClick={() => void handleToggleBookmark(lead)}
+                                className={`admin-secondary h-[30px] px-2 ${
+                                  lead.is_bookmarked ? "border-[#f45c2a] text-[#f45c2a]" : ""
+                                }`}
+                                title="Bookmark"
                               >
-                                <Phone size={12} /> Call
-                              </a>
-                              <Link
-                                href={`/admin/crm?lead=${lead.id}`}
-                                className="admin-secondary h-[34px] px-2.5 text-xs"
+                                <Bookmark size={12} className={lead.is_bookmarked ? "fill-[#f45c2a]" : ""} />
+                              </button>
+                              <button
+                                onClick={() => setEditingLead(lead)}
+                                className="admin-secondary h-[30px] px-2"
+                                title="Edit Lead"
                               >
-                                Dialer
-                              </Link>
+                                <Pencil size={12} />
+                              </button>
+                              {lead.assigned_to && (
+                                <Link
+                                  href={`/admin/crm/${lead.assigned_to}?lead=${lead.id}`}
+                                  className="admin-secondary h-[30px] px-2.5 text-xs"
+                                >
+                                  {lead.assigned_to === "asad" ? "Asad" : "Saif"}
+                                </Link>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -629,7 +684,7 @@ export function LeadsWorkspace() {
                   </table>
                 </div>
 
-                {/* Mobile Lead Cards */}
+                {/* Mobile Lead Cards (No direct Call buttons; assign or open in caller desk) */}
                 <div className="crm-mobile-leads">
                   {filteredLeads.slice(0, 150).map((lead) => (
                     <div key={lead.id} className="crm-card p-3.5 space-y-2.5">
@@ -637,9 +692,9 @@ export function LeadsWorkspace() {
                         <div className="min-w-0">
                           <div className="font-bold text-sm text-[#121b34] break-words">{lead.name}</div>
                           <div className="text-xs text-slate-500 mt-0.5">
-                            {lead.phone} • {lead.review_count || 0} reviews
+                            {lead.phone} • {lead.review_count || 0} rev •{" "}
+                            {lead.assigned_to ? lead.assigned_to.toUpperCase() : "Unassigned"}
                           </div>
-                          {lead.category && <div className="text-[11px] text-slate-400">{lead.category}</div>}
                         </div>
                         <span className="crm-status-tag shrink-0">
                           {STATUS_MAP[lead.status]?.label || lead.status}
@@ -647,26 +702,44 @@ export function LeadsWorkspace() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <a
-                          href={`tel:${lead.phone_normalized || lead.phone}`}
-                          onClick={() => void handleStartCall(lead)}
-                          className="crm-call-btn-sm flex-1 justify-center"
-                        >
-                          <Phone size={13} /> Call & Mark Called
-                        </a>
                         <button
                           type="button"
-                          onClick={() => setPromptLead(lead)}
-                          className="admin-secondary h-[34px] px-3 text-xs"
+                          onClick={() => void handleToggleBookmark(lead)}
+                          className={`admin-secondary h-[34px] px-2.5 ${
+                            lead.is_bookmarked ? "border-[#f45c2a] text-[#f45c2a]" : ""
+                          }`}
                         >
-                          Outcome
+                          <Bookmark size={13} className={lead.is_bookmarked ? "fill-[#f45c2a]" : ""} />
                         </button>
-                        <Link
-                          href={`/admin/crm?lead=${lead.id}`}
+                        <button
+                          type="button"
+                          onClick={() => setEditingLead(lead)}
                           className="admin-secondary h-[34px] px-3 text-xs"
                         >
-                          Open
-                        </Link>
+                          <Pencil size={12} /> Edit
+                        </button>
+                        {lead.assigned_to ? (
+                          <Link
+                            href={`/admin/crm/${lead.assigned_to}?lead=${lead.id}`}
+                            className="admin-primary h-[34px] px-3 text-xs flex-1 justify-center"
+                          >
+                            Open in {lead.assigned_to === "asad" ? "Asad" : "Saif"}
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void fetch(`/api/admin/crm/leads/${lead.id}`, {
+                                method: "PATCH",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ action: "edit_lead", assigned_to: "asad" }),
+                              }).then(() => loadAll())
+                            }
+                            className="admin-secondary h-[34px] px-3 text-xs flex-1 justify-center"
+                          >
+                            Assign → Asad
+                          </button>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -681,7 +754,7 @@ export function LeadsWorkspace() {
                     <input type="file" accept=".csv" onChange={(e) => void handleCsvFile(e)} className="hidden" />
                     <Upload size={26} className="mx-auto text-[#2055e8] mb-2" />
                     <div className="font-semibold text-[#121b34] text-sm">
-                      {csvFileName || "Select a .CSV file"}
+                      {csvFileName || "Select a .CSV file (creates a new batch)"}
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
                       {csvRows.length ? `${csvRows.length} rows detected` : "Auto-deduplicates phone numbers"}
@@ -690,31 +763,27 @@ export function LeadsWorkspace() {
 
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-xs font-semibold mb-1 text-slate-700">Destination List</label>
+                      <label className="block text-xs font-semibold mb-1 text-slate-700">New Batch Name</label>
+                      <input
+                        value={importBatchName}
+                        onChange={(e) => setImportBatchName(e.target.value)}
+                        placeholder="e.g. Mumbai Interior Designers (Dec 01)"
+                        className="w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1 text-slate-700">Assign New Batch To</label>
                       <select
-                        value={importListId}
-                        onChange={(e) => setImportListId(e.target.value)}
+                        value={importAssign}
+                        onChange={(e) => setImportAssign(e.target.value as any)}
                         className="w-full"
                       >
-                        <option value="">+ Create New List</option>
-                        {lists.map((l) => (
-                          <option key={l.id} value={l.id}>
-                            {l.name}
-                          </option>
-                        ))}
+                        <option value="unassigned">Leave Unassigned</option>
+                        <option value="split">Split 50/50 (Asad &amp; Saif)</option>
+                        <option value="asad">Assign All to Asad</option>
+                        <option value="saif">Assign All to Saif</option>
                       </select>
                     </div>
-                    {!importListId && (
-                      <div>
-                        <label className="block text-xs font-semibold mb-1 text-slate-700">New List Name</label>
-                        <input
-                          value={importNewListName}
-                          onChange={(e) => setImportNewListName(e.target.value)}
-                          placeholder="e.g. Mumbai Interior Designers"
-                          className="w-full"
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -760,7 +829,7 @@ export function LeadsWorkspace() {
                         onClick={() => void handleRunImport()}
                         className="admin-primary w-full justify-center"
                       >
-                        {importing ? "Importing..." : `Import ${csvRows.length} Leads`}
+                        {importing ? "Importing..." : `Import ${csvRows.length} Leads into New Batch`}
                       </button>
                     </>
                   )}
@@ -773,10 +842,11 @@ export function LeadsWorkspace() {
                 <div className="crm-card space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-[#121b34]">
                     <span className="flex items-center gap-2 uppercase tracking-wider text-slate-600">
-                      <Target size={14} /> Daily Call Goal
+                      <Target size={14} /> Team Daily Call Goal
                     </span>
                     <span>
-                      {analytics.callsToday} / {settings.daily_call_goal} calls
+                      {analytics.callsToday} / {settings.daily_call_goal} calls (Asad: {analytics.asadCallsToday} • Saif:{" "}
+                      {analytics.saifCallsToday})
                     </span>
                   </div>
                   <div className="h-2 bg-slate-100 overflow-hidden rounded">
@@ -864,26 +934,16 @@ export function LeadsWorkspace() {
         )}
       </main>
 
-      {/* Auto-Prompted Post-Call Modal when returning from phone dialer */}
-      <PostCallModal
-        lead={promptLead}
-        onClose={() => {
-          clearPendingCallLead();
-          setPromptLead(null);
-        }}
-        onSave={async (payload) => {
-          try {
-            await handleSaveOutcome(payload);
-          } catch (err: any) {
-            notify(err.message || "Failed to save outcome", "err");
-          }
-        }}
+      <EditLeadModal
+        lead={editingLead}
+        onClose={() => setEditingLead(null)}
+        onSave={handleEditLeadSave}
       />
 
       {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <form onSubmit={(e) => void handleAddLead(e)} className="crm-card w-full max-w-md space-y-3">
-            <div className="flex items-center justify-between">
+        <div className="crm-modal-backdrop" role="dialog" aria-modal="true">
+          <form onSubmit={(e) => void handleAddLead(e)} className="crm-postcall-sheet">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
               <h3 className="font-bold text-[#121b34] text-sm m-0">Add Lead</h3>
               <button type="button" onClick={() => setShowAddModal(false)} className="bg-transparent border-0">
                 <X size={18} />
@@ -896,6 +956,19 @@ export function LeadsWorkspace() {
               onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
               className="w-full"
             />
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                placeholder="Contact / Owner Name"
+                value={newLead.contact_name}
+                onChange={(e) => setNewLead({ ...newLead, contact_name: e.target.value })}
+              />
+              <input
+                type="email"
+                placeholder="Email"
+                value={newLead.email}
+                onChange={(e) => setNewLead({ ...newLead, email: e.target.value })}
+              />
+            </div>
             <input
               required
               placeholder="Phone Number *"
@@ -916,32 +989,26 @@ export function LeadsWorkspace() {
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                step="0.1"
-                placeholder="Rating"
-                value={newLead.rating}
-                onChange={(e) => setNewLead({ ...newLead, rating: e.target.value })}
-              />
-              <input
-                type="number"
-                placeholder="Reviews"
-                value={newLead.review_count}
-                onChange={(e) => setNewLead({ ...newLead, review_count: e.target.value })}
-              />
+              <select
+                value={newLead.list_id}
+                onChange={(e) => setNewLead({ ...newLead, list_id: e.target.value })}
+              >
+                <option value="">No Batch</option>
+                {lists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={newLead.assigned_to}
+                onChange={(e) => setNewLead({ ...newLead, assigned_to: e.target.value })}
+              >
+                <option value="">Unassigned</option>
+                <option value="asad">Assign: Asad</option>
+                <option value="saif">Assign: Saif</option>
+              </select>
             </div>
-            <select
-              value={newLead.list_id}
-              onChange={(e) => setNewLead({ ...newLead, list_id: e.target.value })}
-              className="w-full"
-            >
-              <option value="">No List</option>
-              {lists.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
             <textarea
               rows={2}
               placeholder="Notes"

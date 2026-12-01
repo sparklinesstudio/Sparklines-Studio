@@ -1,11 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Phone, Calendar, X, Check } from "lucide-react";
-import { Lead, getQuickFollowUp, toLocalInput } from "./crmShared";
+import { Phone, Calendar, X, Check, MessageSquare, CalendarPlus } from "lucide-react";
+import {
+  Lead,
+  CrmSettings,
+  getQuickFollowUp,
+  toLocalInput,
+  buildWhatsAppUrl,
+  downloadCalendarIcs,
+} from "./crmShared";
 
 interface PostCallModalProps {
   lead: Lead | null;
+  settings?: CrmSettings;
   onClose: () => void;
   onSave: (payload: {
     lead: Lead;
@@ -16,18 +24,18 @@ interface PostCallModalProps {
 }
 
 const CALL_OPTIONS = [
-  { id: "no_answer", label: "Not Reached", hint: "Didn't pick up / unreachable" },
-  { id: "voicemail", label: "Busy / Voicemail", hint: "Line busy or left voicemail" },
+  { id: "no_answer", label: "Not Reached", hint: "No pickup / unreachable" },
+  { id: "voicemail", label: "Busy / Voicemail", hint: "Busy or left voicemail" },
   { id: "proposal", label: "Send Proposal By", hint: "Requested quote or deck" },
   { id: "later", label: "Not Needed Now", hint: "Maybe later / check back" },
-  { id: "interested", label: "Interested", hint: "Warm lead / wants callback" },
+  { id: "interested", label: "Interested", hint: "Warm lead / callback" },
   { id: "follow_up", label: "Follow-Up Needed", hint: "Schedule another call" },
   { id: "not_interested", label: "Not Interested", hint: "Declined politely" },
-  { id: "wrong_number", label: "Wrong Number", hint: "Invalid or disconnected" },
+  { id: "wrong_number", label: "Wrong Number", hint: "Invalid / disconnected" },
   { id: "closed_won", label: "Closed Won", hint: "Deal closed" },
 ];
 
-export function PostCallModal({ lead, onClose, onSave }: PostCallModalProps) {
+export function PostCallModal({ lead, settings, onClose, onSave }: PostCallModalProps) {
   const [outcome, setOutcome] = useState("no_answer");
   const [followUpAt, setFollowUpAt] = useState("");
   const [notes, setNotes] = useState("");
@@ -43,6 +51,12 @@ export function PostCallModal({ lead, onClose, onSave }: PostCallModalProps) {
   if (!lead) return null;
 
   const needsDate = ["proposal", "later", "interested", "follow_up"].includes(outcome);
+  const waTemplate =
+    outcome === "proposal" || outcome === "interested"
+      ? settings?.whatsapp_proposal_template ||
+        "Hi {{name}}, great speaking with you! As discussed, here is the proposal from Sparklines Studio:"
+      : settings?.whatsapp_intro_template ||
+        "Hi {{name}}, tried reaching you from Sparklines Studio regarding your Google Maps listing.";
 
   const handleSelectOutcome = (id: string) => {
     setOutcome(id);
@@ -117,7 +131,6 @@ export function PostCallModal({ lead, onClose, onSave }: PostCallModalProps) {
           </div>
         </div>
 
-        {/* Date / Follow-up Picker (prominent for Send Proposal By & Maybe Later) */}
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
@@ -174,30 +187,51 @@ export function PostCallModal({ lead, onClose, onSave }: PostCallModalProps) {
           />
         </div>
 
+        {/* One-tap WhatsApp & Calendar Actions */}
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={buildWhatsAppUrl(lead, waTemplate)}
+            target="_blank"
+            rel="noreferrer"
+            className="admin-secondary flex-1 justify-center text-xs"
+          >
+            <MessageSquare size={14} className="text-emerald-600" />
+            {outcome === "proposal" ? "Send Proposal on WhatsApp" : "Send WhatsApp Message"}
+          </a>
+          {followUpAt && (
+            <button
+              type="button"
+              onClick={() =>
+                downloadCalendarIcs(
+                  { ...lead, notes },
+                  new Date(followUpAt).toISOString(),
+                  outcome === "proposal" ? "Send Proposal" : "Follow-Up Call"
+                )
+              }
+              className="admin-secondary flex-1 justify-center text-xs"
+            >
+              <CalendarPlus size={14} className="text-[#2055e8]" />
+              Add to Calendar
+            </button>
+          )}
+        </div>
+
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">Call Notes</label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Spoke with owner, send proposal for website + SEO..."
+            placeholder="Decision maker name, budget, notes..."
             className="w-full"
           />
         </div>
 
         <div className="flex items-center gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="admin-secondary flex-1 justify-center"
-          >
+          <button type="button" onClick={onClose} className="admin-secondary flex-1 justify-center">
             Skip
           </button>
-          <button
-            type="submit"
-            disabled={saving}
-            className="admin-primary flex-[2] justify-center"
-          >
+          <button type="submit" disabled={saving} className="admin-primary flex-[2] justify-center">
             <Check size={15} />
             {saving ? "Saving..." : "Save Outcome"}
           </button>

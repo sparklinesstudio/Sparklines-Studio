@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   Phone,
   PhoneCall,
   CalendarClock,
-  Users,
+  Bookmark,
   RefreshCw,
   Globe,
   Star,
@@ -18,15 +17,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  AlertCircle,
   CheckCircle2,
   History,
   ArrowUpRight,
   ListFilter,
+  Pencil,
+  CalendarPlus,
 } from "lucide-react";
 import { AdminHeader } from "@/components/blog/AdminHeader";
 import { PostCallModal } from "./PostCallModal";
+import { EditLeadModal } from "./EditLeadModal";
 import {
+  CallerId,
   Lead,
   LeadList,
   CallLog,
@@ -39,14 +41,21 @@ import {
   setPendingCallLead,
   getPendingCallLead,
   clearPendingCallLead,
+  buildWhatsAppUrl,
+  downloadCalendarIcs,
 } from "./crmShared";
 import "./crm.css";
 
-export function DialerWorkspace() {
+interface CallerWorkspaceProps {
+  caller: CallerId;
+}
+
+export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
+  const callerLabel = caller === "asad" ? "Asad" : "Saif";
   const searchParams = useSearchParams();
   const initialLeadParam = searchParams.get("lead");
 
-  const [tab, setTab] = useState<"dialer" | "followups">("dialer");
+  const [tab, setTab] = useState<"dialer" | "followups" | "bookmarks">("dialer");
   const [lists, setLists] = useState<LeadList[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
@@ -56,24 +65,22 @@ export function DialerWorkspace() {
     default_script: "",
   });
   const [loading, setLoading] = useState(true);
-  const [schemaMissing, setSchemaMissing] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: "ok" | "err" } | null>(null);
 
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(initialLeadParam);
-  const [dialerListFilter, setDialerListFilter] = useState("all");
-  const [dialerQueueMode, setDialerQueueMode] = useState<"uncalled" | "active" | "all">("uncalled");
+  const [batchFilter, setBatchFilter] = useState("all");
+  const [queueMode, setQueueMode] = useState<"uncalled" | "active" | "all">("uncalled");
   const [queueSearch, setQueueSearch] = useState("");
   const [mobileQueueOpen, setMobileQueueOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Inline quick logger state (desktop convenience)
   const [outcome, setOutcome] = useState("no_answer");
   const [notes, setNotes] = useState("");
   const [followUpAt, setFollowUpAt] = useState("");
   const [savingCall, setSavingCall] = useState(false);
 
-  // Reopen / Return-from-dialer Post-Call Prompt
   const [promptLead, setPromptLead] = useState<Lead | null>(null);
+  const [editingLead, setEditingLead] = useState<Lead | null>(null);
 
   const notify = useCallback((msg: string, type: "ok" | "err" = "ok") => {
     setToast({ msg, type });
@@ -83,13 +90,9 @@ export function DialerWorkspace() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/crm", { cache: "no-store" });
+      const res = await fetch(`/api/admin/crm?caller=${caller}`, { cache: "no-store" });
       const data = await res.json();
-      if (!res.ok) {
-        if (data.schemaMissing) setSchemaMissing(true);
-        throw new Error(data.error || "Failed to load CRM");
-      }
-      setSchemaMissing(false);
+      if (!res.ok) throw new Error(data.error || "Failed to load leads");
       setLists(data.lists || []);
       setLeads(data.leads || []);
       setCallLogs(data.callLogs || []);
@@ -99,61 +102,63 @@ export function DialerWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, [notify]);
+  }, [caller, notify]);
 
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
 
-  // Check if user returned from mobile phone dialer or reopened CRM after clicking Call
+  // Automatic Post-Call Disposition modal on return/reopen
   const checkPendingCallPrompt = useCallback(() => {
     if (!leads.length) return;
     const pending = getPendingCallLead();
     if (!pending) return;
-    // Ignore stale > 24 hours
+    if (pending.caller && pending.caller !== caller) return;
     if (Date.now() - pending.ts > 24 * 60 * 60 * 1000) {
       clearPendingCallLead();
       return;
     }
     const found = leads.find((l) => l.id === pending.leadId);
-    if (found) {
-      setPromptLead(found);
-    }
-  }, [leads]);
+    if (found) setPromptLead(found);
+  }, [leads, caller]);
 
   useEffect(() => {
     checkPendingCallPrompt();
   }, [checkPendingCallPrompt]);
 
   useEffect(() => {
-    const onReturn = () => {
-      if (document.visibilityState === "visible") {
-        checkPendingCallPrompt();
-      }
+    const onVis = () => {
+      if (document.visibilityState === "visible") checkPendingCallPrompt();
     };
     window.addEventListener("focus", checkPendingCallPrompt);
-    document.addEventListener("visibilitychange", onReturn);
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       window.removeEventListener("focus", checkPendingCallPrompt);
-      document.removeEventListener("visibilitychange", onReturn);
+      document.removeEventListener("visibilitychange", onVis);
     };
   }, [checkPendingCallPrompt]);
+
+  // Show batches relevant to this caller (batches that have assigned leads for this caller)
+  const callerBatches = useMemo(() => {
+    const listIds = new Set(leads.map((l) => l.list_id).filter(Boolean));
+    return lists.filter((li) => listIds.has(li.id) || li.assigned_to === caller);
+  }, [lists, leads, caller]);
 
   const queue = useMemo(() => {
     const q = queueSearch.trim().toLowerCase();
     return leads.filter((l) => {
-      if (dialerListFilter !== "all" && l.list_id !== dialerListFilter) return false;
-      if (dialerQueueMode === "uncalled" && l.status !== "new") return false;
+      if (batchFilter !== "all" && l.list_id !== batchFilter) return false;
+      if (queueMode === "uncalled" && l.status !== "new") return false;
       if (
-        dialerQueueMode === "active" &&
+        queueMode === "active" &&
         !["new", "called", "no_answer", "voicemail", "proposal", "later", "follow_up", "interested"].includes(l.status)
       ) {
         return false;
       }
-      if (q && !`${l.name} ${l.phone} ${l.category}`.toLowerCase().includes(q)) return false;
+      if (q && !`${l.name} ${l.phone} ${l.category} ${l.contact_name || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [leads, dialerListFilter, dialerQueueMode, queueSearch]);
+  }, [leads, batchFilter, queueMode, queueSearch]);
 
   const currentIdx = useMemo(() => {
     if (!queue.length) return -1;
@@ -182,14 +187,13 @@ export function DialerWorkspace() {
     [callLogs, currentLead?.id]
   );
 
-  // Immediately logs call as "called" and stores pending call for post-call prompt on return/reopen
   const handleStartCall = async (lead: Lead) => {
-    setPendingCallLead(lead.id);
+    setPendingCallLead(lead.id, caller);
     try {
       const res = await fetch(`/api/admin/crm/leads/${lead.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "quick_call" }),
+        body: JSON.stringify({ action: "quick_call", caller }),
       });
       const data = await res.json();
       if (res.ok && data.lead) {
@@ -198,7 +202,7 @@ export function DialerWorkspace() {
         notify(`Logged call to ${lead.name}`);
       }
     } catch {
-      // keep tel: dialer uninterrupted
+      // keep tel: uninterrupted
     }
   };
 
@@ -214,6 +218,7 @@ export function DialerWorkspace() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "log_call",
+        caller,
         outcome: payload.outcome,
         notes: payload.notes,
         follow_up_at: payload.follow_up_at,
@@ -250,6 +255,36 @@ export function DialerWorkspace() {
     }
   };
 
+  const handleToggleBookmark = async (lead: Lead) => {
+    const nextState = !lead.is_bookmarked;
+    const res = await fetch(`/api/admin/crm/leads/${lead.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "toggle_bookmark",
+        is_bookmarked: nextState,
+        bookmarked_from: nextState ? caller : null,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && data.lead) {
+      setLeads((prev) => prev.map((l) => (l.id === lead.id ? data.lead : l)));
+      notify(nextState ? `Bookmarked on ${callerLabel}'s page` : "Bookmark removed");
+    }
+  };
+
+  const handleEditLeadSave = async (id: string, patch: Record<string, unknown>) => {
+    const res = await fetch(`/api/admin/crm/leads/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(patch),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    setLeads((prev) => prev.map((l) => (l.id === id ? data.lead : l)));
+    notify("Lead updated");
+  };
+
   const followUpGroups = useMemo(() => {
     const now = new Date();
     const endToday = new Date(now);
@@ -266,15 +301,23 @@ export function DialerWorkspace() {
   }, [leads]);
 
   const dueCount = followUpGroups.overdue.length + followUpGroups.today.length;
+  const bookmarkedLeads = useMemo(() => leads.filter((l) => l.is_bookmarked), [leads]);
 
   return (
     <div className="crm-shell">
       <AdminHeader />
 
       <main className="admin-container">
-        {/* Top Toolbar (No Headings) */}
         <div className="crm-toolbar">
           <div className="crm-tabs">
+            <span className="crm-status-tag mr-1">
+              <span
+                className="w-2 h-2 rounded-full"
+                style={{ background: caller === "asad" ? "#2055e8" : "#f45c2a" }}
+              />
+              {callerLabel}&apos;s Desk
+            </span>
+
             <button
               onClick={() => setTab("dialer")}
               className={`crm-tab-btn ${tab === "dialer" ? "is-active" : ""}`}
@@ -291,11 +334,14 @@ export function DialerWorkspace() {
               <span>Follow-Ups</span>
               {dueCount > 0 && <span className="crm-count-text">({dueCount})</span>}
             </button>
-            <Link href="/admin/crm/leads" className="crm-tab-btn">
-              <Users size={14} />
-              <span>All Leads</span>
-              <span className="crm-count-text">({leads.length})</span>
-            </Link>
+            <button
+              onClick={() => setTab("bookmarks")}
+              className={`crm-tab-btn ${tab === "bookmarks" ? "is-active" : ""}`}
+            >
+              <Bookmark size={14} />
+              <span>Saved</span>
+              <span className="crm-count-text">({bookmarkedLeads.length})</span>
+            </button>
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
@@ -306,47 +352,23 @@ export function DialerWorkspace() {
           </div>
         </div>
 
-        {schemaMissing && (
-          <div className="crm-card mb-4 text-xs space-y-1">
-            <div className="font-bold text-[#121b34] flex items-center gap-2">
-              <AlertCircle size={15} /> Database Tables Not Found
-            </div>
-            <p className="text-slate-600 m-0">
-              Run <code>supabase/schema.sql</code> in Supabase SQL Editor, then refresh.
-            </p>
-          </div>
-        )}
-
         {loading && leads.length === 0 ? (
-          <div className="crm-dialer-grid">
-            <div className="crm-card space-y-2.5 hidden md:block">
-              <div className="admin-skeleton h-9 w-full" />
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="admin-skeleton h-12 w-full" />
-              ))}
-            </div>
-            <div className="crm-card space-y-3">
-              <div className="admin-skeleton h-5 w-36" />
-              <div className="admin-skeleton h-7 w-64" />
-              <div className="admin-skeleton h-12 w-full" />
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="admin-skeleton h-9" />
-                <div className="admin-skeleton h-9" />
-                <div className="admin-skeleton h-9" />
-                <div className="admin-skeleton h-9" />
-              </div>
-              <div className="admin-skeleton h-20 w-full" />
-            </div>
-            <div className="crm-card space-y-3 crm-dialer-right">
-              <div className="admin-skeleton h-4 w-28" />
-              <div className="admin-skeleton h-20 w-full" />
+          <div className="crm-card space-y-3">
+            <div className="admin-skeleton h-5 w-36" />
+            <div className="admin-skeleton h-7 w-64" />
+            <div className="admin-skeleton h-12 w-full" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="admin-skeleton h-9" />
+              <div className="admin-skeleton h-9" />
+              <div className="admin-skeleton h-9" />
+              <div className="admin-skeleton h-9" />
             </div>
           </div>
         ) : (
           <>
             {tab === "dialer" && (
               <div className="space-y-3">
-                {/* Mobile Queue Toggle Button */}
+                {/* Mobile Queue Filter Toggle (keeps mobile uncluttered) */}
                 <div className="md:hidden flex items-center justify-between gap-2">
                   <button
                     type="button"
@@ -355,36 +377,31 @@ export function DialerWorkspace() {
                   >
                     <span className="flex items-center gap-2">
                       <ListFilter size={14} />
-                      Queue: {dialerQueueMode === "uncalled" ? "New" : dialerQueueMode === "active" ? "Active" : "All"} (
-                      {queue.length})
+                      {queueMode === "uncalled" ? "New" : queueMode === "active" ? "Active" : "All"} ({queue.length})
                     </span>
-                    <span className="text-xs text-slate-500">{mobileQueueOpen ? "Hide" : "Change"}</span>
+                    <span className="text-xs text-slate-500">{mobileQueueOpen ? "Hide" : "Filter"}</span>
                   </button>
                   {currentLead && (
-                    <button
-                      type="button"
-                      onClick={() => setPromptLead(currentLead)}
-                      className="admin-primary"
-                    >
+                    <button type="button" onClick={() => setPromptLead(currentLead)} className="admin-primary">
                       Log Call
                     </button>
                   )}
                 </div>
 
                 <div className="crm-dialer-grid">
-                  {/* Left Pane: Queue List (hidden by default on mobile unless toggled) */}
+                  {/* Queue Pane */}
                   <div className={`crm-card p-0 overflow-hidden ${mobileQueueOpen ? "block" : "hidden md:block"}`}>
                     <div className="p-3 space-y-2 bg-slate-50 border-b border-slate-200">
                       <select
-                        value={dialerListFilter}
+                        value={batchFilter}
                         onChange={(e) => {
-                          setDialerListFilter(e.target.value);
+                          setBatchFilter(e.target.value);
                           setSelectedLeadId(null);
                         }}
                         className="w-full"
                       >
-                        <option value="all">All Lists ({leads.length})</option>
-                        {lists.map((l) => (
+                        <option value="all">All My Batches ({leads.length})</option>
+                        {callerBatches.map((l) => (
                           <option key={l.id} value={l.id}>
                             {l.name}
                           </option>
@@ -396,11 +413,11 @@ export function DialerWorkspace() {
                           <button
                             key={m}
                             onClick={() => {
-                              setDialerQueueMode(m);
+                              setQueueMode(m);
                               setSelectedLeadId(null);
                             }}
                             className={`h-8 rounded text-xs font-semibold border ${
-                              dialerQueueMode === m
+                              queueMode === m
                                 ? "bg-[#2055e8] text-white border-[#2055e8]"
                                 : "bg-white text-slate-600 border-slate-300"
                             }`}
@@ -415,7 +432,7 @@ export function DialerWorkspace() {
                         <input
                           value={queueSearch}
                           onChange={(e) => setQueueSearch(e.target.value)}
-                          placeholder="Search queue..."
+                          placeholder="Search my leads..."
                           className="w-full pl-8 text-xs"
                         />
                       </div>
@@ -423,7 +440,7 @@ export function DialerWorkspace() {
 
                     <div className="crm-queue-list">
                       {queue.length === 0 ? (
-                        <div className="p-6 text-center text-xs text-slate-500">Queue empty</div>
+                        <div className="p-6 text-center text-xs text-slate-500">No leads in queue</div>
                       ) : (
                         queue.slice(0, 150).map((item) => (
                           <button
@@ -451,18 +468,20 @@ export function DialerWorkspace() {
                     </div>
                   </div>
 
-                  {/* Center Pane: Active Lead */}
+                  {/* Active Lead Card */}
                   <div>
                     {!currentLead ? (
                       <div className="crm-card text-center py-12 space-y-2">
                         <CheckCircle2 size={32} className="mx-auto text-[#2055e8]" />
-                        <div className="font-bold text-[#121b34] text-sm">Queue Complete</div>
+                        <div className="font-bold text-[#121b34] text-sm">
+                          {leads.length === 0
+                            ? `No leads assigned to ${callerLabel} yet`
+                            : "Queue Complete"}
+                        </div>
                         <p className="text-xs text-slate-500 m-0">
-                          Switch queue filter to Active/All or upload more leads in{" "}
-                          <Link href="/admin/crm/leads" className="text-[#2055e8] underline">
-                            All Leads
-                          </Link>
-                          .
+                          {leads.length === 0
+                            ? "Ask admin to assign a batch or split unassigned leads from the Main CRM."
+                            : "Switch queue filter to Active or All."}
                         </p>
                       </div>
                     ) : (
@@ -501,6 +520,12 @@ export function DialerWorkspace() {
                             </div>
 
                             <h2 className="text-lg font-bold text-[#121b34] break-words m-0">{currentLead.name}</h2>
+                            {currentLead.contact_name && (
+                              <div className="text-xs font-semibold text-[#2055e8]">
+                                Contact: {currentLead.contact_name}
+                                {currentLead.email ? ` • ${currentLead.email}` : ""}
+                              </div>
+                            )}
 
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
                               {currentLead.category && <span>{currentLead.category}</span>}
@@ -530,7 +555,29 @@ export function DialerWorkspace() {
                             )}
                           </div>
 
+                          {/* Compact Header Actions: Bookmark, Edit, Prev/Next */}
                           <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => void handleToggleBookmark(currentLead)}
+                              className={`admin-secondary px-2 ${
+                                currentLead.is_bookmarked ? "border-[#f45c2a] text-[#f45c2a]" : ""
+                              }`}
+                              title={currentLead.is_bookmarked ? "Remove Bookmark" : "Bookmark Lead"}
+                            >
+                              <Bookmark
+                                size={15}
+                                className={currentLead.is_bookmarked ? "fill-[#f45c2a]" : ""}
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingLead(currentLead)}
+                              className="admin-secondary px-2"
+                              title="Edit Lead"
+                            >
+                              <Pencil size={15} />
+                            </button>
                             <button
                               onClick={() =>
                                 queue.length > 1 &&
@@ -569,7 +616,7 @@ export function DialerWorkspace() {
 
                           <div className="grid grid-cols-3 gap-2">
                             <a
-                              href={`https://wa.me/${(currentLead.phone_normalized || "").replace(/\D/g, "")}`}
+                              href={buildWhatsAppUrl(currentLead, settings.whatsapp_intro_template)}
                               target="_blank"
                               rel="noreferrer"
                               className="admin-secondary justify-center"
@@ -594,12 +641,12 @@ export function DialerWorkspace() {
                               onClick={() => setPromptLead(currentLead)}
                               className="admin-secondary justify-center"
                             >
-                              Log Outcome
+                              Outcome
                             </button>
                           </div>
                         </div>
 
-                        {/* Inline Quick Outcome & Follow-Up */}
+                        {/* Inline Quick Outcome */}
                         <div className="space-y-2 pt-1">
                           <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                             Call Outcome
@@ -630,20 +677,38 @@ export function DialerWorkspace() {
                           </div>
                         </div>
 
+                        {/* Follow-up & Calendar */}
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                               Follow-Up / Proposal Date
                             </span>
-                            {followUpAt && (
-                              <button
-                                type="button"
-                                onClick={() => setFollowUpAt("")}
-                                className="text-xs text-slate-500 bg-transparent border-0"
-                              >
-                                Clear
-                              </button>
-                            )}
+                            <div className="flex items-center gap-2">
+                              {followUpAt && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    downloadCalendarIcs(
+                                      { ...currentLead, notes },
+                                      new Date(followUpAt).toISOString(),
+                                      outcome === "proposal" ? "Send Proposal" : "Follow-Up Call"
+                                    )
+                                  }
+                                  className="text-xs text-[#2055e8] font-semibold bg-transparent border-0 inline-flex items-center gap-1"
+                                >
+                                  <CalendarPlus size={12} /> Calendar
+                                </button>
+                              )}
+                              {followUpAt && (
+                                <button
+                                  type="button"
+                                  onClick={() => setFollowUpAt("")}
+                                  className="text-xs text-slate-500 bg-transparent border-0"
+                                >
+                                  Clear
+                                </button>
+                              )}
+                            </div>
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {[
@@ -697,7 +762,7 @@ export function DialerWorkspace() {
                     )}
                   </div>
 
-                  {/* Right Pane: Script & Activity */}
+                  {/* Right Pane: Script & History */}
                   <div className="space-y-4 crm-dialer-right">
                     <div className="crm-card space-y-2">
                       <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Call Script</div>
@@ -792,13 +857,61 @@ export function DialerWorkspace() {
                 ))}
               </div>
             )}
+
+            {tab === "bookmarks" && (
+              <div className="space-y-3">
+                {bookmarkedLeads.length === 0 ? (
+                  <div className="crm-card text-center py-10 text-xs text-slate-500">
+                    No saved leads yet. Tap the Bookmark icon on any lead to save it here.
+                  </div>
+                ) : (
+                  bookmarkedLeads.map((lead) => (
+                    <div
+                      key={lead.id}
+                      className="crm-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    >
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-sm text-[#121b34]">{lead.name}</span>
+                          <span className="crm-status-tag">{STATUS_MAP[lead.status]?.label || lead.status}</span>
+                          {lead.bookmarked_from && (
+                            <span className="crm-status-tag">
+                              From {lead.bookmarked_from === "asad" ? "Asad" : lead.bookmarked_from === "saif" ? "Saif" : "Main"}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-500">{lead.phone}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={`tel:${lead.phone_normalized || lead.phone}`}
+                          onClick={() => void handleStartCall(lead)}
+                          className="crm-call-btn-sm"
+                        >
+                          <Phone size={12} /> Call
+                        </a>
+                        <button
+                          onClick={() => {
+                            setSelectedLeadId(lead.id);
+                            setTab("dialer");
+                          }}
+                          className="admin-secondary h-[34px] px-2.5 text-xs"
+                        >
+                          Open
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </>
         )}
       </main>
 
-      {/* Auto-Prompted Post-Call Modal when returning from phone dialer */}
       <PostCallModal
         lead={promptLead}
+        settings={settings}
         onClose={() => {
           clearPendingCallLead();
           setPromptLead(null);
@@ -810,6 +923,12 @@ export function DialerWorkspace() {
             notify(err.message || "Failed to save outcome", "err");
           }
         }}
+      />
+
+      <EditLeadModal
+        lead={editingLead}
+        onClose={() => setEditingLead(null)}
+        onSave={handleEditLeadSave}
       />
 
       {toast && (

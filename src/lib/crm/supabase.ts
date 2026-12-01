@@ -5,13 +5,17 @@ export interface LeadList {
   name: string;
   source: string;
   script: string;
+  assigned_to?: string | null;
   created_at: string;
 }
 
 export interface Lead {
   id: string;
   list_id: string | null;
+  assigned_to?: string | null;
   name: string;
+  contact_name?: string;
+  email?: string;
   phone: string;
   phone_normalized: string;
   website: string;
@@ -23,6 +27,8 @@ export interface Lead {
   gmb_url: string;
   status: string;
   priority: string;
+  is_bookmarked?: boolean;
+  bookmarked_from?: string | null;
   follow_up_at: string | null;
   notes: string;
   call_attempts: number;
@@ -34,6 +40,7 @@ export interface Lead {
 export interface CallLog {
   id: string;
   lead_id: string;
+  caller?: string | null;
   outcome: string;
   duration_seconds: number;
   notes: string;
@@ -44,6 +51,8 @@ export interface CrmSettings {
   id: number;
   daily_call_goal: number;
   default_script: string;
+  whatsapp_proposal_template?: string;
+  whatsapp_intro_template?: string;
 }
 
 export function normalizePhone(raw: string): string {
