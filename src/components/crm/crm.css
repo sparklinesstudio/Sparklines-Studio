@@ -1,9 +1,9 @@
-/* Sparklines Studio Enterprise CRM — Mobile-First Responsive, Two-Page Split */
+/* Sparklines Studio Enterprise CRM — Bulletproof Mobile & Desktop Layout */
 .crm-shell {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
-  padding-bottom: 28px;
+  padding-bottom: 32px;
 }
 
 .crm-toolbar {
@@ -19,21 +19,23 @@
 
 .crm-tabs {
   display: flex;
+  align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 
 .crm-tab-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 36px;
-  padding: 0 13px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 5px;
   border: 1px solid #d7e0f2;
   background: #ffffff;
   color: #475569;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -54,28 +56,111 @@
 .crm-count-text {
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .crm-card {
   background: #ffffff;
   border: 1px solid #d7e0f2;
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 16px;
   min-width: 0;
   max-width: 100%;
 }
 
+.crm-card-flush {
+  padding: 0 !important;
+}
+
+/* Search inputs always keep room for the left search icon */
+.crm-search-input {
+  padding-left: 32px !important;
+}
+
+/* Prevent datetime-local from forcing card wider than mobile viewport */
+.crm-shell input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* Compact icon button (never overridden by .admin-secondary padding) */
+.crm-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid #cad4e9;
+  background: #ffffff;
+  color: #121b34;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.crm-icon-btn:hover {
+  background: #edf2ff;
+  border-color: #2055e8;
+  color: #2055e8;
+}
+
+.crm-icon-btn.is-bookmarked {
+  border-color: #f45c2a;
+  color: #f45c2a;
+  background: #fff7ed;
+}
+
+/* 3-button compact mobile action bar (WhatsApp / Copy / Outcome) */
+.crm-action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.crm-action-btn {
+  height: 36px;
+  padding: 0 8px;
+  min-width: 0;
+  border-radius: 5px;
+  border: 1px solid #cad4e9;
+  background: #ffffff;
+  color: #121b34;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.crm-action-btn:hover {
+  background: #edf2ff;
+  border-color: #2055e8;
+  color: #2055e8;
+}
+
 /* 3-Pane Power Dialer Workspace */
 .crm-dialer-grid {
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 300px;
+  grid-template-columns: 270px minmax(0, 1fr) 290px;
   gap: 16px;
   align-items: start;
 }
 
+.crm-dialer-grid > *,
+.crm-board-grid > *,
+.crm-two-col > *,
+.crm-kpi-grid > * {
+  min-width: 0;
+}
+
 .crm-queue-list {
-  max-height: calc(100vh - 230px);
+  max-height: calc(100vh - 240px);
   overflow-y: auto;
   border-top: 1px solid #d7e0f2;
 }
@@ -112,7 +197,7 @@
 .crm-board-col {
   background: #ffffff;
   border: 1px solid #d7e0f2;
-  border-radius: 5px;
+  border-radius: 6px;
   overflow: hidden;
   min-width: 0;
 }
@@ -135,7 +220,7 @@
 .crm-table-wrap {
   background: #ffffff;
   border: 1px solid #d7e0f2;
-  border-radius: 5px;
+  border-radius: 6px;
   overflow-x: auto;
 }
 
@@ -175,12 +260,12 @@
 
 /* Buttons & Tags */
 .crm-call-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 8px;
   min-height: 46px;
-  padding: 0 16px;
+  padding: 8px 14px;
   border-radius: 5px;
   background: #2055e8;
   border: 1px solid #2055e8;
@@ -189,6 +274,7 @@
   font-size: 14px;
   text-decoration: none;
   width: 100%;
+  min-width: 0;
 }
 
 .crm-call-btn:hover {
@@ -200,8 +286,8 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 5px;
   background: #2055e8;
   border: 1px solid #2055e8;
@@ -219,7 +305,7 @@
 .crm-status-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 11px;
@@ -286,11 +372,14 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .crm-queue-list {
-    max-height: 210px;
+    max-height: 220px;
   }
 }
 
 @media (max-width: 768px) {
+  .crm-card {
+    padding: 14px;
+  }
   .crm-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

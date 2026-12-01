@@ -345,9 +345,9 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
-            <button onClick={() => void loadAll()} className="admin-secondary" disabled={loading}>
+            <button onClick={() => void loadAll()} className="crm-icon-btn sm:w-auto sm:px-3 sm:gap-1.5" disabled={loading} title="Refresh">
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline text-xs font-semibold">Refresh</span>
             </button>
           </div>
         </div>
@@ -390,7 +390,7 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
 
                 <div className="crm-dialer-grid">
                   {/* Queue Pane */}
-                  <div className={`crm-card p-0 overflow-hidden ${mobileQueueOpen ? "block" : "hidden md:block"}`}>
+                  <div className={`crm-card crm-card-flush overflow-hidden ${mobileQueueOpen ? "block" : "hidden md:block"}`}>
                     <div className="p-3 space-y-2 bg-slate-50 border-b border-slate-200">
                       <select
                         value={batchFilter}
@@ -428,12 +428,12 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                       </div>
 
                       <div className="relative">
-                        <Search size={13} className="text-slate-400 absolute left-2.5 top-2.5" />
+                        <Search size={13} className="text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
                         <input
                           value={queueSearch}
                           onChange={(e) => setQueueSearch(e.target.value)}
                           placeholder="Search my leads..."
-                          className="w-full pl-8 text-xs"
+                          className="w-full crm-search-input text-xs"
                         />
                       </div>
                     </div>
@@ -469,7 +469,7 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                   </div>
 
                   {/* Active Lead Card */}
-                  <div>
+                  <div className="min-w-0">
                     {!currentLead ? (
                       <div className="crm-card text-center py-12 space-y-2">
                         <CheckCircle2 size={32} className="mx-auto text-[#2055e8]" />
@@ -486,9 +486,10 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                       </div>
                     ) : (
                       <div className="crm-card space-y-4">
-                        <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
+                        <div className="space-y-2 pb-3 border-b border-slate-200">
+                          {/* Top Utility Row: Status Tags + Compact 32px Icon Buttons */}
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                               <span className="crm-status-tag">
                                 <span
                                   className="w-1.5 h-1.5 rounded-full"
@@ -519,9 +520,55 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                               )}
                             </div>
 
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => void handleToggleBookmark(currentLead)}
+                                className={`crm-icon-btn ${currentLead.is_bookmarked ? "is-bookmarked" : ""}`}
+                                title={currentLead.is_bookmarked ? "Remove Bookmark" : "Bookmark Lead"}
+                              >
+                                <Bookmark
+                                  size={14}
+                                  className={currentLead.is_bookmarked ? "fill-[#f45c2a]" : ""}
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingLead(currentLead)}
+                                className="crm-icon-btn"
+                                title="Edit Lead"
+                              >
+                                <Pencil size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  queue.length > 1 &&
+                                  setSelectedLeadId(queue[(currentIdx - 1 + queue.length) % queue.length].id)
+                                }
+                                className="crm-icon-btn"
+                                title="Previous"
+                              >
+                                <ChevronLeft size={15} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  queue.length > 1 && setSelectedLeadId(queue[(currentIdx + 1) % queue.length].id)
+                                }
+                                className="crm-icon-btn"
+                                title="Next"
+                              >
+                                <ChevronRight size={15} />
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Full-Width Business Title & Details */}
+                          <div className="space-y-1 min-w-0">
                             <h2 className="text-lg font-bold text-[#121b34] break-words m-0">{currentLead.name}</h2>
                             {currentLead.contact_name && (
-                              <div className="text-xs font-semibold text-[#2055e8]">
+                              <div className="text-xs font-semibold text-[#2055e8] break-words">
                                 Contact: {currentLead.contact_name}
                                 {currentLead.email ? ` • ${currentLead.email}` : ""}
                               </div>
@@ -547,56 +594,12 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                                 }
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-start gap-1 text-xs text-slate-500 hover:text-[#2055e8] break-words"
+                                className="flex items-start gap-1 text-xs text-slate-500 hover:text-[#2055e8] break-words min-w-0"
                               >
                                 <MapPin size={12} className="shrink-0 mt-0.5" />
-                                <span>{currentLead.address}</span>
+                                <span className="min-w-0 break-words">{currentLead.address}</span>
                               </a>
                             )}
-                          </div>
-
-                          {/* Compact Header Actions: Bookmark, Edit, Prev/Next */}
-                          <div className="flex items-center gap-1 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => void handleToggleBookmark(currentLead)}
-                              className={`admin-secondary px-2 ${
-                                currentLead.is_bookmarked ? "border-[#f45c2a] text-[#f45c2a]" : ""
-                              }`}
-                              title={currentLead.is_bookmarked ? "Remove Bookmark" : "Bookmark Lead"}
-                            >
-                              <Bookmark
-                                size={15}
-                                className={currentLead.is_bookmarked ? "fill-[#f45c2a]" : ""}
-                              />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setEditingLead(currentLead)}
-                              className="admin-secondary px-2"
-                              title="Edit Lead"
-                            >
-                              <Pencil size={15} />
-                            </button>
-                            <button
-                              onClick={() =>
-                                queue.length > 1 &&
-                                setSelectedLeadId(queue[(currentIdx - 1 + queue.length) % queue.length].id)
-                              }
-                              className="admin-secondary px-2"
-                              title="Previous"
-                            >
-                              <ChevronLeft size={16} />
-                            </button>
-                            <button
-                              onClick={() =>
-                                queue.length > 1 && setSelectedLeadId(queue[(currentIdx + 1) % queue.length].id)
-                              }
-                              className="admin-secondary px-2"
-                              title="Next"
-                            >
-                              <ChevronRight size={16} />
-                            </button>
                           </div>
                         </div>
 
@@ -605,23 +608,24 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                           <a
                             href={`tel:${currentLead.phone_normalized || currentLead.phone}`}
                             onClick={() => void handleStartCall(currentLead)}
-                            className="crm-call-btn justify-between"
+                            className="crm-call-btn"
                           >
-                            <span className="flex items-center gap-2">
-                              <Phone size={16} />
-                              <span>Call {currentLead.phone}</span>
+                            <span className="flex items-center gap-2 min-w-0">
+                              <Phone size={16} className="shrink-0" />
+                              <span className="truncate">Call {currentLead.phone}</span>
                             </span>
-                            <span className="text-[11px] font-medium opacity-90">Logs as Called</span>
+                            <span className="text-[11px] font-medium opacity-90 shrink-0">Logs Called</span>
                           </a>
 
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="crm-action-row">
                             <a
                               href={buildWhatsAppUrl(currentLead, settings.whatsapp_intro_template)}
                               target="_blank"
                               rel="noreferrer"
-                              className="admin-secondary justify-center"
+                              className="crm-action-btn"
                             >
-                              <MessageSquare size={14} /> WhatsApp
+                              <MessageSquare size={13} className="shrink-0" />
+                              <span>WhatsApp</span>
                             </a>
                             <button
                               type="button"
@@ -631,17 +635,17 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                                 notify("Phone copied");
                                 setTimeout(() => setCopied(false), 1500);
                               }}
-                              className="admin-secondary justify-center"
+                              className="crm-action-btn"
                             >
-                              {copied ? <Check size={14} /> : <Copy size={14} />}
-                              {copied ? "Copied" : "Copy"}
+                              {copied ? <Check size={13} /> : <Copy size={13} />}
+                              <span>{copied ? "Copied" : "Copy"}</span>
                             </button>
                             <button
                               type="button"
                               onClick={() => setPromptLead(currentLead)}
-                              className="admin-secondary justify-center"
+                              className="crm-action-btn"
                             >
-                              Outcome
+                              <span>Outcome</span>
                             </button>
                           </div>
                         </div>

@@ -465,12 +465,12 @@ export function LeadsWorkspace() {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[200px]">
-                    <Search size={14} className="text-slate-400 absolute left-3 top-2.5" />
+                    <Search size={14} className="text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search business, contact, phone, category..."
-                      className="w-full pl-9"
+                      className="w-full crm-search-input"
                     />
                   </div>
                   <button onClick={() => setShowFilters(!showFilters)} className="admin-secondary">
@@ -654,16 +654,14 @@ export function LeadsWorkspace() {
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 onClick={() => void handleToggleBookmark(lead)}
-                                className={`admin-secondary h-[30px] px-2 ${
-                                  lead.is_bookmarked ? "border-[#f45c2a] text-[#f45c2a]" : ""
-                                }`}
+                                className={`crm-icon-btn ${lead.is_bookmarked ? "is-bookmarked" : ""}`}
                                 title="Bookmark"
                               >
                                 <Bookmark size={12} className={lead.is_bookmarked ? "fill-[#f45c2a]" : ""} />
                               </button>
                               <button
                                 onClick={() => setEditingLead(lead)}
-                                className="admin-secondary h-[30px] px-2"
+                                className="crm-icon-btn"
                                 title="Edit Lead"
                               >
                                 <Pencil size={12} />
@@ -671,7 +669,7 @@ export function LeadsWorkspace() {
                               {lead.assigned_to && (
                                 <Link
                                   href={`/admin/crm/${lead.assigned_to}?lead=${lead.id}`}
-                                  className="admin-secondary h-[30px] px-2.5 text-xs"
+                                  className="crm-tab-btn h-8 px-2.5 text-xs"
                                 >
                                   {lead.assigned_to === "asad" ? "Asad" : "Saif"}
                                 </Link>
