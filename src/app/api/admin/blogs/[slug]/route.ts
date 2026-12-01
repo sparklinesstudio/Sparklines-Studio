@@ -23,8 +23,9 @@ export async function PUT(request: Request, { params }: Context) {
   const denied = await authorize(request, true);
   if (denied) return denied;
   try {
-    const slug = await saveBlog(validateBlog(await readBody(request)), (await params).slug);
-    return NextResponse.json({ slug });
+    const input = validateBlog(await readBody(request));
+    const slug = await saveBlog(input, (await params).slug);
+    return NextResponse.json({ slug, status: input.status });
   } catch (error) {
     return blogApiError(error);
   }

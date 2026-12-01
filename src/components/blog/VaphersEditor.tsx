@@ -6,6 +6,7 @@ import React, { useRef, useState, Fragment, useEffect } from "react";
 import {
   useEditor,
   EditorContent,
+  useEditorState,
   ReactNodeViewRenderer,
   NodeViewWrapper,
   NodeViewContent,
@@ -133,7 +134,7 @@ const CodeBlockComponent = ({ node, updateAttributes }: NodeViewProps) => {
         <button
           onClick={copyToClipboard}
           className="p-1.5 bg-white hover:bg-gray-50 border border-gray-200 rounded text-gray-500 shadow-sm transition-colors flex items-center justify-center cursor-pointer"
-          title="Copy code"
+          title="Copy code" aria-label="Copy code"
         >
           {copied ? (
             <Check size={14} className="text-teal-600" />
@@ -1119,6 +1120,18 @@ const StudioTipBox = Node.create({
   },
 });
 
+const editorialBlocks = [
+  { name: "takeawayNote", type: "takeaway-note", title: "Key takeaways", description: "Summarize the most useful ideas", icon: CheckSquare, html: "<h3>Key takeaways</h3><ul><li><p>Your first key takeaway.</p></li><li><p>Your second key takeaway.</p></li></ul>" },
+  { name: "warningNote", type: "warning-note", title: "Important note", description: "Highlight a caveat or common mistake", icon: Lightbulb, html: "<h3>Keep in mind</h3><p>Explain the caveat and what readers should do instead.</p>" },
+  { name: "resourceNote", type: "resource-note", title: "Useful resources", description: "Collect links and further reading", icon: Globe, html: '<h3>Further reading</h3><ul><li><p><a href="https://example.com">Add a useful resource</a> — explain why it helps.</p></li></ul>' },
+  { name: "stepsNote", type: "steps-note", title: "Step-by-step guide", description: "Turn advice into an actionable process", icon: ListOrdered, html: "<h3>How to get started</h3><ol><li><p>Describe the first step.</p></li><li><p>Describe the next step.</p></li></ol>" },
+];
+const editorialExtensions = editorialBlocks.map((block) => Node.create({
+  name: block.name, group: "block", content: "block+", defining: true,
+  parseHTML() { return [{ tag: 'div[data-type="' + block.type + '"]' }]; },
+  renderHTML({ HTMLAttributes }) { return ["div", mergeAttributes(HTMLAttributes, { "data-type": block.type, class: "widget-container editorial-widget" }), 0]; },
+}));
+
 const Tiptap: React.FC<EditorProps> = ({
   content,
   onChange,
@@ -1132,6 +1145,7 @@ const Tiptap: React.FC<EditorProps> = ({
 
   const widgetsMenuRef = useRef<HTMLDivElement>(null);
   const [isWidgetsMenuOpen, setIsWidgetsMenuOpen] = useState(false);
+  const [widgetSearch, setWidgetSearch] = useState("");
   const [isLinkModalOpen, setIsLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkSelectionActive, setLinkSelectionActive] = useState(false);
@@ -1161,8 +1175,8 @@ const Tiptap: React.FC<EditorProps> = ({
   }, [isWidgetsMenuOpen]);
 
   const btnBase =
-    "p-1.5 text-[#37352f]/60 rounded hover:bg-[#efefef] hover:text-[#37352f] transition-colors focus:outline-none flex items-center justify-center";
-  const btnActive = "bg-[#efefef] text-[#37352f]";
+    "editor-tool-button p-1.5 transition-colors flex items-center justify-center";
+  const btnActive = "is-active";
 
   const updateToolbarState = (editorInstance: Editor) => {
     setLinkSelectionActive(editorInstance.isActive("link"));
@@ -1199,6 +1213,7 @@ const Tiptap: React.FC<EditorProps> = ({
       OrderedList,
       ListItem,
       CustomCodeBlock.configure({ lowlight, defaultLanguage: "javascript" }),
+      ...editorialExtensions,
       StrategyBox,
       AiAuditBox,
       SeoAuditBox,
@@ -1306,11 +1321,20 @@ const Tiptap: React.FC<EditorProps> = ({
         return false;
       },
       attributes: {
+        role: "textbox",
+        "aria-label": "Article body",
+        "aria-multiline": "true",
         class:
           "prose max-w-none focus:outline-none min-h-[500px] pb-32 text-[#37352f] prose-p:leading-[1.6] prose-p:my-2 prose-headings:font-bold prose-headings:text-[#37352f] prose-h1:text-[32px] prose-h1:mt-8 prose-h1:mb-4 prose-h2:text-[24px] prose-h2:mt-6 prose-h2:mb-3 prose-h3:text-[20px] prose-h3:mt-4 prose-h3:mb-2 prose-blockquote:border-l-4 prose-blockquote:border-[#37352f] prose-blockquote:pl-4 prose-blockquote:text-[#37352f] prose-blockquote:not-italic prose-blockquote:bg-transparent prose-img:rounded-md prose-img:shadow-sm prose-li:my-0.5 prose-ul:my-2 prose-ol:my-2 w-full selection:bg-[#cce2ff]",
       },
     },
   });
+
+  useEffect(() => {
+    if (editor && !sourceMode && editor.getHTML() !== content) {
+      editor.commands.setContent(content || "<p></p>", { emitUpdate: false });
+    }
+  }, [editor, content, sourceMode]);
 
   const openLinkModal = () => {
     if (!editor) return;
@@ -2038,6 +2062,11 @@ const Tiptap: React.FC<EditorProps> = ({
       .run();
   };
 
+  useEditorState({ editor, selector: ({ editor: current }) => current?.state });
+  const widgetGroups = [
+    { title: "Writing essentials", items: editorialBlocks.map((block) => ({ title: block.title, description: block.description, icon: block.icon, insert: () => editor?.chain().focus().insertContent('<div data-type="' + block.type + '">' + block.html + '</div><p></p>').run() })) },
+    { title: "Engagement", items: [{title:"FAQ section",description:"Answer reader questions",icon:HelpCircle,insert:insertFaq},{title:"Call to action",description:"Give readers a clear next step",icon:Megaphone,insert:insertCta},{title:"Testimonial",description:"Add a customer quote",icon:Star,insert:insertTestimonial},{title:"Expert tip",description:"Share practical advice",icon:Lightbulb,insert:insertStudioTip}]},{ title: "Media", items: [{title:"Embed media",description:"Image, video or webpage",icon:Film,insert:insertMediaEmbed},{title:"YouTube video",description:"Embed a video by URL",icon:Youtube,insert:insertYouTube},{title:"Website card",description:"Link with a rich preview",icon:Globe,insert:insertWebsiteCard},{title:"Image gallery",description:"Arrange multiple images",icon:Images,insert:insertImageGallery}]},{ title: "Studio offers", items: [{title:"SEO audit",description:"Search growth offer",icon:SearchCheck,insert:insertSeoAudit},{title:"AI search audit",description:"AI visibility offer",icon:Sparkles,insert:insertAiAudit},{title:"Competitor audit",description:"Competitive research offer",icon:Crosshair,insert:insertCompetitorAudit},{title:"Strategy session",description:"Invite a consultation",icon:Calendar,insert:insertStrategy},{title:"SEO checklist",description:"Search optimization checklist",icon:CheckSquare,insert:insertSeoChecklist},{title:"Ads audit",description:"Paid campaign review",icon:TrendingUp,insert:insertAdsAudit},{title:"Creative review",description:"Improve ad creative",icon:Target,insert:insertAdsCreative},{title:"Video brief",description:"Plan a video project",icon:Film,insert:insertVideoBrief},{title:"Video specifications",description:"Share production details",icon:Film,insert:insertVideoSpec},{title:"Free download",description:"Offer a resource",icon:Gift,insert:insertFreebie}]}
+  ];
   const switchMode = (nextSource: boolean) => {
     if (nextSource === sourceMode) return;
     if (!nextSource && editor) {
@@ -2076,7 +2105,7 @@ const Tiptap: React.FC<EditorProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#37352f] selection:bg-[#cce2ff] font-sans no-scrollbar">
+    <div className="writing-editor">
       <style
         dangerouslySetInnerHTML={{
           __html: `
@@ -2128,14 +2157,14 @@ const Tiptap: React.FC<EditorProps> = ({
       />
 
       {/* Fixed / Sticky Top Formatting Toolbar */}
-      <div className="sticky top-0 z-45 bg-white/95 backdrop-blur-md border-b border-[#cad4e9] w-full px-4 py-2 flex flex-wrap items-center gap-1 shadow-[0_2px_10px_rgba(18,27,52,0.05)] no-scrollbar">
-        <div className={`flex flex-wrap items-center gap-1 ${sourceMode ? "opacity-40 pointer-events-none select-none" : ""}`}>
+      <div className="editor-toolbar" role="toolbar" aria-label="Article formatting">
+        <div inert={sourceMode} className={`flex flex-wrap items-center gap-1 ${sourceMode ? "opacity-40 pointer-events-none select-none" : ""}`}>
         <div className="flex items-center gap-0.5">
           <button
             onClick={() => editor?.chain().focus().undo().run()}
             disabled={!editor?.can().undo()}
             className={`${btnBase} disabled:opacity-30`}
-            title="Undo"
+            title="Undo" aria-label="Undo"
           >
             <Undo size={16} />
           </button>
@@ -2143,7 +2172,7 @@ const Tiptap: React.FC<EditorProps> = ({
             onClick={() => editor?.chain().focus().redo().run()}
             disabled={!editor?.can().redo()}
             className={`${btnBase} disabled:opacity-30`}
-            title="Redo"
+            title="Redo" aria-label="Redo"
           >
             <Redo size={16} />
           </button>
@@ -2156,7 +2185,7 @@ const Tiptap: React.FC<EditorProps> = ({
             value={activeFormat}
             onChange={(e) => handleHeadingChange(e.target.value)}
             className="h-7 px-2 text-[13px] font-medium border-0 bg-transparent text-[#37352f] hover:bg-[#efefef] rounded focus:ring-0 cursor-pointer appearance-none outline-none w-[110px]"
-            title="Text style"
+            title="Text style" aria-label="Text style"
           >
             <option value="0">Text</option>
             <option value="1">Heading 1</option>
@@ -2174,35 +2203,35 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={() => editor?.chain().focus().toggleBold().run()}
             className={`${btnBase} ${editor?.isActive("bold") ? btnActive : ""}`}
-            title="Bold"
+            title="Bold" aria-label="Bold"
           >
             <Bold size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleItalic().run()}
             className={`${btnBase} ${editor?.isActive("italic") ? btnActive : ""}`}
-            title="Italic"
+            title="Italic" aria-label="Italic"
           >
             <Italic size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleUnderline().run()}
             className={`${btnBase} ${editor?.isActive("underline") ? btnActive : ""}`}
-            title="Underline"
+            title="Underline" aria-label="Underline"
           >
             <UnderlineIcon size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleStrike().run()}
             className={`${btnBase} ${editor?.isActive("strike") ? btnActive : ""}`}
-            title="Strikethrough"
+            title="Strikethrough" aria-label="Strikethrough"
           >
             <Strikethrough size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleCode().run()}
             className={`${btnBase} ${editor?.isActive("code") ? btnActive : ""}`}
-            title="Inline Code"
+            title="Inline Code" aria-label="Inline Code"
           >
             <Code size={16} />
           </button>
@@ -2214,7 +2243,7 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={openLinkModal}
             className={`${btnBase} ${linkSelectionActive ? btnActive : ""}`}
-            title="Link"
+            title="Link" aria-label="Link"
           >
             <LinkIcon size={16} />
           </button>
@@ -2225,12 +2254,12 @@ const Tiptap: React.FC<EditorProps> = ({
                 setLinkSelectionActive(false);
               }}
               className={`${btnBase} text-red-500 hover:bg-red-50`}
-              title="Remove Link"
+              title="Remove Link" aria-label="Remove Link"
             >
               <Link2Off size={16} />
             </button>
           )}
-          <button onClick={addImage} className={btnBase} title="Upload Image">
+          <button onClick={addImage} className={btnBase} title="Upload Image" aria-label="Upload Image">
             <ImageIcon size={16} />
           </button>
           <input
@@ -2244,14 +2273,14 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={() => editor?.chain().focus().toggleBlockquote().run()}
             className={`${btnBase} ${editor?.isActive("blockquote") ? btnActive : ""}`}
-            title="Quote"
+            title="Quote" aria-label="Quote"
           >
             <Quote size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
             className={`${btnBase} ${editor?.isActive("codeBlock") ? btnActive : ""}`}
-            title="Code Block"
+            title="Code Block" aria-label="Code Block"
           >
             <Terminal size={16} />
           </button>
@@ -2265,8 +2294,8 @@ const Tiptap: React.FC<EditorProps> = ({
               <button
                 type="button"
                 onClick={() => setIsWidgetsMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#2055e8] hover:bg-[#f45c2a] rounded-full transition-colors cursor-pointer"
-                title="Insert Studio Widgets & Media"
+                className="widget-trigger flex items-center gap-1.5 text-xs font-semibold" aria-expanded={isWidgetsMenuOpen} aria-controls="editor-widget-library"
+                title="Insert Studio Widgets & Media" aria-label="Insert Studio Widgets & Media"
               >
                 <Layers size={13} />
                 <span>+ Widgets</span>
@@ -2279,361 +2308,14 @@ const Tiptap: React.FC<EditorProps> = ({
               </button>
 
               {isWidgetsMenuOpen && (
-                <div className="absolute left-0 mt-2 w-84 max-h-[75vh] overflow-y-auto rounded-lg bg-white shadow-2xl ring-1 ring-[#121b34]/10 focus:outline-none z-50 p-2 border border-[#cad4e9]">
-                  <div className="px-2.5 py-1.5 font-mono text-[10px] font-bold tracking-wider text-[#2055e8] uppercase">
-                    SEO & Search Growth
-                  </div>
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertSeoAudit();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <SearchCheck size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Free SEO Growth Audit</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Promotional SEO offer card</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertAiAudit();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Sparkles size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">AI Search Visibility Offer</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Win ChatGPT & Google AI answers</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertCompetitorAudit();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Crosshair size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Competitor Steal Offer</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Competitor X-Ray growth offer</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertSeoChecklist();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <CheckSquare size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Done-For-You SEO Engine</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Commercial SEO retainer banner</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="my-1.5 border-t border-[#e6ebf5]" />
-
-                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#f45c2a] uppercase">
-                    Paid Ads & Performance
-                  </div>
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertAdsAudit();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Target size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Free Paid Ads Teardown</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Scale ROAS & lower CPL promo card</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertAdsCreative();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <TrendingUp size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Winning Ad Creative Pack</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Scroll-stopping ad creative offer</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="my-1.5 border-t border-[#e6ebf5]" />
-
-                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#2055e8] uppercase">
-                    Video Marketing
-                  </div>
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertVideoBrief();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Film size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Book a Studio Video Shoot</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Shoot promo + large wobbling Saif</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertVideoSpec();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#2055e8] text-white shrink-0 mt-0.5">
-                        <Youtube size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Video Production Retainer</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Full-funnel 9:16 & 16:9 package</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="my-1.5 border-t border-[#e6ebf5]" />
-
-                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#f45c2a] uppercase">
-                    Freebies & Founder Offers
-                  </div>
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertFreebie();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Gift size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Free High-ROI Growth Kit</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Lead magnet offer card</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertStudioTip();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Lightbulb size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Work With Asad & Saif Direct</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Founders guarantee promo block</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertStrategy();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Calendar size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#1e3a8a]">Free Strategy Call (Founders)</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">90-day sprint + wobbling Asad & Saif</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertCta();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Megaphone size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">CTA Banner</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Cobalt studio conversion banner</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertTestimonial();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Star size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">Testimonial Card</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Client review & 5-star rating</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertFaq();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1.5 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <HelpCircle size={14} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">FAQ Section</div>
-                        <div className="text-[11px] text-[#586274] leading-tight">Frequently asked questions</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="my-1.5 border-t border-[#e6ebf5]" />
-
-                  <div className="px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-[#586274] uppercase">
-                    Rich Embeds & Media
-                  </div>
-                  <div className="space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertMediaEmbed();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1 rounded bg-[#2055e8]/10 text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Sparkles size={13} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">
-                          URL, Image or Video Showcase
-                        </div>
-                        <div className="text-[11px] text-[#586274] leading-tight">
-                          Paste any URL or upload image/video
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertYouTube();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#fff0e7] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1 rounded bg-[#fff0e7] text-[#f45c2a] group-hover:bg-[#f45c2a] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Youtube size={13} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">
-                          YouTube Video
-                        </div>
-                        <div className="text-[11px] text-[#586274] leading-tight">
-                          Responsive 16:9 video player
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertWebsiteCard();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Globe size={13} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">
-                          Website Bookmark Card
-                        </div>
-                        <div className="text-[11px] text-[#586274] leading-tight">
-                          Auto-fetches OpenGraph preview
-                        </div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        insertImageGallery();
-                        setIsWidgetsMenuOpen(false);
-                      }}
-                      className="w-full flex items-start gap-2.5 px-2.5 py-1.5 rounded text-left hover:bg-[#edf2ff] transition-colors group cursor-pointer"
-                    >
-                      <div className="p-1 rounded bg-[#edf2ff] text-[#2055e8] group-hover:bg-[#2055e8] group-hover:text-white transition-colors shrink-0 mt-0.5">
-                        <Images size={13} />
-                      </div>
-                      <div>
-                        <div className="text-xs font-semibold text-[#121b34]">
-                          Multi-Image Gallery
-                        </div>
-                        <div className="text-[11px] text-[#586274] leading-tight">
-                          Responsive 2-4 column grid (&lt; 200KB)
-                        </div>
-                      </div>
-                    </button>
-                  </div>
+                <div className="widget-library" id="editor-widget-library" aria-label="Widget library" onKeyDown={(event) => { if (event.key === "Escape") { setIsWidgetsMenuOpen(false); widgetsMenuRef.current?.querySelector("button")?.focus(); } }}>
+                  <div><strong className="text-sm">Insert a block</strong><p className="text-xs text-slate-500 mt-1">Build a more useful article.</p></div>
+                  <input aria-label="Search widgets" placeholder="Search blocks…" value={widgetSearch} onChange={(event) => setWidgetSearch(event.target.value)} className="w-full mb-2" />
+                  {widgetGroups.map((group) => {
+                    const items = group.items.filter((item) => (item.title + " " + item.description).toLowerCase().includes(widgetSearch.toLowerCase()));
+                    return items.length ? <section key={group.title} className="mb-3"><h3 className="px-3 py-2 text-[10px] uppercase tracking-wider font-semibold text-slate-400">{group.title}</h3>{items.map((item) => <button key={item.title} type="button" onClick={() => { item.insert(); setIsWidgetsMenuOpen(false); setWidgetSearch(""); }} className="w-full flex items-center gap-3 text-left hover:bg-slate-50"><span className="rounded-lg bg-blue-50 p-2 text-blue-600"><item.icon size={17} /></span><span><span className="block text-xs font-semibold text-slate-800">{item.title}</span><span className="block mt-0.5 text-[11px] text-slate-500">{item.description}</span></span></button>)}</section> : null;
+                  })}
+                  {!widgetGroups.some((group) => group.items.some((item) => (item.title + " " + item.description).toLowerCase().includes(widgetSearch.toLowerCase()))) && <p className="p-4 text-xs text-slate-500">No matching blocks. Try another search.</p>}
                 </div>
               )}
             </div>
@@ -2646,35 +2328,35 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={() => editor?.chain().focus().toggleBulletList().run()}
             className={`${btnBase} ${editor?.isActive("bulletList") ? btnActive : ""}`}
-            title="Bulleted list"
+            title="Bulleted list" aria-label="Bulleted list"
           >
             <List size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().toggleOrderedList().run()}
             className={`${btnBase} ${editor?.isActive("orderedList") ? btnActive : ""}`}
-            title="Numbered list"
+            title="Numbered list" aria-label="Numbered list"
           >
             <ListOrdered size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().setTextAlign("left").run()}
             className={`${btnBase} ${editor?.isActive({ textAlign: "left" }) ? btnActive : ""}`}
-            title="Align left"
+            title="Align left" aria-label="Align left"
           >
             <AlignLeft size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().setTextAlign("center").run()}
             className={`${btnBase} ${editor?.isActive({ textAlign: "center" }) ? btnActive : ""}`}
-            title="Align center"
+            title="Align center" aria-label="Align center"
           >
             <AlignCenter size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().setTextAlign("right").run()}
             className={`${btnBase} ${editor?.isActive({ textAlign: "right" }) ? btnActive : ""}`}
-            title="Align right"
+            title="Align right" aria-label="Align right"
           >
             <AlignRight size={16} />
           </button>
@@ -2692,28 +2374,29 @@ const Tiptap: React.FC<EditorProps> = ({
                 .run()
             }
             className={btnBase}
-            title="Insert table"
+            title="Insert table" aria-label="Insert table"
           >
             <Table2 size={16} />
           </button>
+          {editor?.isActive("table") && <>
           <button
             onClick={() => editor?.chain().focus().addColumnBefore().run()}
             className={btnBase}
-            title="Add col"
+            title="Add col" aria-label="Add col"
           >
             <BetweenHorizonalEnd size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().addRowAfter().run()}
             className={btnBase}
-            title="Add row"
+            title="Add row" aria-label="Add row"
           >
             <BetweenVerticalEnd size={16} />
           </button>
           <button
             onClick={() => editor?.chain().focus().deleteColumn().run()}
             className={btnBase}
-            title="Delete col"
+            title="Delete col" aria-label="Delete col"
           >
             <Columns size={16} className="rotate-90 opacity-50" />
             <Minus size={9} className="absolute ml-2.5 mt-2.5 text-red-500" />
@@ -2721,7 +2404,7 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={() => editor?.chain().focus().deleteRow().run()}
             className={btnBase}
-            title="Delete row"
+            title="Delete row" aria-label="Delete row"
           >
             <Columns size={16} className="opacity-50" />
             <Minus size={9} className="absolute ml-2.5 mt-2.5 text-red-500" />
@@ -2729,10 +2412,11 @@ const Tiptap: React.FC<EditorProps> = ({
           <button
             onClick={() => editor?.chain().focus().deleteTable().run()}
             className={`${btnBase} text-red-500 hover:bg-red-50 hover:text-red-600`}
-            title="Delete table"
+            title="Delete table" aria-label="Delete table"
           >
             <Trash2 size={16} />
           </button>
+          </>}
         </div>
         </div>
 
@@ -2767,10 +2451,10 @@ const Tiptap: React.FC<EditorProps> = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="w-full max-w-[900px] mx-auto px-2 sm:px-6 lg:px-10 py-8 no-scrollbar">
+      <div className="writing-body">
         <textarea
           aria-label="Post title"
-          placeholder="Add a spectacular title…"
+          placeholder="Article title…"
           value={title}
           onChange={(event) =>
             onTitleChange(event.target.value.replace(/\n/g, " "))

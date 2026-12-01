@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, Check, FileText, Search, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AdminHeader } from "./AdminHeader";
 import { uploadBlogImage } from "./RichTextEditor";
@@ -73,14 +74,70 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
   const [newAuthor, setNewAuthor] = useState(""),
     [newCategory, setNewCategory] = useState("");
   const coverRef = useRef<HTMLInputElement>(null);
+  const [persistedStatus, setPersistedStatus] = useState(form.status);
+  const [autosaveMessage, setAutosaveMessage] = useState("");
+  const clientDraftId = useRef<string | null>(null);
+  const formRef = useRef(form);
+  useEffect(() => { formRef.current = form; }, [form]);
+  const savedSlugRef = useRef(savedSlug);
+  const saveInFlight = useRef<Promise<void> | null>(null);
+  const saveRef = useRef<(automatic?: boolean) => Promise<void>>(async () => {});
+  const recoveryKey = useRef(`sparklines:blog-recovery:${post?.slug || "new"}`);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(recoveryKey.current);
+      if (!raw) return;
+      const recovered = JSON.parse(raw);
+      if (recovered.form && typeof recovered.form.contentHtml === "string" &&
+          (!post || recovered.savedAt > Date.parse(post.updatedAt))) {
+        clientDraftId.current = recovered.clientDraftId || null;
+        setForm(recovered.form);
+        setSavedSlug(recovered.slug || post?.slug || "");
+        savedSlugRef.current = recovered.slug || post?.slug || "";
+        setPersistedStatus(post?.status || recovered.status || "draft");
+        setDirty(recovered.dirty !== false);
+        setNotice(recovered.dirty === false ? "Resumed your autosaved draft." : "Recovered your unsaved writing from this browser.");
+      }
+    } catch { /* Storage may be unavailable; server saving still works. */ }
+  }, [post]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    try {
+      localStorage.setItem(recoveryKey.current, JSON.stringify({ clientDraftId: clientDraftId.current, form, slug: savedSlugRef.current, status: persistedStatus, savedAt: Date.now() }));
+    } catch { queueMicrotask(() => setAutosaveMessage("Browser recovery unavailable. Save your changes before leaving.")); }
+  }, [form, dirty, persistedStatus]);
+
+  useEffect(() => {
+    if (!dirty || persistedStatus !== "draft") return;
+    const timer = window.setTimeout(() => void saveRef.current(true), 1800);
+    const retry = window.setInterval(() => void saveRef.current(true), 15000);
+    return () => { window.clearTimeout(timer); window.clearInterval(retry); };
+  }, [form, dirty, persistedStatus]);
 
   useEffect(() => {
     const guard = (e: BeforeUnloadEvent) => {
-      if (dirty) e.preventDefault();
+      if (!dirty) return;
+      if (persistedStatus === "draft") {
+        try {
+          localStorage.setItem(recoveryKey.current, JSON.stringify({ clientDraftId: clientDraftId.current, form: formRef.current, slug: savedSlugRef.current, status: persistedStatus, savedAt: Date.now() }));
+          void saveRef.current(true);
+          return;
+        } catch { /* Keep the exit warning if browser recovery is unavailable. */ }
+      }
+      e.preventDefault();
+    };
+    const flush = () => {
+      if (document.visibilityState === "hidden" && dirty && persistedStatus === "draft") void saveRef.current(true);
     };
     window.addEventListener("beforeunload", guard);
-    return () => window.removeEventListener("beforeunload", guard);
-  }, [dirty]);
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      window.removeEventListener("beforeunload", guard);
+      document.removeEventListener("visibilitychange", flush);
+    };
+  }, [dirty, persistedStatus]);
 
   useEffect(() => {
     fetch("/api/admin/blog-taxonomy")
@@ -101,39 +158,84 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     setNotice("");
   };
 
-  const save = async () => {
+  const save = async (automatic = false) => {
+    if (saveInFlight.current) {
+      if (automatic) return;
+      await saveInFlight.current;
+    }
+    const snapshot = formRef.current;
+    if (automatic && !snapshot.title.trim() && !snapshot.contentHtml.replace(/<[^>]*>/g, "").trim()) return;
+    const payload = automatic ? { ...snapshot, status: "draft" as const, scheduledAt: null } : { ...snapshot };
+    if (payload.status === "draft") {
+      payload.title ||= "Untitled draft";
+      payload.slug ||= `draft-${crypto.randomUUID()}`;
+    }
+    const previousSlug = savedSlugRef.current;
+    if (!previousSlug) clientDraftId.current ??= crypto.randomUUID();
+    const requestBody = JSON.stringify({ ...payload, clientDraftId: clientDraftId.current });
+    try { localStorage.setItem(recoveryKey.current, JSON.stringify({ clientDraftId: clientDraftId.current, form: snapshot, slug: previousSlug, status: persistedStatus, savedAt: Date.now() })); } catch { /* Server saving remains available. */ }
+    const operation = (async () => {
     setBusy(true);
-    setError("");
-    setNotice("");
+    if (!automatic) { setError(""); setNotice(""); }
+    setAutosaveMessage(automatic ? "Saving draft…" : "Saving…");
     try {
       const response = await fetch(
-        "/api/admin/blogs" + (savedSlug ? "/" + savedSlug : ""),
+        "/api/admin/blogs" + (previousSlug ? "/" + previousSlug : ""),
         {
-          method: savedSlug ? "PUT" : "POST",
+          method: previousSlug ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(form),
+          body: requestBody,
+          keepalive: automatic && new Blob([requestBody]).size < 60000,
         },
       );
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
-      setDirty(false);
+      const unchanged = JSON.stringify(formRef.current) === JSON.stringify(snapshot);
+      setDirty(!unchanged);
       setSavedSlug(data.slug);
-      setNotice(
-        form.status === "draft"
+      savedSlugRef.current = data.slug;
+      setPersistedStatus(data.status);
+      setAutosaveMessage(unchanged ? "All changes saved" : "Unsaved changes");
+      if (!automatic && (!post || post.slug !== data.slug)) {
+        const oldRecoveryKey = recoveryKey.current;
+        recoveryKey.current = `sparklines:blog-recovery:${data.slug}`;
+        if (oldRecoveryKey !== recoveryKey.current) {
+          try { localStorage.removeItem(oldRecoveryKey); } catch { /* Optional browser storage. */ }
+        }
+      }
+      if (unchanged) {
+        if (!automatic) setForm((current) => ({ ...current, slug: data.slug, status: data.status }));
+        else if (!snapshot.slug) setForm((current) => ({ ...current, slug: data.slug }));
+        try {
+          if (automatic && !post) localStorage.setItem(recoveryKey.current, JSON.stringify({ clientDraftId: clientDraftId.current, form: { ...snapshot, slug: snapshot.slug || data.slug }, slug: data.slug, status: data.status, savedAt: Date.now(), dirty: false }));
+          else localStorage.removeItem(recoveryKey.current);
+        } catch { /* Optional browser storage. */ }
+      } else {
+        try { localStorage.setItem(recoveryKey.current, JSON.stringify({ clientDraftId: clientDraftId.current, form: formRef.current, slug: data.slug, status: data.status, savedAt: Date.now() })); } catch { /* Optional browser storage. */ }
+      }
+      if (!automatic) setNotice(
+        data.status === "draft"
           ? "Draft saved."
-          : form.status === "scheduled"
+          : data.status === "scheduled"
             ? "Post scheduled successfully."
             : "Post published successfully.",
       );
-      if (!savedSlug || savedSlug !== data.slug)
+      if (!automatic && (!post || post.slug !== data.slug))
         router.replace("/admin/blogs/" + data.slug);
-      router.refresh();
+      if (!automatic) router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not save post.");
+      const message = e instanceof Error ? e.message : "Could not save post.";
+      if (!automatic) setError(message);
+      setAutosaveMessage(automatic ? `Autosave failed: ${message} Your writing is kept in browser recovery when available.` : "Save failed — please retry.");
     } finally {
       setBusy(false);
     }
+    })();
+    saveInFlight.current = operation;
+    await operation;
+    saveInFlight.current = null;
   };
+  useEffect(() => { saveRef.current = save; });
 
   const addTerm = async (kind: "author" | "subcategory") => {
     const name = (kind === "author" ? newAuthor : newCategory).trim();
@@ -204,6 +306,14 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     <>
       <AdminHeader />
       <main className="publishing-editor">
+        <header className="editor-page-header">
+          <div className="editor-breadcrumb"><Link href="/admin/blogs" aria-label="Back to posts"><ArrowLeft size={18} /></Link><div><small>CONTENT STUDIO</small><h1>{post ? "Edit article" : "New article"}</h1></div></div>
+          <div className="editor-page-actions">
+            <span className="editor-save-state" role="status">{busy ? "Saving…" : dirty ? "Unsaved changes" : <><Check size={14} /> {savedSlug ? "All changes saved" : "New draft"}</>}</span>
+            <button className="admin-primary" disabled={busy || uploading} onClick={() => void save()}><Save size={15} />{busy ? "Saving…" : form.status === "draft" ? "Save draft" : form.status === "scheduled" ? "Schedule post" : persistedStatus === "published" ? "Update post" : "Publish post"}</button>
+          </div>
+        </header>
+        {autosaveMessage && <p className="editor-autosave-notice" role="status">{autosaveMessage}</p>}
         {error && (
           <p role="alert" className="admin-error">
             {error}
@@ -216,6 +326,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
         )}
         <div className="publishing-columns">
           <div className="publishing-canvas">
+            <div className="editor-section-heading"><span><FileText size={16} />Article content</span><a href="#search-appearance"><Search size={14} />Search appearance</a></div>
             <VaphersEditor
               content={form.contentHtml}
               onChange={(html) => update("contentHtml", html)}
@@ -243,8 +354,9 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
             <p className="publishing-word-count">
               {words} words · {Math.max(1, Math.ceil(words / 220))} min read
             </p>
-            <section className="seo-panel">
-              <h2>Search appearance</h2>
+            <section className="seo-panel" id="search-appearance" aria-labelledby="search-appearance-heading">
+              <div className="seo-section-label"><Search size={16} /> DISCOVERY & SEO</div>
+              <h2 id="search-appearance-heading">Search appearance</h2>
               <p>Determine how your post should look in the search results.</p>
               <div className="seo-device">
                 <button
@@ -321,6 +433,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
             </section>
           </div>
           <aside className="publishing-sidebar">
+            <div className="sidebar-panel-heading"><span>Post settings</span><span className={`admin-status admin-status-${persistedStatus}`}>{persistedStatus}</span></div>
             <section>
               <small>POST TITLE</small>
               <h3>{form.title || "Untitled Post"}</h3>

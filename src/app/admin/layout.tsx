@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
 import "@/components/blog/admin.css";
+import "@/components/blog/admin-workspace.css";
+import "@/components/blog/widgets.css";
 
-const montserrat = Montserrat({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`blog-admin ${montserrat.className}`} style={{ colorScheme: "light" }}>
+    <div className={`blog-admin ${inter.className}`} style={{ colorScheme: "light" }}>
       {children}
     </div>
   );

@@ -1,0 +1,71 @@
+/* Admin-only workspace. Clip horizontally without creating a sticky scroll ancestor. */
+.blog-admin { --admin-ink: #192334; --admin-muted: #6b7789; --admin-line: #e3e8ef; --editor-header-height: 76px; background: #f5f7fa; color: var(--admin-ink); overflow-x: clip; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.blog-admin :is(button, input, textarea, select) { font-family: inherit; }
+.blog-admin :is(button, a, input, textarea, select):focus-visible { outline: 2px solid #2055e8; outline-offset: 3px; }
+.blog-admin :is(h1,h2,h3,h4) { letter-spacing: -.025em; }
+.blog-admin .admin-container { padding: 40px; max-width: 1800px; margin: auto; }
+.blog-admin .admin-page-heading { margin-bottom: 32px; }
+.blog-admin .admin-page-heading h1 { font-size: 30px; letter-spacing: -.04em; }
+.blog-admin .admin-primary, .blog-admin .admin-secondary { height: 40px; border-radius: 8px; padding: 0 16px; }
+.blog-admin .admin-primary:hover { background: #1946c5; border-color: #1946c5; }
+.blog-admin :is(input:not([type=checkbox]):not([type=radio]), select) { height: 40px; border-color: #dce2ea; border-radius: 7px; }
+.blog-admin textarea { border-color: #dce2ea; border-radius: 7px; }
+.blog-admin :is(.post-table-card,.crm-card,.publishing-calendar,.calendar-selected,.bulk-upload-panel) { border: 1px solid var(--admin-line); border-radius: 12px; box-shadow: 0 2px 5px #19233403; }
+.blog-admin .post-table th { background: #f8fafc; color: #758195; padding-block: 16px; }
+.blog-admin .post-table td { padding-block: 22px; border-color: #edf0f5; }
+.blog-admin .post-categories span { background: #f1f4f9; color: #58657a; border-color: #e7ebf2; border-radius: 5px; }
+.blog-admin .post-status-tabs { gap: 28px; }
+.blog-admin .post-status-tabs button[aria-pressed=true] { border-color: #2055e8; }
+.blog-admin .publishing-navigation { background: #fff; border-top: 0; border-color: var(--admin-line); padding-top: 28px; }
+.blog-admin .sidebar-top-row { margin-bottom: 40px; }
+.blog-admin .publishing-navigation nav { gap: 7px; }
+.blog-admin .publishing-navigation nav a { min-height: 43px; border: 0; border-radius: 8px; padding-inline: 14px; color: #667286; }
+.blog-admin .publishing-navigation nav a[aria-current=page] { color: #2055e8; background: #edf2ff; box-shadow: inset 3px 0 #2055e8; }
+.blog-admin .publishing-navigation nav a[aria-current=page] svg { color: #2055e8; }
+.blog-admin .publishing-navigation footer { border-color: var(--admin-line); }
+.blog-admin .publishing-editor { min-height: 100vh; background: #f5f7fa; }
+.editor-page-header { position: sticky; top: 0; z-index: 55; min-height: var(--editor-header-height); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px; background: #fffffffa; border-bottom: 1px solid var(--admin-line); }
+.editor-breadcrumb, .editor-page-actions { display: flex; align-items: center; gap: 16px; }
+.editor-breadcrumb > a { padding: 8px; border: 1px solid var(--admin-line); border-radius: 8px; color: #617087; }
+.editor-breadcrumb small { font-size: 9px; letter-spacing: .12em; font-weight: 600; color: #7b8799; }
+.editor-breadcrumb h1 { margin: 0; font-size: 18px; font-weight: 650; }
+.editor-save-state { display: flex; gap: 5px; align-items: center; font-size: 12px; color: #69788d; }
+.editor-autosave-notice { padding: 8px 28px; margin: 0; color: #64748b; font-size: 11px; border-bottom: 1px solid #e3e8ef; background: #f8fafc; }
+.blog-admin .publishing-columns { max-width: 1800px; grid-template-columns: minmax(0,1fr) 320px; padding: 0 24px 40px; gap: 24px; }
+.blog-admin .publishing-canvas { padding: 0; }
+.editor-section-heading { display: flex; align-items: center; justify-content: space-between; padding: 22px 4px 16px; font-size: 12px; color: #68778d; }
+.editor-section-heading span, .editor-section-heading a { display: flex; gap: 7px; align-items: center; }
+.editor-section-heading span { color: #334155; font-weight: 600; }
+.editor-section-heading a { text-decoration: none; }
+.blog-admin .writing-editor { min-height: 680px; background: #fff; border: 1px solid var(--admin-line); border-radius: 12px; }
+.blog-admin .editor-toolbar { position: sticky; top: var(--editor-header-height); z-index: 50; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 12px; background: #fffffff7; backdrop-filter: blur(12px); border-bottom: 1px solid var(--admin-line); border-radius: 12px 12px 0 0; box-shadow: 0 5px 12px #19233405; }
+.blog-admin .editor-tool-button { min-width: 30px; height: 32px; border-radius: 6px; color: #657187; }
+.blog-admin .editor-tool-button:hover { background: #edf2ff; color: #2055e8; }
+.blog-admin .editor-tool-button.is-active { background: #e9efff; color: #2055e8; }
+.blog-admin .editor-toolbar select { height: 32px; background: #f8fafc; font-size: 12px; }
+.blog-admin .editor-toolbar button:has(>svg):focus-visible { outline-offset: 1px; }
+.blog-admin .widget-trigger { min-height: 32px; padding: 0 10px; border-radius: 6px; background: #edf2ff; color: #2055e8; }
+.blog-admin .widget-trigger:hover { background: #e1e9ff; }
+.widget-library { position: absolute; right: 0; top: 100%; margin-top: 10px; width: min(380px, calc(100vw - 48px)); max-height: min(560px,60vh); overflow-y: auto; background: #fff; border: 1px solid #e0e6ef; border-radius: 12px; padding: 10px; box-shadow: 0 18px 48px #15234026; z-index: 60; }
+.widget-library > div:first-child { padding: 10px 12px; }
+.widget-library button { border-radius: 8px; padding: 10px 12px; }
+.blog-admin .writing-body { padding: 40px clamp(22px,4vw,64px) 24px; max-width: 900px; margin-inline: auto; }
+.blog-admin .publishing-title { font-size: clamp(28px,3vw,40px); padding: 0; letter-spacing: -.045em; color: #192334; line-height: 1.2; }
+.blog-admin .publishing-canvas .ProseMirror { color: #39465a; font-size: 16px; line-height: 1.85; min-height: 440px; padding-bottom: 40px; }
+.blog-admin .publishing-word-count { max-width: none; padding: 14px 22px; margin: 0; font-size: 11px; color: #7c8798; }
+.blog-admin .publishing-sidebar { position: sticky; top: calc(var(--editor-header-height) + 20px); max-height: calc(100dvh - var(--editor-header-height) - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; background: #fff; border: 1px solid var(--admin-line); border-radius: 12px; margin-top: 20px; padding: 20px; }
+.sidebar-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 650; padding-bottom: 20px; border-bottom: 1px solid var(--admin-line); margin-bottom: 20px; }
+.blog-admin .publishing-sidebar section + section { border-color: #edf0f5; margin-top: 20px; padding-top: 20px; }
+.blog-admin .publishing-sidebar h2 { font-size: 12px; margin-bottom: 12px; }
+.blog-admin .publishing-sidebar h2::before { display: none; }
+.blog-admin .publishing-sidebar label { font-size: 12px; color: #64748b; }
+.blog-admin .publishing-sidebar h3 { font-size: 16px; color: #243249; }
+.blog-admin .seo-panel { max-width: none; border: 1px solid #dbe3ef; border-radius: 12px; padding: 28px; margin: 32px 0 0; background: #edf2f8; scroll-margin-top: calc(var(--editor-header-height) + 120px); }
+.seo-section-label { display: flex; align-items: center; gap: 7px; color: #526784; font-size: 10px; letter-spacing: .1em; font-weight: 650; margin-bottom: 10px; }
+.blog-admin .seo-panel h2 { margin-bottom: 6px; font-size: 22px; }
+.blog-admin .seo-preview { background: white; border-color: #dce3ee; border-radius: 10px; padding: 24px; }
+.blog-admin .seo-preview h3 { letter-spacing: normal; }
+.blog-admin .publishing-source { font-family: ui-monospace, monospace; }
+@media (max-width: 1100px) { .blog-admin { --editor-header-height: 76px; } .blog-admin .admin-container { padding: 24px; } .blog-admin .publishing-columns { padding-inline: 16px; gap: 16px; grid-template-columns: minmax(0,1fr) 280px; } }
+@media (max-width: 760px) { .blog-admin .publishing-columns { display: flex; flex-direction: column; gap: 0; } .blog-admin .publishing-sidebar { position: static; width: 100%; max-height: none; } .editor-page-header { padding: 12px 16px; } .editor-save-state { display: none; } .editor-page-actions { gap: 8px; } .editor-section-heading a { font-size: 10px; } .blog-admin .seo-panel { padding: 20px; } .widget-library { position: fixed; top: auto; right: 16px; left: 16px; width: auto; margin-top: 8px; } .blog-admin .admin-container { padding: 24px 16px; } }
+@media (prefers-reduced-motion: reduce) { .blog-admin *, .blog-admin *::before, .blog-admin *::after { animation: none !important; transition: none !important; } }

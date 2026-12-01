@@ -15,6 +15,7 @@ try {
 }
 
 type BlogDocument = BlogInput & {
+  clientDraftId?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -78,6 +79,7 @@ export async function blogsCollection() {
   if (!state.studioBlogIndexes) {
     state.studioBlogIndexes = Promise.all([
       collection.createIndex({ slug: 1 }, { unique: true }),
+      collection.createIndex({ clientDraftId: 1 }, { unique: true, sparse: true }),
       collection.createIndex({ deletedAt: 1, status: 1, scheduledAt: 1, publishedAt: -1 }),
       collection.createIndex({ folder: 1, deletedAt: 1, status: 1, publishedAt: -1 }),
       db.collection<GoneBlogDocument>("goneBlogs").createIndex({ slug: 1, folder: 1 }, { unique: true }),
@@ -206,7 +208,7 @@ export function validateBlog(value: unknown): BlogInput {
   }
 
   const contentHtml = cleanHtml(str("contentHtml", 120000, true));
-  if (!textContent(contentHtml)) throw new BlogError("Write some article content first.");
+  if (b.status !== "draft" && !textContent(contentHtml)) throw new BlogError("Write some article content first.");
 
   const status = b.status;
   if (!["draft", "published", "scheduled"].includes(String(status))) {
@@ -250,7 +252,7 @@ export function validateBlog(value: unknown): BlogInput {
   };
 }
 
-export async function saveBlog(input: BlogInput, oldSlug?: string) {
+export async function saveBlog(input: BlogInput, oldSlug?: string, clientDraftId?: string) {
   const collection = await blogsCollection();
   const goneCollection = await goneBlogsCollection();
   const now = new Date();
@@ -266,6 +268,17 @@ export async function saveBlog(input: BlogInput, oldSlug?: string) {
           publishedAt: input.status === "published" ? previous.publishedAt || now : previous.publishedAt,
         },
       },
+    );
+  } else if (clientDraftId) {
+    // A tab may close after Mongo saves but before the browser receives the slug.
+    // Retrying that draft must update the same record, rather than create a duplicate.
+    await collection.updateOne(
+      { clientDraftId, status: "draft", deletedAt: null },
+      {
+        $set: { ...input, updatedAt: now, ...(input.status === "published" ? { publishedAt: now } : {}) },
+        $setOnInsert: { clientDraftId, createdAt: now, ...(input.status === "published" ? {} : { publishedAt: null }), deletedAt: null },
+      },
+      { upsert: true },
     );
   } else {
     await collection.insertOne({
