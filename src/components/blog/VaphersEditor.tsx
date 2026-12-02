@@ -83,6 +83,8 @@ import {
   WebsiteCardNode,
   ImageGalleryNode,
   MediaEmbedNode,
+  InstagramReelsNode,
+  InstagramReelIcon,
   isLikelyImageUrl,
   validateImageSize,
 } from "./EditorEmbedExtensions";
@@ -1233,6 +1235,7 @@ const Tiptap: React.FC<EditorProps> = ({
       WebsiteCardNode,
       ImageGalleryNode,
       MediaEmbedNode,
+      InstagramReelsNode,
       TextAlign.configure({
         types: ["heading", "paragraph", "image"],
         alignments: ["left", "center", "right", "justify"],
@@ -1759,6 +1762,21 @@ const Tiptap: React.FC<EditorProps> = ({
       .run();
   };
 
+  const insertInstagramReels = () => {
+    if (!editor) return;
+    editor
+      .chain()
+      .focus()
+      .insertContent([
+        {
+          type: "instagramReels",
+          attrs: { reels: [], columns: 1 },
+        },
+        { type: "paragraph" },
+      ])
+      .run();
+  };
+
   const insertSeoChecklist = () => {
     if (!editor) return;
     editor
@@ -2065,7 +2083,7 @@ const Tiptap: React.FC<EditorProps> = ({
   useEditorState({ editor, selector: ({ editor: current }) => current?.state });
   const widgetGroups = [
     { title: "Writing essentials", items: editorialBlocks.map((block) => ({ title: block.title, description: block.description, icon: block.icon, insert: () => editor?.chain().focus().insertContent('<div data-type="' + block.type + '">' + block.html + '</div><p></p>').run() })) },
-    { title: "Engagement", items: [{title:"FAQ section",description:"Answer reader questions",icon:HelpCircle,insert:insertFaq},{title:"Call to action",description:"Give readers a clear next step",icon:Megaphone,insert:insertCta},{title:"Testimonial",description:"Add a customer quote",icon:Star,insert:insertTestimonial},{title:"Expert tip",description:"Share practical advice",icon:Lightbulb,insert:insertStudioTip}]},{ title: "Media", items: [{title:"Embed media",description:"Image, video or webpage",icon:Film,insert:insertMediaEmbed},{title:"YouTube video",description:"Embed a video by URL",icon:Youtube,insert:insertYouTube},{title:"Website card",description:"Link with a rich preview",icon:Globe,insert:insertWebsiteCard},{title:"Image gallery",description:"Arrange multiple images",icon:Images,insert:insertImageGallery}]},{ title: "Studio offers", items: [{title:"SEO audit",description:"Search growth offer",icon:SearchCheck,insert:insertSeoAudit},{title:"AI search audit",description:"AI visibility offer",icon:Sparkles,insert:insertAiAudit},{title:"Competitor audit",description:"Competitive research offer",icon:Crosshair,insert:insertCompetitorAudit},{title:"Strategy session",description:"Invite a consultation",icon:Calendar,insert:insertStrategy},{title:"SEO checklist",description:"Search optimization checklist",icon:CheckSquare,insert:insertSeoChecklist},{title:"Ads audit",description:"Paid campaign review",icon:TrendingUp,insert:insertAdsAudit},{title:"Creative review",description:"Improve ad creative",icon:Target,insert:insertAdsCreative},{title:"Video brief",description:"Plan a video project",icon:Film,insert:insertVideoBrief},{title:"Video specifications",description:"Share production details",icon:Film,insert:insertVideoSpec},{title:"Free download",description:"Offer a resource",icon:Gift,insert:insertFreebie}]}
+    { title: "Engagement", items: [{title:"FAQ section",description:"Answer reader questions",icon:HelpCircle,insert:insertFaq},{title:"Call to action",description:"Give readers a clear next step",icon:Megaphone,insert:insertCta},{title:"Testimonial",description:"Add a customer quote",icon:Star,insert:insertTestimonial},{title:"Expert tip",description:"Share practical advice",icon:Lightbulb,insert:insertStudioTip}]},{ title: "Media", items: [{title:"Instagram Reels",description:"Embed 1, 2 or 3 Reels by URL",icon:InstagramReelIcon,insert:insertInstagramReels},{title:"Embed media",description:"Image, video or webpage",icon:Film,insert:insertMediaEmbed},{title:"YouTube video",description:"Embed a video by URL",icon:Youtube,insert:insertYouTube},{title:"Website card",description:"Link with a rich preview",icon:Globe,insert:insertWebsiteCard},{title:"Image gallery",description:"Arrange multiple images",icon:Images,insert:insertImageGallery}]},{ title: "Studio offers", items: [{title:"SEO audit",description:"Search growth offer",icon:SearchCheck,insert:insertSeoAudit},{title:"AI search audit",description:"AI visibility offer",icon:Sparkles,insert:insertAiAudit},{title:"Competitor audit",description:"Competitive research offer",icon:Crosshair,insert:insertCompetitorAudit},{title:"Strategy session",description:"Invite a consultation",icon:Calendar,insert:insertStrategy},{title:"SEO checklist",description:"Search optimization checklist",icon:CheckSquare,insert:insertSeoChecklist},{title:"Ads audit",description:"Paid campaign review",icon:TrendingUp,insert:insertAdsAudit},{title:"Creative review",description:"Improve ad creative",icon:Target,insert:insertAdsCreative},{title:"Video brief",description:"Plan a video project",icon:Film,insert:insertVideoBrief},{title:"Video specifications",description:"Share production details",icon:Film,insert:insertVideoSpec},{title:"Free download",description:"Offer a resource",icon:Gift,insert:insertFreebie}]}
   ];
   const switchMode = (nextSource: boolean) => {
     if (nextSource === sourceMode) return;
@@ -2262,6 +2280,17 @@ const Tiptap: React.FC<EditorProps> = ({
           <button onClick={addImage} className={btnBase} title="Upload Image" aria-label="Upload Image">
             <ImageIcon size={16} />
           </button>
+          {!hideWidgets && (
+            <button
+              type="button"
+              onClick={insertInstagramReels}
+              className={btnBase}
+              title="Insert Instagram Reels (1, 2 or 3 Columns)"
+              aria-label="Insert Instagram Reels"
+            >
+              <InstagramReelIcon size={16} />
+            </button>
+          )}
           <input
             ref={fileInputRef}
             type="file"

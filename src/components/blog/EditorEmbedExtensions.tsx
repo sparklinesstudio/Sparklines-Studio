@@ -17,7 +17,33 @@ import {
   Sparkles,
   Image as ImageIcon,
   Film,
+  Plus,
 } from "lucide-react";
+
+export const InstagramReelIcon = ({
+  size = 16,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    aria-hidden="true"
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 
 // ==========================================
 // 1. IMAGE SIZE LIMITER UTILITY (< 200KB)
@@ -59,6 +85,43 @@ export function getVimeoEmbedUrl(url: string): string | null {
     return `https://player.vimeo.com/video/${match[1]}`;
   }
   return null;
+}
+
+export interface InstagramReelItem {
+  url: string;
+  embedUrl: string;
+  caption?: string;
+}
+
+export function parseInstagramReelUrl(rawUrl: string): InstagramReelItem | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const normalized = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
+  try {
+    const parsed = new URL(normalized);
+    const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    if (host !== "instagram.com" && host !== "instagr.am") {
+      return null;
+    }
+    const match = parsed.pathname.match(
+      /^\/(?:[A-Za-z0-9._-]+\/)?(reel|reels|p)\/([A-Za-z0-9_-]+)/i,
+    );
+    if (!match || !match[2]) {
+      return null;
+    }
+    const pathKind = match[1].toLowerCase() === "p" ? "p" : "reel";
+    const shortcode = match[2];
+    return {
+      url: `https://www.instagram.com/${pathKind}/${shortcode}/`,
+      embedUrl: `https://www.instagram.com/${pathKind}/${shortcode}/embed/`,
+      caption: "",
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function isLikelyImageUrl(url: string): boolean {
@@ -1328,5 +1391,327 @@ export const MediaEmbedNode = Node.create({
 
   addNodeView() {
     return ReactNodeViewRenderer(MediaEmbedComponent);
+  },
+});
+
+// ==========================================
+// 6. INSTAGRAM REELS COLUMN GRID WIDGET (1 / 2 / 3 COLS)
+// ==========================================
+const InstagramReelsComponent = ({
+  node,
+  updateAttributes,
+  deleteNode,
+}: NodeViewProps) => {
+  const reels: InstagramReelItem[] = Array.isArray(node.attrs.reels)
+    ? node.attrs.reels
+    : [];
+  const columns: 1 | 2 | 3 =
+    node.attrs.columns === 2 || node.attrs.columns === 3 ? node.attrs.columns : 1;
+  const [inputUrl, setInputUrl] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleAddReels = () => {
+    setError(null);
+    const candidates = inputUrl
+      .split(/[\s,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    if (candidates.length === 0) {
+      setError("Paste an Instagram Reel URL like https://www.instagram.com/reel/Dd9MhqjIgkP");
+      return;
+    }
+
+    const parsedItems: InstagramReelItem[] = [];
+    for (const candidate of candidates) {
+      const parsed = parseInstagramReelUrl(candidate);
+      if (!parsed) {
+        setError(`Invalid Instagram Reel URL: "${candidate}". Expected format: https://www.instagram.com/reel/Dd9MhqjIgkP`);
+        return;
+      }
+      parsedItems.push(parsed);
+    }
+
+    const nextReels = [...reels, ...parsedItems];
+    // Auto-match columns if user just added 2 or 3 reels at once while on 1 column
+    const nextColumns =
+      columns === 1 && nextReels.length >= 3
+        ? 3
+        : columns === 1 && nextReels.length === 2
+          ? 2
+          : columns;
+
+    updateAttributes({ reels: nextReels, columns: nextColumns });
+    setInputUrl("");
+  };
+
+  const handleRemoveReel = (index: number) => {
+    updateAttributes({
+      reels: reels.filter((_, idx) => idx !== index),
+    });
+  };
+
+  const handleCaptionChange = (index: number, caption: string) => {
+    updateAttributes({
+      reels: reels.map((item, idx) =>
+        idx === index ? { ...item, caption } : item,
+      ),
+    });
+  };
+
+  const gridClass =
+    columns === 3
+      ? "grid-cols-1 sm:grid-cols-3"
+      : columns === 2
+        ? "grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto"
+        : "grid-cols-1 max-w-[360px] mx-auto";
+
+  const emptySlotCount = Math.max(0, columns - reels.length);
+
+  return (
+    <NodeViewWrapper className="my-8 not-prose">
+      <div className="p-5 bg-[#edf2ff] border-2 border-[#cad4e9] shadow-[4px_6px_0_#2055e8]">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-[#cad4e9]">
+          <div className="flex items-center gap-2">
+            <InstagramReelIcon className="w-5 h-5 text-[#f45c2a]" size={20} />
+            <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#1e3a8a]">
+              Instagram Reels ({reels.length} {reels.length === 1 ? "reel" : "reels"})
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-[#475569] font-medium">Columns:</span>
+            <div className="inline-flex rounded-md border border-[#cad4e9] bg-white p-0.5">
+              {([1, 2, 3] as const).map((col) => (
+                <button
+                  key={col}
+                  type="button"
+                  onClick={() => updateAttributes({ columns: col })}
+                  className={`px-2.5 py-1 text-xs font-semibold rounded transition-colors cursor-pointer ${
+                    columns === col
+                      ? "bg-[#2055e8] text-white"
+                      : "text-[#475569] hover:text-[#1e3a8a]"
+                  }`}
+                >
+                  {col} {col === 1 ? "Col" : "Cols"}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={deleteNode}
+              className="p-1.5 text-[#475569] hover:text-[#f45c2a] cursor-pointer"
+              title="Delete Instagram Reels block"
+            >
+              <Trash2 size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mb-4">
+          <input
+            type="url"
+            placeholder="Paste Reel URL (e.g. https://www.instagram.com/reel/Dd9MhqjIgkP)"
+            value={inputUrl}
+            onChange={(e) => {
+              setInputUrl(e.target.value);
+              if (error) setError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleAddReels();
+              }
+            }}
+            className="flex-1 px-3 py-2 text-xs bg-white border border-[#cad4e9] text-[#1e3a8a] placeholder:text-[#64748b] outline-none focus:border-[#2055e8]"
+          />
+          <button
+            type="button"
+            onClick={handleAddReels}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#2055e8] hover:bg-[#f45c2a] text-white text-xs font-semibold rounded-full transition-colors cursor-pointer shrink-0"
+          >
+            <Plus size={14} />
+            Add Reel
+          </button>
+        </div>
+
+        {error && (
+          <div className="p-3 mb-4 bg-[#fff0e7] border border-[#f45c2a]/40 text-xs text-[#c2410c] flex items-start gap-2">
+            <AlertCircle size={14} className="shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <div className={`grid gap-4 ${gridClass}`}>
+          {reels.map((item, idx) => (
+            <div
+              key={`${item.embedUrl}-${idx}`}
+              className="relative group/reel bg-white border-2 border-[#cad4e9] shadow-[3px_5px_0_#f45c2a] overflow-hidden flex flex-col"
+            >
+              <div className="aspect-[9/16] w-full bg-[#fafbff]">
+                <iframe
+                  src={item.embedUrl}
+                  title={item.caption || `Instagram Reel ${idx + 1}`}
+                  allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                  className="w-full h-full border-0 block"
+                />
+              </div>
+
+              <div className="flex items-center gap-1 border-t border-[#e2e8f0] bg-white px-2 py-1.5">
+                <input
+                  type="text"
+                  placeholder="Optional caption..."
+                  value={item.caption || ""}
+                  onChange={(e) => handleCaptionChange(idx, e.target.value)}
+                  className="flex-1 min-w-0 px-1 py-0.5 text-xs text-[#475569] focus:outline-none"
+                />
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-1 text-[#2055e8] hover:text-[#f45c2a] shrink-0"
+                  title="Open on Instagram"
+                >
+                  <ExternalLink size={13} />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveReel(idx)}
+                  className="p-1 text-[#64748b] hover:text-[#f45c2a] shrink-0 cursor-pointer"
+                  title="Remove Reel"
+                >
+                  <Trash2 size={13} />
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {Array.from({ length: emptySlotCount }).map((_, idx) => (
+            <div
+              key={`empty-slot-${idx}`}
+              className="aspect-[9/16] border-2 border-dashed border-[#cad4e9] bg-white/80 flex flex-col items-center justify-center p-5 text-center text-[#64748b]"
+            >
+              <InstagramReelIcon className="w-7 h-7 text-[#2055e8] mb-2 opacity-75" size={28} />
+              <span className="text-xs font-semibold text-[#1e3a8a] mb-1">
+                Reel Slot {reels.length + idx + 1}
+              </span>
+              <span className="text-[11px] leading-snug">
+                Paste an Instagram Reel URL above and click Add Reel.
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </NodeViewWrapper>
+  );
+};
+
+export const InstagramReelsNode = Node.create({
+  name: "instagramReels",
+  group: "block",
+  atom: true,
+  draggable: true,
+
+  addAttributes() {
+    return {
+      reels: { default: [] },
+      columns: { default: 1 },
+    };
+  },
+
+  parseHTML() {
+    return [
+      {
+        tag: 'div[data-type="instagram-reels"]',
+        getAttrs: (dom) => {
+          const el = dom as HTMLElement;
+          const jsonStr = el.getAttribute("data-reels") || "[]";
+          let reels: InstagramReelItem[] = [];
+          try {
+            const parsed = JSON.parse(jsonStr);
+            if (Array.isArray(parsed)) {
+              reels = parsed;
+            }
+          } catch {
+            reels = [];
+          }
+          const rawCols = parseInt(el.getAttribute("data-columns") || "1", 10);
+          const columns = rawCols === 2 || rawCols === 3 ? rawCols : 1;
+          return { reels, columns };
+        },
+      },
+    ];
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    const rawReels: InstagramReelItem[] = Array.isArray(HTMLAttributes.reels)
+      ? HTMLAttributes.reels
+      : [];
+    const reels = rawReels.filter((r) => r && r.embedUrl);
+    const columns =
+      HTMLAttributes.columns === 2 || HTMLAttributes.columns === 3
+        ? HTMLAttributes.columns
+        : 1;
+
+    const gridColsClass =
+      columns === 3
+        ? "grid-cols-1 md:grid-cols-3"
+        : columns === 2
+          ? "grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto"
+          : "grid-cols-1 max-w-[380px] mx-auto";
+
+    return [
+      "div",
+      mergeAttributes(HTMLAttributes, {
+        "data-type": "instagram-reels",
+        "data-reels": JSON.stringify(reels),
+        "data-columns": String(columns),
+        class: "my-10 not-prose",
+      }),
+      [
+        "div",
+        { class: `grid ${gridColsClass} gap-5` },
+        ...reels.map((item, idx) => [
+          "figure",
+          {
+            class:
+              "overflow-hidden border-2 border-[#cad4e9] bg-white shadow-[4px_6px_0_#2055e8] m-0 flex flex-col",
+          },
+          [
+            "div",
+            { class: "w-full aspect-[9/16] bg-[#edf2ff]" },
+            [
+              "iframe",
+              {
+                src: item.embedUrl,
+                title: item.caption || `Instagram Reel ${idx + 1}`,
+                allow:
+                  "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share",
+                allowfullscreen: "true",
+                loading: "lazy",
+                class: "w-full h-full border-0 block",
+              },
+            ],
+          ],
+          item.caption
+            ? [
+                "figcaption",
+                {
+                  class:
+                    "px-3 py-2 text-center text-xs text-[#475569] bg-white border-t border-[#cad4e9]",
+                },
+                item.caption,
+              ]
+            : "",
+        ]),
+      ],
+    ];
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(InstagramReelsComponent);
   },
 });
