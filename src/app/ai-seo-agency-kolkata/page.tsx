@@ -112,7 +112,7 @@ export default function AiSeoPage() {
             <div className={styles.heroPaper}>
               <div className={styles.heroCopy}>
                 <h1 id="ai-title">{title}</h1>
-                <p className={styles.heroTagline}>Be easier to find and shortlist.</p>
+                <p className={styles.heroTagline}>Get found before buyers shortlist.</p>
                 <p className={styles.heroDetail}>
                   Find out what buyers see when they ask ChatGPT, Gemini or Google for a recommendation.
                   We check where you show up and identify which pages to improve so buyers can compare their options and get in touch.
@@ -123,7 +123,7 @@ export default function AiSeoPage() {
                 </div>
                 <span className={styles.microcopy}>Start with a visibility audit or ask about ongoing support.</span>
               </div>
-              <div className={styles.heroCollage} data-ai-reveal="artwork" aria-hidden="true">
+              <div className={styles.heroCollage} data-ai-scene aria-hidden="true">
                 <ServicePointerCard className={styles.questionCard}>
                   <span>WHAT BUYERS ASK</span>
                   <Search size={23} />
@@ -149,10 +149,10 @@ export default function AiSeoPage() {
           <section id="ai-approach" className={`${styles.section} ${styles.opportunity}`} aria-labelledby="opportunity-title">
             <div data-ai-reveal>
               <h2 id="opportunity-title">What do buyers find <em>when they ask?</em></h2>
-              <p>Someone shortlisting a supplier may ask an AI assistant who serves their area, what’s included and which provider fits their budget. Your service pages should answer those questions before they need to call.</p>
+              <p>Before they contact a supplier, buyers want to know who serves their area, what’s included and who has done similar work. When they ask an AI assistant to compare providers, gaps in your public information can leave buyers with fewer reasons to shortlist you.</p>
               <p>As an AI SEO agency in Kolkata, we start with the services you want to sell and the questions your sales team already hears. We record the answers and sources we find, then recommend what to fix first.</p>
             </div>
-            <figure className={styles.answerScene} data-ai-reveal="artwork">
+            <figure className={styles.answerScene} data-ai-scene>
               <div className={styles.exampleQuery}><Search size={19} aria-hidden="true" /><span>Which interior designers handle full-home renovations in New Town?</span></div>
               <div className={styles.signalConnector} aria-hidden="true" />
               <div className={styles.signalRow}>{["Service area", "Project scope", "Past work"].map(item => <span key={item}><Check size={13} aria-hidden="true" />{item}</span>)}</div>
@@ -164,9 +164,27 @@ export default function AiSeoPage() {
             </figure>
           </section>
 
+          <section id="ai-investment" className={`${styles.section} ${styles.investment}`} aria-labelledby="investment-title">
+            <div data-ai-reveal>
+              <h2 id="investment-title">When is AI SEO <em>worth the investment?</em></h2>
+              <p>Start with one service where buyers compare providers and a qualified enquiry is valuable. If your team keeps answering the same questions about price, scope or experience, check whether your website answers them and whether those answers appear in the searches you sample.</p>
+              <p>Make the decision in stages. An audit shows which buying questions are worth addressing and what it would take to answer them. If core pages are hard to find or your offer is unclear, fix those first. Fund ongoing work when there are specific changes to make and a way to measure the enquiries they’re meant to generate.</p>
+            </div>
+            <div className={styles.investmentCard} data-ai-scene>
+              <h3>How many new customers would cover the fee?</h3>
+              <div className={styles.formula}>
+                <span>Project fee</span>
+                <span className={styles.formulaDivider}><span className="sr-only">divided by</span></span>
+                <span>Profit per new customer after direct costs</span>
+              </div>
+              <p>Round up, then use your usual close rate to estimate how many additional qualified enquiries you’d need.</p>
+              <p><strong>Measure what matters.</strong> Use mentions and referrals to see where discovery changes. Use qualified enquiries and sales over your normal sales cycle to assess the investment.</p>
+            </div>
+          </section>
+
           <section className={styles.orangeCta} aria-labelledby="visibility-title">
             <div className={styles.orangeInner}>
-              <div className={styles.orbit} data-ai-reveal="artwork"><SearchOrbit /></div>
+              <div className={styles.orbit} data-ai-scene><SearchOrbit /></div>
               <div data-ai-reveal>
                 <span className={styles.eyebrow}>WAYS TO WORK TOGETHER</span>
                 <h2 id="visibility-title">Start with an audit. <em>Get help with the fixes.</em></h2>
@@ -216,7 +234,7 @@ export default function AiSeoPage() {
           </section>
 
           <section className={`${styles.section} ${styles.fit}`} aria-labelledby="fit-title">
-            <div className={styles.fitVisual} data-ai-reveal="artwork"><VisibilityArtwork /></div>
+            <div className={styles.fitVisual} data-ai-scene><VisibilityArtwork /></div>
             <div data-ai-reveal>
               <h2 id="fit-title">Is AI SEO <em>a fit for you?</em></h2>
               <p>This work is most relevant when buyers research or compare their options before making a decision.</p>
