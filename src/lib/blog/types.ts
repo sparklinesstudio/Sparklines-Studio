@@ -20,5 +20,6 @@ export interface BlogPost {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  thumbnailVariant?: number;
 }
-export type BlogInput = Omit<BlogPost, "id" | "createdAt" | "updatedAt" | "publishedAt" | "deletedAt">;
+export type BlogInput = Omit<BlogPost, "id" | "createdAt" | "updatedAt" | "publishedAt" | "deletedAt" | "thumbnailVariant"> & { publishedAt?: string | null };

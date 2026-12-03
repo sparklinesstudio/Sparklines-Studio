@@ -5,13 +5,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (!/^[a-z0-9][a-z0-9-]{0,179}$/i.test(slug)) return new Response(null, { status: 404 });
 
   const seed = [...slug].reduce((value, letter) => (Math.imul(value, 31) + letter.charCodeAt(0)) >>> 0, 0);
+  const requested = new URL(_request.url).searchParams.get("variant");
+  const variant = requested !== null && /^(?:[0-9]|1[0-9])$/.test(requested) ? Number(requested) : seed % 20;
+  const motif = Math.floor(variant / 4);
   const palettes = [
     ["#f7f6f2", "#073bff", "#ff601c"],
     ["#073bff", "#e8edff", "#ff601c"],
     ["#11170f", "#f7f6f2", "#ff601c"],
     ["#ff601c", "#11170f", "#f7f6f2"],
   ];
-  const [paper, ink, accent] = palettes[seed % palettes.length];
+  const [paper, ink, accent] = palettes[variant % palettes.length];
   const tilt = (seed % 40) - 20;
   const offset = 520 + (seed % 160);
 
@@ -47,7 +50,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           }}
         />
       ))}
-      <div
+      {motif === 0 && <div
         style={{
           position: "absolute",
           left: offset - 190,
@@ -76,7 +79,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           />
         ))}
         <div style={{ position: "absolute", width: 66, height: 66, borderRadius: 33, backgroundColor: accent }} />
-      </div>
+      </div>}
+      {motif === 1 && [0, 1, 2, 3].map((index) => (
+        <div key={index} style={{ position: "absolute", left: 390 + index * 42, top: 65 + index * 42, width: 460 - index * 84, height: 460 - index * 84, border: `22px solid ${index % 2 ? accent : ink}`, borderRadius: 500 }} />
+      ))}
+      {motif === 2 && [0, 1, 2, 3, 4].map((index) => (
+        <div key={index} style={{ position: "absolute", left: 340 + index * 100, top: 375 - index * 65, width: 68, height: 100 + index * 65, backgroundColor: index % 2 ? accent : ink, transform: "rotate(-8deg)" }} />
+      ))}
+      {motif === 3 && [0, 1, 2, 3].map((index) => (
+        <div key={index} style={{ position: "absolute", left: 345 + index * 95, top: 140 + (index % 2) * 145, width: 190, height: 190, backgroundColor: index % 2 ? accent : ink, transform: "rotate(45deg)", border: `4px solid ${paper}` }} />
+      ))}
+      {motif === 4 && [0, 1, 2].map((index) => (
+        <div key={index} style={{ display: "flex", position: "absolute", left: 330 + index * 170, top: 90 + index * 75, width: 230, height: 300, backgroundColor: paper, border: `8px solid ${ink}`, boxShadow: `14px 14px 0 ${accent}`, transform: `rotate(${index * 12 - 12}deg)` }}>
+          <div style={{ position: "absolute", left: 30, top: 40, width: 155, height: 85, backgroundColor: index % 2 ? accent : ink }} />
+          {[0, 1, 2].map((line) => <div key={line} style={{ position: "absolute", left: 30, top: 155 + line * 32, width: 155 - line * 20, height: 8, backgroundColor: ink }} />)}
+        </div>
+      ))}
       <div
         style={{
           display: "flex",

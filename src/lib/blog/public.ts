@@ -1,10 +1,15 @@
 import "server-only";
+import { cache } from "react";
+import { assignBlogThumbnails } from "./thumbnail";
 import { blogConfigured, blogDatabase, findBlog, listBlogs, listBlogSitemapEntries } from "./store";
 import { DEFAULT_SUBCATEGORIES_BY_FOLDER, type BlogFolder } from "./taxonomy";
 import type { BlogPost } from "./types";
 
+const allPublicBlogs = cache(async () => assignBlogThumbnails(await listBlogs(false).catch(() => [])));
+
 export async function listPublicBlogs(folder?: BlogFolder) {
-  return listBlogs(false, folder).catch(() => []);
+  const posts = await allPublicBlogs();
+  return folder ? posts.filter((post) => post.folder === folder) : posts;
 }
 
 export async function listPublicSubcategories(folder: BlogFolder, posts: BlogPost[] = []): Promise<string[]> {
@@ -26,7 +31,10 @@ export async function listPublicSubcategories(folder: BlogFolder, posts: BlogPos
 }
 
 export async function findPublicBlog(slug: string, folder?: BlogFolder) {
-  return findBlog(slug, false, folder);
+  const post = await findBlog(slug, false, folder);
+  if (!post) return null;
+  const cover = (await allPublicBlogs()).find((item) => item.id === post.id);
+  return { ...post, thumbnailVariant: cover?.thumbnailVariant };
 }
 
 export async function relatedPublicBlogs(post: BlogPost) {

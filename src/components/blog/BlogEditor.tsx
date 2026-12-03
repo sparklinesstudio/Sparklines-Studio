@@ -279,10 +279,11 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
     }
   };
 
-  const dateValue = form.scheduledAt
+  const selectedDate = form.status === "scheduled" ? form.scheduledAt : form.publishedAt;
+  const dateValue = selectedDate
     ? new Date(
-        new Date(form.scheduledAt).getTime() -
-          new Date(form.scheduledAt).getTimezoneOffset() * 60000,
+        new Date(selectedDate).getTime() -
+          new Date(selectedDate).getTimezoneOffset() * 60000,
       )
         .toISOString()
         .slice(0, 16)
@@ -616,7 +617,7 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
                   <option value="scheduled">Scheduled</option>
                 </select>
               </label>
-              {form.status === "scheduled" && (
+              {(
                 <label>
                   Publish date & time (local)
                   <input
@@ -624,13 +625,14 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
                     value={dateValue}
                     onChange={(e) =>
                       update(
-                        "scheduledAt",
+                        form.status === "scheduled" ? "scheduledAt" : "publishedAt",
                         e.target.value
                           ? new Date(e.target.value).toISOString()
                           : null,
                       )
                     }
                   />
+                  <small>{form.status === "scheduled" ? "The post goes live at this time." : "Leave blank to keep the existing date, or use the current time for a new post. Future dates require Scheduled status."}</small>
                 </label>
               )}
               <button

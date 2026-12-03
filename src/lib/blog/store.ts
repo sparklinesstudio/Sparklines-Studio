@@ -14,7 +14,7 @@ try {
   // ignore in constrained runtime environments
 }
 
-type BlogDocument = BlogInput & {
+type BlogDocument = Omit<BlogInput, "publishedAt"> & {
   clientDraftId?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -216,6 +216,13 @@ export function validateBlog(value: unknown): BlogInput {
   }
 
   const scheduledAt = str("scheduledAt", 40);
+  const publishedAt = str("publishedAt", 40);
+  if (publishedAt && !Number.isFinite(Date.parse(publishedAt))) {
+    throw new BlogError("Choose a valid publish date.");
+  }
+  if (status === "published" && publishedAt && Date.parse(publishedAt) > Date.now()) {
+    throw new BlogError("Use Scheduled status to publish at a future date.");
+  }
   if (
     status === "scheduled" &&
     (!scheduledAt || !Number.isFinite(Date.parse(scheduledAt)) || Date.parse(scheduledAt) <= Date.now())
@@ -249,10 +256,13 @@ export function validateBlog(value: unknown): BlogInput {
     categories,
     status: status as BlogInput["status"],
     scheduledAt: status === "scheduled" ? new Date(scheduledAt).toISOString() : null,
+    publishedAt: publishedAt ? new Date(publishedAt).toISOString() : null,
   };
 }
 
 export async function saveBlog(input: BlogInput, oldSlug?: string, clientDraftId?: string) {
+  const { publishedAt, ...fields } = input;
+  const selectedDate = input.status !== "scheduled" && publishedAt ? new Date(publishedAt) : null;
   const collection = await blogsCollection();
   const goneCollection = await goneBlogsCollection();
   const now = new Date();
@@ -263,9 +273,9 @@ export async function saveBlog(input: BlogInput, oldSlug?: string, clientDraftId
       { _id: previous._id },
       {
         $set: {
-          ...input,
+          ...fields,
           updatedAt: now,
-          publishedAt: input.status === "published" ? previous.publishedAt || now : previous.publishedAt,
+          publishedAt: input.status === "scheduled" ? null : selectedDate || (input.status === "published" ? previous.publishedAt || (previous.scheduledAt ? new Date(previous.scheduledAt) : now) : previous.publishedAt),
         },
       },
     );
@@ -275,17 +285,17 @@ export async function saveBlog(input: BlogInput, oldSlug?: string, clientDraftId
     await collection.updateOne(
       { clientDraftId, status: "draft", deletedAt: null },
       {
-        $set: { ...input, updatedAt: now, ...(input.status === "published" ? { publishedAt: now } : {}) },
-        $setOnInsert: { clientDraftId, createdAt: now, ...(input.status === "published" ? {} : { publishedAt: null }), deletedAt: null },
+        $set: { ...fields, updatedAt: now, ...(input.status === "scheduled" ? { publishedAt: null } : input.status === "published" || selectedDate ? { publishedAt: selectedDate || now } : {}) },
+        $setOnInsert: { clientDraftId, createdAt: now, ...(input.status === "scheduled" || input.status === "published" || selectedDate ? {} : { publishedAt: null }), deletedAt: null },
       },
       { upsert: true },
     );
   } else {
     await collection.insertOne({
-      ...input,
+      ...fields,
       createdAt: now,
       updatedAt: now,
-      publishedAt: input.status === "published" ? now : null,
+      publishedAt: input.status === "scheduled" ? null : selectedDate || (input.status === "published" ? now : null),
       deletedAt: null,
     });
   }

@@ -109,3 +109,23 @@ test("retrying after a lost draft-save response updates the same article", async
   assert.equal(records[0].status, "published");
   assert.equal(records[0].contentHtml, "<p>Ready for readers.</p>");
 });
+
+test("publish dates are validated and normalized", () => {
+  const post = { ...draft, status: "published", contentHtml: "<p>Article</p>" };
+  assert.equal(validateBlog({ ...post, publishedAt: "2020-01-02T12:30:00+05:30" }).publishedAt, "2020-01-02T07:00:00.000Z");
+  assert.throws(() => validateBlog({ ...post, publishedAt: "invalid" }), /valid publish date/);
+  assert.throws(() => validateBlog({ ...post, publishedAt: "2099-01-01T00:00:00Z" }), /Scheduled status/);
+});
+
+test("custom dates survive publishing, editing, and unchanged updates", async () => {
+  const input = validateBlog({ ...draft, slug: "custom-date", status: "published", contentHtml: "<p>Article</p>", publishedAt: "2020-01-02T07:00:00Z" });
+  await saveBlog(input, undefined, "date-test");
+  const saved = records.find((record) => record.slug === input.slug);
+  assert.equal(saved.publishedAt.toISOString(), "2020-01-02T07:00:00.000Z");
+  await saveBlog({ ...input, publishedAt: "2021-03-04T05:00:00Z" }, input.slug);
+  assert.equal(saved.publishedAt.toISOString(), "2021-03-04T05:00:00.000Z");
+  await saveBlog({ ...input, publishedAt: null }, input.slug);
+  assert.equal(saved.publishedAt.toISOString(), "2021-03-04T05:00:00.000Z");
+  await saveBlog({ ...input, status: "scheduled", scheduledAt: "2099-01-01T00:00:00Z" }, input.slug);
+  assert.equal(saved.publishedAt, null);
+});
