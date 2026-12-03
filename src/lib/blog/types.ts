@@ -13,6 +13,7 @@ export interface BlogPost {
   imageAlt: string;
   authorName: string;
   authorBio: string;
+  authorImage?: string;
   categories: string[];
   status: BlogStatus;
   scheduledAt: string | null;

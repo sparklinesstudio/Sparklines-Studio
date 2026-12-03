@@ -117,6 +117,25 @@ test("publish dates are validated and normalized", () => {
   assert.throws(() => validateBlog({ ...post, publishedAt: "2099-01-01T00:00:00Z" }), /Scheduled status/);
 });
 
+test("founder authors have default bios and transparent portraits, with editable overrides", () => {
+  for (const authorName of ["Asad", "Saif"]) {
+    const author = validateBlog({ ...draft, authorName });
+    assert.ok(author.authorBio.includes(authorName));
+    assert.ok(author.authorImage.includes(`${authorName}_-_Director`));
+    const custom = validateBlog({ ...draft, authorName, authorBio: "Custom bio", authorImage: "/custom.png" });
+    assert.equal(custom.authorBio, "Custom bio");
+    assert.equal(custom.authorImage, "/custom.png");
+  }
+  assert.throws(() => validateBlog({ ...draft, authorImage: "javascript:alert(1)" }), /valid author image/);
+});
+
+test("image dimensions and captions survive saving", () => {
+  const saved = validateBlog({ ...draft, contentHtml: '<figure style="width:100%;height:auto"><img src="/photo.png" style="width:360px;height:240px"><figcaption>Caption</figcaption></figure>' });
+  assert.ok(saved.contentHtml.includes("width:360px"));
+  assert.ok(saved.contentHtml.includes("height:240px"));
+  assert.ok(saved.contentHtml.includes("<figcaption>Caption</figcaption>"));
+});
+
 test("custom dates survive publishing, editing, and unchanged updates", async () => {
   const input = validateBlog({ ...draft, slug: "custom-date", status: "published", contentHtml: "<p>Article</p>", publishedAt: "2020-01-02T07:00:00Z" });
   await saveBlog(input, undefined, "date-test");

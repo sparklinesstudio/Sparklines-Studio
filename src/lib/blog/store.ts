@@ -5,6 +5,7 @@ import { cache } from "react";
 import { cleanHtml, textContent } from "./content";
 import { isBlogFolder, normalizeBlogFolder, type BlogFolder } from "./taxonomy";
 import type { BlogInput, BlogPost } from "./types";
+import { blogAuthor } from "./authors";
 
 try {
   if (typeof dns.setServers === "function") {
@@ -241,6 +242,12 @@ export function validateBlog(value: unknown): BlogInput {
   if (categories.length > 10 || categories.some((c) => c.length > 40)) {
     throw new BlogError("Use up to 10 sub-categories, each under 40 characters.");
   }
+  const authorName = str("authorName", 100) || "Sparklines Studio";
+  const author = blogAuthor(authorName);
+  const authorImage = str("authorImage", 2000) || author?.image || "";
+  if (authorImage && !/^https?:\/\//i.test(authorImage) && !/^\/(?!\/)/.test(authorImage)) {
+    throw new BlogError("Enter a valid author image URL.");
+  }
 
   return {
     title,
@@ -251,8 +258,9 @@ export function validateBlog(value: unknown): BlogInput {
     metaDescription: str("metaDescription", 320) || textContent(contentHtml).slice(0, 160),
     featuredImage,
     imageAlt: str("imageAlt", 200) || title,
-    authorName: str("authorName", 100) || "Sparklines Studio",
-    authorBio: str("authorBio", 500),
+    authorName,
+    authorBio: str("authorBio", 500) || author?.bio || "",
+    authorImage,
     categories,
     status: status as BlogInput["status"],
     scheduledAt: status === "scheduled" ? new Date(scheduledAt).toISOString() : null,

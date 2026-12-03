@@ -15,6 +15,7 @@ import {
   type BlogFolder,
 } from "@/lib/blog/taxonomy";
 import type { BlogInput, BlogPost } from "@/lib/blog/types";
+import { blogAuthor } from "@/lib/blog/authors";
 
 const empty: BlogInput = {
   title: "",
@@ -569,9 +570,14 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
               <select
                 aria-label="Author"
                 value={form.authorName}
-                onChange={(e) => update("authorName", e.target.value)}
+                onChange={(e) => {
+                  const author = blogAuthor(e.target.value);
+                  setForm((current) => ({ ...current, authorName: e.target.value, authorBio: author?.bio || "", authorImage: author?.image || "" }));
+                  setDirty(true);
+                  setNotice("");
+                }}
               >
-                {[...new Set([...taxonomy.authors, form.authorName])].map(
+                {[...new Set(["Asad", "Saif", ...taxonomy.authors, form.authorName])].map(
                   (name) => (
                     <option key={name}>{name}</option>
                   ),
@@ -597,10 +603,15 @@ export function BlogEditor({ post }: { post?: BlogPost }) {
                 <textarea
                   maxLength={500}
                   rows={3}
-                  value={form.authorBio}
+                  value={form.authorBio || blogAuthor(form.authorName)?.bio || ""}
                   onChange={(e) => update("authorBio", e.target.value)}
                 />
               </label>
+              <label>
+                Author photo URL
+                <input value={form.authorImage ?? blogAuthor(form.authorName)?.image ?? ""} onChange={(e) => update("authorImage", e.target.value)} placeholder="https://…" />
+              </label>
+              {(form.authorImage || blogAuthor(form.authorName)?.image) && <img src={form.authorImage || blogAuthor(form.authorName)?.image} alt={`${form.authorName} author portrait`} width={128} height={160} style={{ width: 128, height: 160, objectFit: "contain" }} />}
             </section>
             <section>
               <h2>Publish</h2>

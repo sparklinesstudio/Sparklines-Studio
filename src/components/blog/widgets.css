@@ -27,3 +27,77 @@
 :is(.blog-admin,.studio-journal) [data-type=testimonial] p:not(:last-of-type) { font-family: inherit !important; font-size: 18px !important; font-style: normal !important; }
 :is(.blog-admin,.studio-journal) [data-type=faq] { border: 1px solid #dce4f0; background: #f8fafc; }
 :is(.blog-admin,.studio-journal) [data-type=faq] > :first-child::after { display: none; }
+
+/* Studio editorial cards: shared between the editor and published posts. */
+:is(.blog-admin,.studio-journal) .widget-container,
+:is(.blog-admin,.studio-journal) [data-type=cta] {
+  --widget-founder: url("https://res.cloudinary.com/vt5gqi1c/image/upload/e_trim,w_400,c_limit/v1795008954/Asad_-_Director_-_Sparklines_Studio.png");
+  --widget-founder-label: "Asad / Sparklines Studio";
+  background: #f3f3ef !important; color: #11130f !important;
+  border: 1px solid #cccec5 !important; border-radius: 0 !important;
+  box-shadow: 5px 5px 0 #11130f !important;
+  padding: clamp(22px,4vw,40px) !important;
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-main-col { min-width: 0; }
+:is(.blog-admin,.studio-journal) .widget-container .widget-main-col :is(h2,h3,h4),
+:is(.blog-admin,.studio-journal) [data-type=cta] :is(h2,h3) {
+  font-family: Impact,"Arial Narrow",Arial,sans-serif !important;
+  font-size: clamp(28px,4vw,42px) !important; font-weight: 400 !important;
+  line-height: 1.08 !important; letter-spacing: -.035em !important; color: #11130f !important;
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-main-col :is(p,li) { color: #505651 !important; font-size: 15px !important; line-height: 1.7 !important; }
+:is(.blog-admin,.studio-journal) .widget-container .widget-main-col a,
+:is(.blog-admin,.studio-journal) [data-type=cta] a {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  min-height: 48px; max-width: 100%; padding: 13px 22px !important;
+  border: 1px solid #073bff !important; border-radius: 0 !important;
+  background: #073bff !important; color: #fff !important;
+  box-shadow: 3px 3px 0 #11130f !important;
+  font: 600 15px/1.4 var(--font-arimo),Arial,sans-serif !important;
+  text-decoration: none !important; text-align: center; white-space: normal;
+  transition: background-color .18s, box-shadow .18s;
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-main-col a:hover,
+:is(.blog-admin,.studio-journal) [data-type=cta] a:hover { background: #ff601c !important; border-color: #ff601c !important; box-shadow: 1px 1px 0 #11130f !important; }
+:is(.blog-admin,.studio-journal) .widget-container a:focus-visible,
+:is(.blog-admin,.studio-journal) [data-type=cta] a:focus-visible { outline: 3px solid #ff601c; outline-offset: 5px; }
+:is(.blog-admin,.studio-journal) :is([data-type=strategy],[data-type=ai-audit],[data-type=seo-audit],[data-type=competitor-audit],[data-type=seo-checklist],[data-type=ads-audit],[data-type=ads-creative],[data-type=video-brief],[data-type=video-spec]) {
+  --widget-founder: url("https://res.cloudinary.com/vt5gqi1c/image/upload/e_trim,w_400,c_limit/v1795008954/Asad_-_Director_-_Sparklines_Studio.png");
+  --widget-founder-label: "Asad / Sparklines Studio";
+}
+:is(.blog-admin,.studio-journal) :is([data-type=video-brief],[data-type=video-spec]) {
+  --widget-founder: url("https://res.cloudinary.com/vt5gqi1c/image/upload/e_trim,w_400,c_limit/v1795008953/Saif_-_Director_-_Sparklines_Studio.png");
+  --widget-founder-label: "Saif / Sparklines Studio";
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-card-col {
+  background: #e8edff; padding: 20px; border: 1px solid #cccec5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-card-col > * { display: none !important; }
+:is(.blog-admin,.studio-journal) .widget-container .widget-card-col::before {
+  content: ""; display: block; width: 160px; height: 190px; max-width: 100%;
+  background-image: var(--widget-founder); background-position: center; background-size: contain; background-repeat: no-repeat;
+}
+:is(.blog-admin,.studio-journal) .widget-container .widget-card-col::after {
+  content: var(--widget-founder-label); font: 12px/1.5 monospace; color: #073bff; text-align: center;
+}
+:is(.blog-admin,.studio-journal) .editorial-widget { box-shadow: none !important; border-left: 4px solid #073bff !important; }
+:is(.blog-admin,.studio-journal) .editorial-widget[data-type=warning-note] { background: #fff0e7 !important; border-left-color: #ff601c !important; }
+@media(max-width:600px) {
+  :is(.blog-admin,.studio-journal) .widget-container { display: flex !important; flex-direction: column; align-items: stretch; }
+  :is(.blog-admin,.studio-journal) .widget-container .widget-main-col a { width: 100% !important; }
+  :is(.blog-admin,.studio-journal) .widget-container .widget-card-col::before { width: 135px; height: 160px; }
+}
+:is(.blog-admin,.studio-journal) [data-type=website-card] { border: 1px solid #cccec5; background: #f3f3ef; box-shadow: 5px 5px 0 #11130f; }
+:is(.blog-admin,.studio-journal) [data-type=website-card]::before {
+  content: "Website insights / Asad"; display: flex; align-items: center; min-height: 140px;
+  padding: 20px 20px 20px 150px; color: #073bff; font: 14px/1.5 monospace;
+  background: #e8edff url("https://res.cloudinary.com/vt5gqi1c/image/upload/e_trim,w_400,c_limit/v1795008954/Asad_-_Director_-_Sparklines_Studio.png") no-repeat 20px center / 105px 125px;
+}
+:is(.blog-admin,.studio-journal) [data-type=website-card] > a { background: #f3f3ef !important; border: 0 !important; border-top: 1px solid #cccec5 !important; box-shadow: none !important; }
+:is(.blog-admin,.studio-journal) :is([data-type=faq],[data-type=testimonial]) {
+  border: 1px solid #cccec5 !important; border-radius: 0 !important;
+  background: #f3f3ef !important; color: #11130f !important; box-shadow: 4px 4px 0 #cccec5 !important;
+}
+:is(.blog-admin,.studio-journal) [data-type=testimonial] { border-left: 4px solid #ff601c !important; }
+:is(.blog-admin,.studio-journal) [data-type=faq] :is(h2,h3) { font-family: Impact,"Arial Narrow",Arial,sans-serif !important; font-weight: 400 !important; color: #11130f !important; }

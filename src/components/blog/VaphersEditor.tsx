@@ -178,6 +178,16 @@ const ImageComponent = ({ node, updateAttributes }: NodeViewProps) => {
         }}
         className="rounded-md shadow-sm max-w-full"
       />
+      <div contentEditable={false} className="flex flex-wrap items-end justify-center gap-3 bg-[#f3f3ef] border border-[#cccec5] p-3 my-3 text-sm" onKeyDownCapture={(event) => event.stopPropagation()}>
+        {(["width", "height"] as const).map((dimension) => (
+          <label key={dimension} className="flex flex-col gap-1">
+            {dimension === "width" ? "Width (px)" : "Height (px)"}
+            <input type="number" min={1} max={4000} step={1} placeholder="Auto" aria-label={`Image ${dimension} in pixels`} className="w-28 border border-[#cccec5] bg-white px-2 py-1" value={node.attrs[dimension] ? parseInt(node.attrs[dimension], 10) || "" : ""} onChange={(event) => updateAttributes({ [dimension]: event.target.value ? `${Math.min(4000, Math.max(1, Number(event.target.value)))}px` : null })} />
+          </label>
+        ))}
+        <button type="button" className="bg-[#073bff] text-white px-3 py-2" onClick={() => updateAttributes({ width: null, height: null })}>Reset size</button>
+        <span className="text-xs text-[#505651]">Leave height on Auto to keep proportions.</span>
+      </div>
       <input
         type="text"
         className="mt-0 text-[0.875rem] text-center text-[#6b7280] bg-transparent border-none outline-none w-full max-w-md placeholder:text-gray-300 transition-colors hover:bg-gray-50 focus:bg-gray-50 rounded px-2 py-1"
@@ -200,8 +210,8 @@ const CustomImage = Image.extend({
       src: {},
       alt: { default: "" },
       title: { default: "" },
-      width: { default: null },
-      height: { default: null },
+      width: { default: null, parseHTML: (element) => { const img = element.querySelector("img") || element; return img.style.width || (img.getAttribute("width") ? `${img.getAttribute("width")}px` : null); } },
+      height: { default: null, parseHTML: (element) => { const img = element.querySelector("img") || element; return img.style.height || (img.getAttribute("height") ? `${img.getAttribute("height")}px` : null); } },
       style: { default: null },
       caption: { default: "" },
       float: { default: "none" },
@@ -219,6 +229,8 @@ const CustomImage = Image.extend({
             src: img.getAttribute("src"),
             alt: img.getAttribute("alt"),
             title: img.getAttribute("title"),
+            width: img.style.width || (img.getAttribute("width") ? `${img.getAttribute("width")}px` : null),
+            height: img.style.height || (img.getAttribute("height") ? `${img.getAttribute("height")}px` : null),
             caption: figcaption
               ? figcaption.textContent || figcaption.innerText
               : "",
@@ -230,18 +242,17 @@ const CustomImage = Image.extend({
     ];
   },
   renderHTML({ HTMLAttributes }) {
-    const { caption, style, float, width, height, ...imgAttrs } =
+    const { caption, float, width, height, ...imgAttrs } =
       HTMLAttributes;
-    const figureStyle =
-      `${style || ""} float: ${float || "none"}; width: ${width || "auto"}; height: ${
-        height || "auto"
-      };`.trim();
+    const dimension = (value: unknown) => /^\d+$/.test(String(value)) ? `${value}px` : /^\d+(px|%)$/.test(String(value)) ? String(value) : "auto";
+    const figureStyle = `float: ${float || "none"}; width: 100%; height: auto;`;
+    const imageStyle = `width: ${dimension(width)}; height: ${dimension(height)};`;
 
     if (caption) {
       return [
         "figure",
         { class: "image-wrapper", style: figureStyle },
-        ["img", { ...imgAttrs, style: figureStyle }],
+        ["img", { ...imgAttrs, style: imageStyle }],
         ["figcaption", {}, caption],
       ];
     }
@@ -249,7 +260,7 @@ const CustomImage = Image.extend({
     return [
       "figure",
       { class: "image-wrapper", style: figureStyle },
-      ["img", { ...imgAttrs, style: figureStyle }],
+      ["img", { ...imgAttrs, style: imageStyle }],
     ];
   },
   addNodeView() {

@@ -6,6 +6,7 @@ import { StructuredData } from "@/components/seo/StructuredData";
 import { absoluteUrl, organizationId, websiteId, breadcrumbSchema } from "@/lib/structuredData";
 import { articleContent, textContent } from "@/lib/blog/content";
 import { blogThumbnail } from "@/lib/blog/thumbnail";
+import { blogAuthor } from "@/lib/blog/authors";
 import { blogPostPath, getBlogFolderMeta } from "@/lib/blog/taxonomy";
 import type { BlogPost } from "@/lib/blog/types";
 import { ArticleServiceConnections } from "@/components/studio/ServiceConnections";
@@ -27,7 +28,8 @@ export function BlogArticle({
   const blog = {
     ...post,
     authorBio:
-      post.authorBio || "Stories, ideas and perspectives on digital marketing from the editorial team.",
+      post.authorBio || blogAuthor(post.authorName)?.bio || "Stories, ideas and perspectives on digital marketing from the editorial team.",
+    authorImage: post.authorImage || blogAuthor(post.authorName)?.image,
     isGuest: false,
     authorWebsite: "",
   };
@@ -281,9 +283,9 @@ export function BlogArticle({
               {/* Dynamic Author Bio Box */}
               <div className="mt-16 border-t border-gray-200 pt-8">
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row gap-6 items-start">
-                  <div className="w-16 h-16 rounded-full bg-blue-100 text-blue-700 font-bold text-xl flex items-center justify-center border border-blue-200 shrink-0 uppercase">
+                  {blog.authorImage ? <img src={blog.authorImage} alt={blog.authorName} width={160} height={190} loading="lazy" className="w-32 h-40 sm:w-40 sm:h-48 object-contain shrink-0" /> : <div className="w-32 h-32 rounded-full bg-blue-100 text-blue-700 font-bold text-xl flex items-center justify-center border border-blue-200 shrink-0 uppercase">
                     {blog.authorName ? blog.authorName.charAt(0) : "S"}
-                  </div>
+                  </div>}
 
                   <div className="space-y-2 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
