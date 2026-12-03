@@ -66,7 +66,7 @@ export default function RootLayout({
         <Script id="home-reveal-session" strategy="beforeInteractive">{`try{if(sessionStorage.getItem("sparklines-home-revealed")==="true"){document.documentElement.dataset.homeRevealSeen="true"}}catch{}`}</Script>
         <StructuredData id="organization-schema" data={organizationGraph()} />
         <LenisSmoothScroll />
-        <Curtains color="#3b82f6" accentColor="#60a5fa" />
+        <Curtains color="#073bff" accentColor="#ff601c" effect="bands" duration={0.6} stagger={0.08} />
         {children}
       </body>
     </html>

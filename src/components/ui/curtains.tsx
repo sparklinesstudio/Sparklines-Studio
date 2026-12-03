@@ -10,8 +10,9 @@ import React, {
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import { PageTransitionBands } from "./PageTransitionBands";
 
-export type CurtainEffect = "columns" | "wipe" | "doors";
+export type CurtainEffect = "bands" | "columns" | "wipe" | "doors";
 
 interface CurtainsContextType {
   navigate: (href: string, effect?: CurtainEffect) => void;
@@ -27,15 +28,15 @@ export const useCurtains = () => useContext(CurtainsContext);
 
 interface CurtainsProps {
   /**
-   * Primary curtain color. Defaults to luminous lighter blue (#3b82f6).
+   * Primary transition color.
    */
   color?: string;
   /**
-   * Secondary lighter blue shade for soft alternating column tones (#60a5fa).
+   * Secondary transition color.
    */
   accentColor?: string;
   /**
-   * Transition style: "columns" (staggered slats), "wipe" (single smooth wipe), "doors" (split center)
+   * Transition style: animated text bands, columns, a wipe, or split doors.
    */
   effect?: CurtainEffect;
   /**
@@ -58,9 +59,9 @@ type TransitionState = "idle" | "covering" | "covered" | "revealing";
 const SMOOTH_EASE = [0.65, 0, 0.35, 1] as const;
 
 export function Curtains({
-  color = "#3b82f6", // Vibrant Lighter Blue (replaces heavy dark blue & yellow)
-  accentColor = "#60a5fa", // Soft Light Sky Blue
-  effect = "columns",
+  color = "#073bff",
+  accentColor = "#ff601c",
+  effect = "bands",
   columnCount = 5,
   duration = 0.48,
   stagger = 0.035,
@@ -71,6 +72,7 @@ export function Curtains({
   const [state, setState] = useState<TransitionState>("idle");
   const [activeEffect, setActiveEffect] = useState<CurtainEffect>(effect);
   const [responsiveCols, setResponsiveCols] = useState(columnCount);
+  const panelCount = activeEffect === "bands" ? 3 : responsiveCols;
 
   const targetHrefRef = useRef<string | null>(null);
   const pendingPathRef = useRef<string | null>(null);
@@ -102,22 +104,26 @@ export function Curtains({
   };
 
   const startReveal = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     setState("revealing");
     const totalDuration =
-      (duration + (responsiveCols - 1) * stagger) * 1000 + 60;
+      (duration + (panelCount - 1) * stagger) * 1000 + 60;
 
     timerRef.current = setTimeout(() => {
       setState("idle");
       targetHrefRef.current = null;
       pendingPathRef.current = null;
     }, totalDuration);
-  }, [duration, responsiveCols, stagger]);
+  }, [duration, panelCount, stagger]);
 
   // When pathname changes after router.push, start the reveal
   useEffect(() => {
-    if (state === "covered" && pendingPathRef.current) {
+    if (state === "covered" && pendingPathRef.current === currentPathname) {
       const timeout = setTimeout(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        const hash = targetHrefRef.current ? new URL(targetHrefRef.current, window.location.href).hash : "";
+        const destination = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+        if (destination) destination.scrollIntoView({ behavior: "instant" });
+        else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         startReveal();
       }, 40);
       return () => clearTimeout(timeout);
@@ -128,7 +134,7 @@ export function Curtains({
   const navigate = useCallback(
     (href: string, chosenEffect?: CurtainEffect) => {
       if (state !== "idle") return;
-      if (currentPathname?.startsWith("/admin") || href.startsWith("/admin")) {
+      if (currentPathname?.startsWith("/admin") || href.startsWith("/admin") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         router.push(href);
         return;
       }
@@ -146,17 +152,19 @@ export function Curtains({
       setState("covering");
 
       const coverDuration =
-        (duration + (responsiveCols - 1) * stagger) * 1000;
+        (duration + ((chosenEffect || effect) === "bands" ? 2 : responsiveCols - 1) * stagger) * 1000;
 
       clearTimers();
       timerRef.current = setTimeout(() => {
         setState("covered");
         if (targetHrefRef.current) {
-          router.push(targetHrefRef.current);
+          router.push(targetHrefRef.current, { scroll: false });
+          // Release the overlay if a route fails to commit, so navigation cannot trap the user.
+          timerRef.current = setTimeout(startReveal, 8000);
         }
       }, coverDuration);
     },
-    [state, effect, duration, responsiveCols, stagger, router, currentPathname]
+    [state, effect, duration, responsiveCols, stagger, router, currentPathname, startReveal]
   );
 
   // Intercept internal link clicks seamlessly across the site
@@ -183,7 +191,7 @@ export function Curtains({
       const href = target.getAttribute("href");
       const targetAttr = target.getAttribute("target");
 
-      if (!href || targetAttr === "_blank") return;
+      if (!href || (targetAttr && targetAttr !== "_self") || target.hasAttribute("download")) return;
 
       // Ignore external protocols or mailto/tel
       if (
@@ -257,6 +265,7 @@ export function Curtains({
           style={{ willChange: "transform" }}
           aria-hidden="true"
         >
+          {activeEffect === "bands" && <PageTransitionBands state={state} color={color} accentColor={accentColor} duration={duration} stagger={stagger} />}
           {/* Columns Curtain Effect (Fluid Staggered Slats) */}
           {activeEffect === "columns" && (
             <div className="relative flex w-full h-full">

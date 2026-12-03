@@ -1,0 +1,77 @@
+.section {
+  position: relative;
+  background: #e8edff;
+  border-block: 1px solid #bcc9f5;
+  color: #11130f;
+  isolation: isolate;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 75px clamp(24px, 5.2vw, 80px);
+}
+
+.intro { position: relative; z-index: 1; }
+.eyebrow { display: block; color: #073bff; font: 10px/1.6 monospace; letter-spacing: .07em; margin-bottom: 28px; }
+.intro h2 { max-width: 100%; }
+.intro h2 em { color: #073bff; }
+.intro > p { max-width: 400px; margin: 26px 0 0 auto; }
+.story { margin-top: 70px; }
+.section .sentence {
+  font: 600 clamp(28px, 4.45vw, 66px)/1.27 var(--font-arimo), Arial, sans-serif;
+  color: #11130f;
+  text-align: center;
+  letter-spacing: -.045em;
+  max-width: 1120px;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.platformName { display: inline-block; white-space: nowrap; margin-inline-start: .12em; }
+.inlineSlot { display: inline-flex; width: 1.03em; height: 1.03em; vertical-align: -.13em; align-items: center; justify-content: center; margin-right: .15em; border: 1px solid #11130f; border-radius: .18em; }
+.logo { display: block; width: 61%; height: 61%; object-fit: contain; }
+.closing { display: block; margin-top: .24em; }
+.closing em { color: #073bff; font: 400 1.3em/.9 var(--font-instrument-serif), Georgia, serif; letter-spacing: -.045em; }
+.storyFooter { text-align: center; margin-top: 30px; }
+.storyFooter p { max-width: 510px; margin: 0 auto 23px; font-size: 14px; }
+.storyFooter a { display: inline-flex; align-items: center; justify-content: center; gap: 25px; padding: 16px 22px; background: #073bff; color: #fff; font-size: 13px; transition: background .2s; }
+.storyFooter a:hover { background: #112cb5; }
+.storyFooter a:focus-visible { outline: 3px solid #ff601c; outline-offset: 5px; }
+.travellingIcon { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; will-change: transform; }
+.tile { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border: 2px solid #11130f; border-radius: 18%; box-shadow: 4px 5px 0 #11130f12; }
+.travellingIcon:nth-of-type(even) .tile { border-radius: 50%; }
+.tileLabel { position: absolute; top: calc(100% + 15px); inset-inline: -20px; text-align: center; font: 11px/1.4 monospace; color: #344371; }
+.scrollHint { position: absolute; bottom: 25px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font: 9px/1.6 monospace; color: #073bff; letter-spacing: .06em; }
+
+.section[data-animated="true"] { height: 270svh; }
+.section[data-animated="true"] .stage { position: sticky; top: 84px; height: calc(100svh - 84px); min-height: 540px; padding-block: clamp(30px, 6vh, 70px); }
+.section[data-animated="true"] .intro { pointer-events: none; }
+.section[data-animated="true"] .story { position: absolute; inset: 0; padding: 25px clamp(24px, 5.2vw, 80px); display: flex; flex-direction: column; justify-content: center; margin-top: 0; }
+.section[data-animated="true"] .inlineSlot { visibility: hidden; }
+
+@media (max-width: 700px) {
+  .stage { padding: 52px 24px; }
+  .eyebrow { max-width: 240px; font-size: 9px; margin-bottom: 22px; }
+  .intro > p { max-width: 330px; margin: 24px 0 0; font-size: 14px; }
+  .section .sentence { font-size: clamp(25px, 6.8vw, 42px); line-height: 1.38; letter-spacing: -.045em; }
+  .story { margin-top: 45px; }
+  .storyFooter { margin-top: 26px; }
+  .storyFooter p { font-size: 12px; max-width: 270px; }
+  .storyFooter a { font-size: 12px; padding: 14px 18px; }
+  .tile { border-width: 1px; box-shadow: 2px 3px 0 #11130f12; }
+  .tileLabel { font-size: 8px; top: calc(100% + 12px); inset-inline: -10px; }
+  .section[data-animated="true"] { height: 235svh; }
+  .section[data-animated="true"] .stage { top: 72px; height: calc(100svh - 72px); min-height: 480px; padding: 38px 24px; }
+  .section[data-animated="true"] .story { padding: 25px 24px; }
+  .scrollHint { bottom: 23px; font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section[data-animated="true"] { height: auto; }
+  .section[data-animated="true"] .stage { position: relative; top: auto; height: auto; min-height: 0; }
+  .section[data-animated="true"] .intro, .section[data-animated="true"] .sentence, .section[data-animated="true"] .storyFooter { opacity: 1 !important; transform: none !important; }
+  .section[data-animated="true"] .story { position: relative; padding: 0; margin-top: 45px; }
+  .section[data-animated="true"] .inlineSlot { visibility: visible; }
+  .travellingIcon, .scrollHint { display: none; }
+}

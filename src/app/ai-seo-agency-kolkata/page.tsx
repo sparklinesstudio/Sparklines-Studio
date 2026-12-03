@@ -13,7 +13,9 @@ import { ServicePointerCard } from "@/components/studio/ServicePointerCard";
 import { FounderPortraits } from "@/components/studio/FounderBrief";
 import { ContactForm } from "@/components/studio/ContactForm";
 import { AiSeoMascot, SearchOrbit, VisibilityArtwork } from "@/components/studio/AiSeoArtwork";
+import { BuyerQuestionMascot, MiniSearchMascot } from "@/components/studio/AiSeoCharacters";
 import { AiSeoMotion } from "./AiSeoMotion";
+import { AiPlatformStory } from "./AiPlatformStory";
 import "@/components/studio/supporting-services.css";
 import "@/components/studio/service-editorial.css";
 import styles from "./ai-seo.module.css";
@@ -110,7 +112,7 @@ export default function AiSeoPage() {
 
           <section className={styles.hero} aria-labelledby="ai-title">
             <div className={styles.heroPaper}>
-              <div className={styles.heroCopy}>
+              <div className={styles.heroCopy} data-ai-sequence>
                 <h1 id="ai-title">{title}</h1>
                 <p className={styles.heroTagline}>Get found before buyers shortlist.</p>
                 <p className={styles.heroDetail}>
@@ -141,28 +143,24 @@ export default function AiSeoPage() {
             </div>
           </section>
 
-          <div className={styles.platforms}>
+          <div className={styles.platforms} data-ai-sequence>
             <span>CHANNELS WE CAN REVIEW</span>
             <div>{platforms.map(name => <span key={name}><Asterisk size={15} aria-hidden="true" />{name}</span>)}</div>
           </div>
 
           <section id="ai-approach" className={`${styles.section} ${styles.opportunity}`} aria-labelledby="opportunity-title">
+            <figure className={styles.answerScene} data-ai-scene>
+              <div className={styles.questionArtwork}><BuyerQuestionMascot /></div>
+              <figcaption>Curious buyers. Useful answers. A clearer picture of what you do.</figcaption>
+            </figure>
             <div data-ai-reveal>
               <h2 id="opportunity-title">What do buyers find <em>when they ask?</em></h2>
               <p>Before they contact a supplier, buyers want to know who serves their area, what’s included and who has done similar work. When they ask an AI assistant to compare providers, gaps in your public information can leave buyers with fewer reasons to shortlist you.</p>
               <p>As an AI SEO agency in Kolkata, we start with the services you want to sell and the questions your sales team already hears. We record the answers and sources we find, then recommend what to fix first.</p>
             </div>
-            <figure className={styles.answerScene} data-ai-scene>
-              <div className={styles.exampleQuery}><Search size={19} aria-hidden="true" /><span>Which interior designers handle full-home renovations in New Town?</span></div>
-              <div className={styles.signalConnector} aria-hidden="true" />
-              <div className={styles.signalRow}>{["Service area", "Project scope", "Past work"].map(item => <span key={item}><Check size={13} aria-hidden="true" />{item}</span>)}</div>
-              <div className={styles.exampleAnswer}>
-                <div><Sparkles size={21} aria-hidden="true" /><span>ILLUSTRATIVE AUDIT FINDING</span></div>
-                <p>The portfolio shows completed projects. <em>The service page leaves the scope unclear.</em></p>
-              </div>
-              <figcaption>First fix. Explain what a full renovation includes and link to a relevant New Town project.</figcaption>
-            </figure>
           </section>
+
+          <AiPlatformStory />
 
           <section id="ai-investment" className={`${styles.section} ${styles.investment}`} aria-labelledby="investment-title">
             <div data-ai-reveal>
@@ -170,7 +168,8 @@ export default function AiSeoPage() {
               <p>Start with one service where buyers compare providers and a qualified enquiry is valuable. If your team keeps answering the same questions about price, scope or experience, check whether your website answers them and whether those answers appear in the searches you sample.</p>
               <p>Make the decision in stages. An audit shows which buying questions are worth addressing and what it would take to answer them. If core pages are hard to find or your offer is unclear, fix those first. Fund ongoing work when there are specific changes to make and a way to measure the enquiries they’re meant to generate.</p>
             </div>
-            <div className={styles.investmentCard} data-ai-scene>
+            <div className={styles.investmentCard} data-ai-scene data-ai-reveal>
+              <div className={styles.investmentMascot}><MiniSearchMascot variant={5} /></div>
               <h3>How many new customers would cover the fee?</h3>
               <div className={styles.formula}>
                 <span>Project fee</span>
@@ -202,10 +201,10 @@ export default function AiSeoPage() {
                 <p>Your proposal identifies the pages we’ll focus on, what you’ll receive and who owns each change.</p>
               </div>
               <div className={styles.serviceGrid}>
-                {workstreams.map(({ icon: Icon, title, body, output }) => (
+                {workstreams.map(({ icon: Icon, title, body, output }, index) => (
                   <ServicePointerCard key={title}>
                     <article className={styles.serviceCard} data-ai-reveal>
-                      <div className={styles.cardTop}><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></div>
+                      <div className={styles.cardTop}><MiniSearchMascot variant={index} /><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></div>
                       <h3>{title}</h3>
                       <p>{body}</p>
                       <span className={styles.cardOutput}><Check size={15} aria-hidden="true" />{output}</span>
@@ -249,7 +248,7 @@ export default function AiSeoPage() {
           <section className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title">
             <div data-ai-reveal>
               <h2 id="faq-title">AI SEO <em>FAQs.</em></h2>
-              <Asterisk size={80} strokeWidth={1} className={styles.faqSpark} aria-hidden="true" />
+              <div className={styles.faqMascot} data-ai-scene><MiniSearchMascot variant={1} /></div>
             </div>
             <div className={styles.faqList} data-ai-reveal>
               {faqs.map(([question, answer]) => (
@@ -270,14 +269,14 @@ export default function AiSeoPage() {
                 <FounderPortraits />
                 <a href="tel:+919641861932" className={styles.textLink}>Call +91 96418 61932</a>
               </div>
-              <div id="ai-enquiry-form" className={styles.formWrap} tabIndex={-1}>
+              <div id="ai-enquiry-form" className={styles.formWrap} tabIndex={-1} data-ai-reveal>
                 <div className={styles.formHeading}><h3>Request an AI SEO proposal</h3><Sparkles size={24} aria-hidden="true" /></div>
                 <ContactForm inquiry={findServiceInquiry(service.slug)} showInquiryIntro={false} />
               </div>
             </div>
           </section>
 
-          <nav className={`${styles.section} ${styles.related}`} aria-label="Related search services">
+          <nav className={`${styles.section} ${styles.related}`} aria-label="Related search services" data-ai-sequence>
             <span>RELATED SERVICES</span>
             {[
               ["SEO services", "/seo-agency-kolkata"],

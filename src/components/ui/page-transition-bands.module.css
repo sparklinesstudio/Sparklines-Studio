@@ -1,0 +1,16 @@
+.overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
+.row { position: absolute; left: -12%; width: 124%; height: 54%; will-change: transform; }
+.band { width: 100%; height: 100%; display: flex; align-items: center; overflow: hidden; }
+.track { display: flex; width: max-content; animation: travel 4s linear infinite; }
+.row:nth-child(2) .track { animation-direction: reverse; animation-duration: 3.3s; }
+.repeat { display: flex; flex-shrink: 0; }
+.repeat > span { display: flex; align-items: center; gap: .2em; padding-inline: .1em; font: 400 clamp(110px, 17.5vw, 320px)/.82 Impact, "Arial Narrow", Arial, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.repeat svg { display: block; flex-shrink: 0; width: .72em; height: .72em; }
+.spinner { animation: spin 2s linear infinite; }
+.spark { animation: spin 5s linear infinite reverse; }
+.eyes { animation: blink 1.25s ease-in-out infinite; }
+@keyframes travel { to { transform: translateX(-50%); } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes blink { 0%, 38%, 60%, 100% { scale: 1 1; } 49% { scale: 1 .12; } }
+@media (max-width: 700px) { .repeat > span { font-size: clamp(100px, 24vw, 170px); } .row { height: 52%; } }
+@media (prefers-reduced-motion: reduce) { .track, .spinner, .spark, .eyes { animation: none; } }

@@ -29,7 +29,7 @@ export function AiSeoMotion({ children, className }: { children: ReactNode; clas
       }
     }, { threshold: 0.12 });
 
-    for (const element of page.querySelectorAll("[data-ai-reveal], [data-ai-scene]")) {
+    for (const element of page.querySelectorAll("[data-ai-reveal], [data-ai-scene], [data-ai-sequence]")) {
       if (!completed.has(element)) observer.observe(element);
     }
 
