@@ -163,30 +163,79 @@ const CustomCodeBlock = CodeBlockLowlight.extend({
 
 // --- CUSTOM IMAGE COMPONENT FOR CAPTIONS ---
 const ImageComponent = ({ node, updateAttributes }: NodeViewProps) => {
+  const imageRef = useRef<HTMLImageElement>(null);
+  const frameRef = useRef<HTMLElement>(null);
+  const [previewSize, setPreviewSize] = useState<{ width: number; height: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; width: number; height: number; maxWidth: number; mode: string; size: { width: number; height: number } } | null>(null);
+  const commitSize = (size: { width: number; height: number }) => updateAttributes({ width: `${Math.round(size.width)}px`, height: `${Math.round(size.height)}px` });
   return (
     <NodeViewWrapper
       as="figure"
       className="relative group my-8 flex flex-col items-center max-w-full"
     >
+      <span ref={frameRef} contentEditable={false} className="relative block max-w-full" style={{ width: "fit-content", lineHeight: 0 }}>
       <img
+        ref={imageRef}
+        draggable={false}
         src={node.attrs.src}
         alt={node.attrs.alt}
         title={node.attrs.title}
         style={{
-          width: node.attrs.width || "auto",
-          height: node.attrs.height || "auto",
+          width: previewSize?.width ?? node.attrs.width ?? "auto",
+          height: previewSize?.height ?? node.attrs.height ?? "auto",
+          display: "block", margin: 0,
         }}
         className="rounded-md shadow-sm max-w-full"
       />
-      <div contentEditable={false} className="flex flex-wrap items-end justify-center gap-3 bg-[#f3f3ef] border border-[#cccec5] p-3 my-3 text-sm" onKeyDownCapture={(event) => event.stopPropagation()}>
-        {(["width", "height"] as const).map((dimension) => (
-          <label key={dimension} className="flex flex-col gap-1">
-            {dimension === "width" ? "Width (px)" : "Height (px)"}
-            <input type="number" min={1} max={4000} step={1} placeholder="Auto" aria-label={`Image ${dimension} in pixels`} className="w-28 border border-[#cccec5] bg-white px-2 py-1" value={node.attrs[dimension] ? parseInt(node.attrs[dimension], 10) || "" : ""} onChange={(event) => updateAttributes({ [dimension]: event.target.value ? `${Math.min(4000, Math.max(1, Number(event.target.value)))}px` : null })} />
-          </label>
-        ))}
+      {(["width", "height", "corner"] as const).map((mode) => (
+        <button key={mode} type="button" aria-label={mode === "corner" ? "Resize image proportionally" : `Resize image ${mode}`} title={mode === "corner" ? "Drag to resize proportionally" : `Drag to adjust ${mode}`} className="absolute border-2 border-white bg-[#073bff] rounded-sm focus-visible:outline-2 focus-visible:outline-[#ff601c] focus-visible:outline-offset-2"
+          style={{ width: 22, height: 22, padding: 0, zIndex: 5, touchAction: "none", ...(mode === "width" ? { right: 0, top: "50%", cursor: "ew-resize" } : mode === "height" ? { bottom: 0, left: "50%", cursor: "ns-resize" } : { right: 0, bottom: 0, cursor: "nwse-resize" }) }}
+          onPointerDown={(event) => {
+            event.preventDefault(); event.stopPropagation();
+            if (!imageRef.current || event.button !== 0) return;
+            const { width, height } = imageRef.current.getBoundingClientRect();
+            drag.current = { x: event.clientX, y: event.clientY, width, height, maxWidth: frameRef.current?.parentElement?.clientWidth || width, mode, size: { width, height } };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (!start) return;
+            event.preventDefault(); event.stopPropagation();
+            let width = start.width, height = start.height;
+            if (start.mode === "corner") {
+              const ratio = start.width / start.height;
+              const deltaX = event.clientX - start.x, deltaY = event.clientY - start.y;
+              const delta = Math.abs(deltaX) > Math.abs(deltaY * ratio) ? deltaX : deltaY * ratio;
+              width = Math.max(Math.min(48, start.maxWidth), Math.min(start.maxWidth, 4000 * ratio, start.width + delta));
+              height = width / ratio;
+            } else if (start.mode === "width") width = Math.max(Math.min(48, start.maxWidth), Math.min(start.maxWidth, start.width + event.clientX - start.x));
+            else height = Math.max(48, Math.min(4000, start.height + event.clientY - start.y));
+            start.size = { width, height }; setPreviewSize(start.size);
+          }}
+          onPointerUp={(event) => {
+            event.stopPropagation();
+            if (drag.current) commitSize(drag.current.size);
+            drag.current = null; setPreviewSize(null);
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => { drag.current = null; setPreviewSize(null); }}
+          onLostPointerCapture={() => { drag.current = null; setPreviewSize(null); }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) || !imageRef.current) return;
+            event.preventDefault();
+            const { width, height } = imageRef.current.getBoundingClientRect();
+            const delta = (event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1) * (event.shiftKey ? 10 : 1);
+            const maxWidth = frameRef.current?.parentElement?.clientWidth || width;
+            const nextWidth = Math.max(Math.min(48, maxWidth), Math.min(maxWidth, width + delta));
+            commitSize({ width: mode === "height" ? width : nextWidth, height: mode === "corner" ? height * nextWidth / width : mode === "height" ? Math.max(48, Math.min(4000, height + delta)) : height });
+          }}
+        />
+      ))}
+      </span>
+      <div contentEditable={false} className="flex flex-wrap items-center justify-center gap-3 p-3 text-sm" onKeyDownCapture={(event) => event.stopPropagation()}>
         <button type="button" className="bg-[#073bff] text-white px-3 py-2" onClick={() => updateAttributes({ width: null, height: null })}>Reset size</button>
-        <span className="text-xs text-[#505651]">Leave height on Auto to keep proportions.</span>
+        <span className="text-xs text-[#505651]">Drag the corner to keep proportions, or the side handles to adjust width and height.</span>
       </div>
       <input
         type="text"
