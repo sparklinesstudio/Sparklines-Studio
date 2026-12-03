@@ -16,11 +16,28 @@
 .seo-decision > div > p { max-width: 60ch; margin: 17px 0; }
 .seo-decision .svc-text-link { margin-top: 8px; }
 .seo-break-even {
+  position: relative;
   padding: clamp(23px, 3.2vw, 54px);
   background: #ffe9ca;
   color: #171911;
   border: 1px solid currentColor;
   box-shadow: 5px 5px #171911;
+}
+.seo-investment-character { width: clamp(110px, 12vw, 160px); margin: -20px -15px 8px auto; pointer-events: none; }
+.seo-investment-character svg,
+.seo-process-character svg,
+.seo-mascot-crossing svg { display: block; width: 100%; height: auto; }
+.seo-process-intro { display: grid; grid-template-columns: minmax(0, 1fr) clamp(145px, 17vw, 220px); align-items: center; gap: 30px; }
+.seo-process-intro .svc-section-heading { margin-bottom: 0; }
+.seo-process-character { pointer-events: none; }
+.seo-process-intro + .svc-process-grid { margin-top: 38px; }
+.seo-mascot-crossing { position: relative; z-index: 1; height: 86px; pointer-events: none; }
+.seo-mascot-crossing > [data-mascot-interactive] { width: clamp(90px, 9vw, 130px); position: absolute; top: -23px; }
+.seo-mascot-crossing-right > [data-mascot-interactive] { right: clamp(24px, 5.2vw, 100px); }
+.seo-mascot-crossing-left > [data-mascot-interactive] { left: clamp(24px, 5.2vw, 100px); }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enabled .seo-mascot-crossing > [data-mascot-interactive] { animation: seo-crossing-bob 5s ease-in-out infinite alternate; }
+  @keyframes seo-crossing-bob { from { translate: 0 4px; } to { translate: 0 -8px; } }
 }
 .seo-break-even h3 { font: 400 clamp(30px, 3vw, 48px)/1.04 var(--font-instrument-serif), Georgia, serif; }
 .seo-break-even p { margin-top: 18px; max-width: 44ch; font-size: 16px; }
@@ -29,7 +46,19 @@
 .seo-kolkata-page #seo-comparison .svc-wrap,
 .seo-kolkata-page #seo-businesses,
 .seo-kolkata-page #seo-process { max-width: none; }
-@media (max-width: 740px) { .seo-kolkata-page .seo-decision { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 740px) {
+  .seo-kolkata-page .seo-decision { grid-template-columns: minmax(0, 1fr); }
+  .seo-process-intro { grid-template-columns: minmax(0, 1fr) 100px; gap: 10px; }
+  .seo-process-intro .svc-section-heading { display: block; }
+  .seo-process-intro .svc-section-heading > p { margin-top: 18px; }
+  .seo-mascot-crossing { height: 64px; }
+  .seo-mascot-crossing > [data-mascot-interactive] { width: 86px; top: -18px; }
+}
+@media (max-width: 480px) {
+  .seo-process-intro { display: block; }
+  .seo-process-character { width: 115px; margin: -4px 0 0 auto; }
+  .seo-process-intro + .svc-process-grid { margin-top: 18px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .motion-enabled .seo-search-stamp { transition: transform .35s cubic-bezier(.2,.8,.25,1); }
   .motion-enabled .svc-hero-note:is(:hover,:focus-visible) .seo-search-stamp { transform: rotate(-5deg) translateY(-2px); }
