@@ -44,7 +44,7 @@
 .opportunity > div > p, .fit > div > p { max-width: 520px; margin: 24px 0; font-size: 16px; }
 .answerScene { margin: 0; min-width: 0; }
 .questionArtwork { position: relative; width: 100%; background: #e8edff; border-radius: 48% 46% 42% 44%; }
-.questionArtwork > svg { display: block; width: 100%; height: auto; max-height: 510px; }
+.questionArtwork svg { display: block; width: 100%; height: auto; max-height: 510px; }
 .answerScene figcaption { text-align: center; }
 .exampleQuery { display: flex; align-items: center; gap: 14px; border: 1px solid #11130f; padding: 18px; background: white; font-size: 15px; transform: rotate(-2deg); }
 .exampleQuery svg { flex-shrink: 0; color: var(--svc-blue); }
@@ -81,7 +81,7 @@
 .serviceGrid > div:nth-child(3n) { --card-rotation: 1deg; }
 .serviceCard { background: var(--svc-paper); padding: 28px; display: flex; flex-direction: column; height: 100%; }
 .cardTop { display: flex; align-items: center; justify-content: space-between; color: var(--svc-blue); margin-bottom: 24px; }
-.cardTop > svg:first-child { width: 120px; height: 100px; margin: -10px 0 0 -15px; }
+.cardTop > :first-child { width: 120px; height: 100px; margin: -10px 0 0 -15px; }
 .serviceCard h3 { font: 35px/1.05 var(--font-instrument-serif), Georgia, serif; margin: 0; letter-spacing: -.025em; }
 .page .serviceCard p { font-size: 16px; margin: 18px 0 24px; }
 .cardOutput { display: flex; align-items: center; gap: 9px; border-top: 1px solid var(--ai-line); padding-top: 18px; font-size: 13px; margin-top: auto; color: #1737a0; }
@@ -151,7 +151,6 @@
 .page [data-ai-playing] [data-ai-character] { animation: arrive 800ms cubic-bezier(.17, .82, .3, 1.1) var(--ai-delay, 100ms) backwards; --ai-slide: -30px 35px; --ai-turn: -10deg; --ai-start-opacity: 0; transform-box: fill-box; transform-origin: center; }
 .page [data-ai-playing] [data-ai-character="buddy"] { --ai-delay: 280ms; --ai-slide: 25px -30px; --ai-turn: 16deg; }
 .page [data-ai-playing] [data-ai-character="note"] { --ai-delay: 480ms; --ai-slide: 50px 20px; --ai-turn: 8deg; }
-.page [data-ai-playing] [data-ai-eyes] { animation: lookAround 1.4s ease-in-out 600ms both; transform-box: fill-box; transform-origin: center; }
 .page [data-ai-playing] [data-ai-arm] { animation: hello 1s ease-in-out 450ms both; transform-box: fill-box; transform-origin: center; }
 @keyframes lookAround { 0%, 100% { translate: 0 0; } 35% { translate: 4px 0; } 70% { translate: -3px 0; } }
 @keyframes hello { 0%, 100% { rotate: 0deg; } 30% { rotate: -8deg; } 60% { rotate: 7deg; } }

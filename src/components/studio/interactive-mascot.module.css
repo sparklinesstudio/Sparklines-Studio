@@ -1,0 +1,4 @@
+.surface { position: relative; width: 100%; pointer-events: none; transform-origin: 50% 65%; }
+.surface > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.surface[data-motion="off"] { transform: none !important; }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .surface { transform: none !important; } }

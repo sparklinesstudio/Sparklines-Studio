@@ -15,7 +15,7 @@
 
 .intro { position: relative; z-index: 1; }
 .eyebrow { display: block; color: #073bff; font: 10px/1.6 monospace; letter-spacing: .07em; margin-bottom: 28px; }
-.intro h2 { max-width: 100%; }
+.section .intro h2 { max-width: 100%; font-size: clamp(42px, 5.7vw, 94px); }
 .intro h2 em { color: #073bff; }
 .intro > p { max-width: 400px; margin: 26px 0 0 auto; }
 .story { margin-top: 70px; }
@@ -39,10 +39,17 @@
 .storyFooter a:hover { background: #112cb5; }
 .storyFooter a:focus-visible { outline: 3px solid #ff601c; outline-offset: 5px; }
 .travellingIcon { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; will-change: transform; }
+.travellingIcon > :first-child { height: 100%; }
 .tile { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border: 2px solid #11130f; border-radius: 18%; box-shadow: 4px 5px 0 #11130f12; }
 .travellingIcon:nth-of-type(even) .tile { border-radius: 50%; }
 .tileLabel { position: absolute; top: calc(100% + 15px); inset-inline: -20px; text-align: center; font: 11px/1.4 monospace; color: #344371; }
 .scrollHint { position: absolute; bottom: 25px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font: 9px/1.6 monospace; color: #073bff; letter-spacing: .06em; }
+.orbitLines { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #073bff; stroke-width: 1; opacity: .12; pointer-events: none; }
+.orbitLines ellipse, .orbitLines path { stroke-opacity: .16; }
+.progressRail { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #073bff12; overflow: hidden; }
+.progressRail > span { display: block; width: 100%; height: 100%; background: #073bff; transform-origin: left; }
+.scrollHint > svg { animation: nudge 1.6s ease-in-out infinite; }
+@keyframes nudge { 50% { translate: 0 5px; } }
 
 .section[data-animated="true"] { height: 270svh; }
 .section[data-animated="true"] .stage { position: sticky; top: 84px; height: calc(100svh - 84px); min-height: 540px; padding-block: clamp(30px, 6vh, 70px); }
@@ -54,6 +61,7 @@
   .stage { padding: 52px 24px; }
   .eyebrow { max-width: 240px; font-size: 9px; margin-bottom: 22px; }
   .intro > p { max-width: 330px; margin: 24px 0 0; font-size: 14px; }
+  .section .intro h2 { font-size: clamp(35px, 9.8vw, 60px); }
   .section .sentence { font-size: clamp(25px, 6.8vw, 42px); line-height: 1.38; letter-spacing: -.045em; }
   .story { margin-top: 45px; }
   .storyFooter { margin-top: 26px; }

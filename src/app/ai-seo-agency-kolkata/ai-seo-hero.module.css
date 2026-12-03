@@ -1,0 +1,37 @@
+.hero { position: relative; padding: 112px 0 0; background: #f3f3ef; overflow: clip; border-bottom: 10px solid #073bff; }
+.heroStage { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 5%; margin: 0 clamp(24px, 4.5vw, 90px); padding: 48px 0 35px; isolation: isolate; }
+.heroKicker { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 20px; color: #073bff; font: 10px/1.5 monospace; letter-spacing: .07em; }
+.heroTitle { display: flex; flex-direction: column; margin: 0; font: 400 clamp(84px, 10.5vw, 180px)/.88 Impact, "Arial Narrow", Arial, sans-serif; letter-spacing: -.035em; }
+.heroTitle > span { display: block; white-space: nowrap; }
+.heroLineOne { align-self: flex-start; }
+.heroLineTwo { align-self: center; color: #073bff; font: 400 1.12em/1.02 var(--font-instrument-serif), Georgia, serif; letter-spacing: -.055em; --hero-delay: 100ms; }
+.heroLineThree { align-self: flex-start; --hero-delay: 200ms; }
+.heroCharacter { width: min(100%, 440px); justify-self: center; }
+.heroAfter { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px 6%; align-items: center; padding: 24px clamp(24px, 4.5vw, 90px); border-top: 1px solid #cccec5; }
+.hero .heroAfter > p { font-size: 15px; max-width: 570px; margin: 0; }
+.heroCtas { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 22px; }
+.heroMotion { grid-column: 2; display: flex; justify-content: flex-end; }
+.heroMotion :global(.motion-switch) { display: flex; align-items: center; gap: 6px; font: 9px monospace; color: #62665e; cursor: pointer; }
+.heroMotion :global(.motion-switch svg) { width: 13px; height: 13px; }
+.heroMotion :global(.motion-switch span) { padding: 3px 5px; color: #073bff; background: #e8edff; }
+.heroStage[data-ai-playing] .heroTitle > span { animation: typeArrive 750ms cubic-bezier(.16, 1, .3, 1) var(--hero-delay, 0ms) backwards; }
+.heroStage[data-ai-playing] .heroCharacter { animation: mascotArrive 850ms cubic-bezier(.17, .82, .3, 1.08) 220ms backwards; }
+@keyframes typeArrive { from { opacity: 0; translate: 0 25px; } to { opacity: 1; translate: 0 0; } }
+@keyframes mascotArrive { from { opacity: 0; scale: .92; translate: 0 20px; } to { opacity: 1; scale: 1; translate: 0 0; } }
+@media (max-width: 1000px) and (min-width: 701px) { .heroTitle { font-size: 10.8vw; } .heroAfter { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) {
+  .hero { padding-top: 102px; border-bottom-width: 8px; }
+  .heroStage { grid-template-columns: 1fr; margin-inline: 22px; padding: 35px 0 14px; gap: 5px; }
+  .heroKicker { font-size: 8px; }
+  .heroKicker span:last-child { display: none; }
+  .heroTitle { display: block; font-size: clamp(38px, 11.8vw, 76px); line-height: 1.05; }
+  .heroTitle .heroLineOne, .heroTitle .heroLineTwo { display: inline; }
+  .heroLineTwo { font-size: 1.12em; }
+  .heroLineThree { font-size: 1.4em; line-height: 1; margin-top: 2px; }
+  .heroCharacter { width: min(70vw, 280px); }
+  .heroAfter { grid-template-columns: 1fr; padding: 22px; gap: 18px; }
+  .hero .heroAfter > p { font-size: 13px; }
+  .heroCtas { justify-content: flex-start; gap: 17px; }
+  .heroMotion { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .heroStage * { animation: none !important; } }

@@ -1,0 +1,179 @@
+# Sparklines public page design system
+
+Use this document when building or redesigning public marketing and service pages. The working reference is `/ai-seo-agency-kolkata`. Carry the visual language and interaction patterns into new pages, then write the content and choose the illustrations for the actual brief.
+
+This is a repository implementation guide. Update it when the approved visual system changes. Admin screens, dashboards, articles and case studies can retain their established layouts unless their brief calls for this treatment.
+
+## Design intent
+
+An editorial creative studio with playful, hand-built characters. Oversized condensed headlines, expressive serif phrases, full-width colour fields, illustrated stories and obvious ways to enquire. The page should feel confident and lively while remaining easy to read and use.
+
+Crency's [homepage](https://crency.agency/) informed the oversized typography and icons joining a sentence. The approved Sparklines hero is cleaner: one clear service headline and one expressive mascot, with no looping arrow or floating sticker collection. Use Sparklines' own palette, content, characters and commercial offer.
+
+## Visual tokens
+
+| Role | Value | Use |
+| --- | --- | --- |
+| Paper | `#f3f3ef` | Main background and cards on blue fields |
+| Ink | `#11130f` | Headlines, illustration outlines, key borders |
+| Studio blue | `#073bff` | Primary CTA, expressive serif text, service sections |
+| Studio orange | `#ff601c` | CTA interludes, drawn lines, mascot details |
+| Pale blue | `#e8edff` | Scroll stories, supporting illustrations, enquiry section |
+| Body copy | `#505651` | Explanations and supporting text |
+| Rule | `#cccec5` | Paper dividers and quiet card borders |
+| Supporting character colours | `#a8b9ff`, `#b9d9ca`, `#ffb48d`, `#cbd8ff`, `#f3cd76` | Occasional stickers and mascot variations |
+
+Use solid backgrounds. Keep outlines thin and crisp, corners mostly square, and shadows small and offset. Round a character, seal or speech shape for a reason. Keep the enquiry form and primary CTAs clearly recognisable.
+
+## Typography and voice
+
+- Hero and uppercase heading phrases: `Impact, "Arial Narrow", Arial, sans-serif`, weight 400, tight tracking around `-.035em`.
+- Expressive phrases: the existing `--font-instrument-serif`, Georgia fallback, weight 400, sentence case and tighter tracking. Use the same family on desktop and mobile.
+- Body: the existing `--font-arimo`, Arial fallback, generally 15–16px on desktop and 13–16px on mobile; line height about 1.65–1.8.
+- Small labels: monospace, 9–11px, mild letter spacing. Reserve tiny text for decoration; important offer details belong in readable body copy.
+- Section titles: roughly 34–59px; the featured scroll-story title can be 42–94px. Hero type scales with viewport width and must be checked at 320px.
+- Keep one H1 that names the service and location. The AI SEO page uses exactly “AI SEO Agency Kolkata”. Keep metadata consistent with that title. Give each section an H2; use H3 for cards and process steps.
+- Write around a buyer's problem, useful outcomes and concrete deliverables. Avoid unsupported rankings, guarantees, invented reviews, client counts or revenue results.
+- A playful heading still needs a useful explanation. Keep paragraphs short and give service cards a tangible output.
+
+## Full-width layout
+
+Every main section spans the available viewport width. Avoid a shared 1280px or 1440px maximum-width wrapper around these sections.
+
+- Desktop horizontal gutter: approximately `clamp(24px, 5.2vw, 100px)`.
+- Mobile gutter: 22–24px.
+- Default section spacing: about 96px vertically on desktop, 70px on tablets, and 58px on mobile.
+- Keep individual paragraphs around 45–65 characters per line even in a full-width section.
+- Use purposeful asymmetry: illustration left and explanation right, followed by a contrasting full-width section.
+- Two-column stories collapse to a clear single-column reading order below 700px.
+- Service cards use three columns on wide screens, two on tablets and one on mobile. Process steps use four, two and one respectively.
+- Keep real HTML content and CTAs outside moving decorative layers.
+
+## Page blueprint
+
+Adapt the sequence to the service rather than copying AI SEO wording.
+
+1. **Hero:** small studio/service kicker, an explicit service-and-location H1 with expressive serif treatment, and one relevant mascot with room around it. Follow with a short benefit-led explanation, primary enquiry CTA and secondary section link.
+2. **Context strip:** the platforms, disciplines or channels relevant to the actual service. Avoid treating platform marks as endorsements.
+3. **Buyer question:** an illustrated scene on the left and the buyer's problem and agency approach on the right.
+4. **Featured scroll story:** one memorable, reversible scroll sequence that explains the service or brings relevant concepts together.
+5. **Investment or fit:** explain when the service is useful and what determines the scope. Use a practical example or a clearly labelled calculation where appropriate.
+6. **Contrasting CTA interlude:** orange field, character illustration and an actionable next step.
+7. **Scope:** blue field with paper cards, a mascot, short explanation and concrete deliverable per card. Repeat the enquiry CTA.
+8. **Process:** a numbered, connected sequence with a clear output at every stage.
+9. **Business fit:** a visual story and specific customer types, use cases or buying situations.
+10. **FAQs:** native `details` and `summary` disclosures. The answers should remove real buying objections.
+11. **Enquiry:** explain what happens next, show the founders where appropriate, and embed the existing service-aware `ContactForm`.
+12. **Related services and shared footer.**
+
+## Expressive hero
+
+Reference: `src/app/ai-seo-agency-kolkata/AiSeoHero.tsx` and `ai-seo-hero.module.css`.
+
+Keep the typography dominant and the service immediately clear. The current AI SEO H1 reads “AI SEO Agency Kolkata”, arranged as “AI SEO / Agency / Kolkata” on desktop. Agency uses blue Instrument Serif; AI SEO and Kolkata use the condensed display face. The composition pairs this title with one large, friendly search mascot.
+
+Leave breathing room around the title and mascot. Do not add an animated looping line, arrow crossing the text, quote card, ribbon or seal to this hero. Support the visual with useful service copy and an obvious CTA. Test its position relative to the first fold.
+
+Hero entrances are restrained and sequenced: headline lines about 100ms apart, with a 750ms ease-out rise/fade; the mascot enters after 220ms with an 850ms rise and slight scale. Retain its cursor-following pupils and bounded repulsion. Decorative animation must not delay access to the CTA.
+
+Mobile keeps the same type families, combines AI SEO and Agency onto the first line where space permits, and puts Kolkata below. The mascot sits beneath the title. Keep the explanation and primary CTA close to the composition; avoid decorative empty space.
+
+## Section motion
+
+`StudioMotion` owns the motion preference and `MotionSwitch`. `AiSeoMotion` observes elements once as they enter the viewport.
+
+| Attribute | Behaviour |
+| --- | --- |
+| `data-ai-reveal` | One content block enters with a short rise/fade |
+| `data-ai-sequence` | Child blocks enter in approximately 100ms increments |
+| `data-ai-scene` | An illustration plays its authored sequence |
+| `data-ai-character` | Character layers enter with a small turn and spring-like scale |
+| `data-ai-arm` | A short greeting movement on arrival |
+| `data-ai-draw` | A normalised SVG stroke draws in |
+
+Typical section entrances take 590–800ms. Movement is small: 16–36px for content; illustration pieces can travel farther. Keep the endpoint stable. Visible content must remain available before JavaScript loads, when motion is disabled and when an observer is unavailable.
+
+Separate transform layers: section entrance outside, pointer interaction inside, and pupil translation inside the SVG. Avoid giving two animation systems ownership of the same transform.
+
+## Featured icon-to-text scroll sequence
+
+Reference: `AiPlatformStory.tsx` and `ai-platform-story.module.css`. The current five tools are ChatGPT, Gemini, Grok, Claude and Meta AI.
+
+- Use a sticky stage below the fixed navigation. The current desktop stage starts at 84px and mobile at 72px.
+- The surrounding scroll runway is currently 270svh on desktop and 235svh on mobile. Keep enough dwell time to read the final sentence and use its CTA.
+- Measure each final inline slot from the rendered DOM. Re-measure after fonts load and when the stage or slots resize. Do not hard-code docking coordinates for a single viewport.
+- Compute progress from the actual runway geometry after enhancement. It must work after a reload, restored scroll position, hash navigation and device rotation.
+- Feed the progress through a responsive spring: stiffness 210, damping 32, mass .45. Use the same progress clock for text, icons and opacity.
+- The journey is a large row, a wider scattered constellation, a gathering position and a precise inline resting position. Vary the rotations and timing slightly between icons.
+- Use eased travel, a restrained scale overshoot and a small final settling movement. Icons must dock exactly into their text slots once the motion settles.
+- Reveal platform phrases in order. Keep the final phrase and CTA fully legible; hide the CTA from interaction until it becomes visible.
+- Optional thin orbit paths and a quiet progress rule can reinforce the journey. Keep them subordinate to the text.
+- Scroll backwards reverses the story. Do not hijack the wheel or trap the reader inside a custom scroll container.
+- Motion-off and reduced-motion modes render normal document flow with static inline icons and a working CTA. They must not leave a tall blank runway.
+
+When reusing this pattern, use icons that are meaningful to the new service. Preserve any asset licence and attribution files.
+
+## Mascot artwork and cursor interaction
+
+Artwork lives in `src/components/studio/AiSeoArtwork.tsx` and `AiSeoCharacters.tsx`. Reuse a character when appropriate, or create a service-specific vector character with the same visual language: solid brand colours, dark outlines, oversized eyes, a simple expression, small limbs and a small grounding shadow.
+
+Wrap decorative artwork with `InteractiveMascot` from `src/components/studio/InteractiveMascot.tsx`. It is designed for static SVG children or decorative tiles, never form fields, links or text blocks.
+
+For eyes that follow the cursor, keep the white eye shapes stationary and put only pupils inside a nested group:
+
+```tsx
+<InteractiveMascot>
+  <svg viewBox="0 0 180 150" role="img" aria-label="A helpful studio character">
+    {/* stationary face and white eye shapes */}
+    <g data-ai-pupils data-pupil-range="3">
+      {/* pupil shapes */}
+    </g>
+  </svg>
+</InteractiveMascot>
+```
+
+The pupil range is measured in SVG user units. Start around 3 units for a 180px viewBox and 6–8 units for a larger face. Keep pupils inside the eye whites at the extremes. A separate `data-ai-eyes` group can contain entrance effects without overwriting pupil translation.
+
+The wrapper uses spring-based translation and a slight turn to retreat from a nearby cursor. Normal character strength is 22px, small character strength 14px and platform tile strength 12px. The influence radius adapts to the artwork's size, roughly 130–360px. Keep all movement bounded and return softly to neutral.
+
+Only visible artwork on devices with a fine mouse pointer tracks the cursor. Pointer exits and window blur reset the character. Touch devices, reduced-motion preferences and the motion-off switch get static artwork. The decorative moving layer does not intercept clicks.
+
+## Conversion and navigation
+
+- Use a specific primary action and repeat it after the main buying information. On AI SEO, primary links point to `#ai-enquiry-form`.
+- Preserve the existing `findServiceInquiry` and `ContactForm` integration so enquiries identify their service.
+- Keep names, labels, errors and consent controls visible and usable. Avoid adding friction to the form for a visual effect.
+- Use native section anchors. Keep fixed-navigation scroll offsets so the destination is not covered by the header.
+- Reuse `HeaderNavigation`, `BrandFooterBanner` and the shared page transition.
+- The global root layout mounts `Curtains` with `effect="bands"`. Its three angled bands use moving words, blinking eyes and rotating motifs in cream, orange and blue.
+- Avoid mounting another transition per page. The shared transition waits for the destination route, preserves hash destinations and bypasses admin navigation and reduced-motion preferences.
+
+## SEO and accessibility
+
+- Keep service metadata, canonical URLs, service data and FAQ data aligned with the visible content.
+- The AI SEO page intentionally has **no visible breadcrumb bar**. Continue passing `breadcrumbs: serviceTrail(service)` into `serviceGraph` so the `BreadcrumbList` remains in JSON-LD.
+- Do not remove breadcrumb schema when removing a visual breadcrumb component.
+- Preserve meaningful landmark structure, one H1, ordered section headings, descriptive image alternatives and visible keyboard focus.
+- Decorative paths and duplicate visual icons are `aria-hidden`. Information must be conveyed by the surrounding HTML text too.
+- Never make an essential action depend on a hover, cursor chase or animation finishing.
+- Test reduced motion and the page motion switch. Both must expose the complete content in a usable static layout.
+
+## Implementation references
+
+| Concern | Reference |
+| --- | --- |
+| Page structure, schema, form integration | `src/app/ai-seo-agency-kolkata/page.tsx` |
+| Hero composition and local styles | `AiSeoHero.tsx`, `ai-seo-hero.module.css` in that route |
+| Section observer and reveal attributes | `AiSeoMotion.tsx` in that route |
+| Scroll story and slot measurement | `AiPlatformStory.tsx`, `ai-platform-story.module.css` in that route |
+| Section tokens and layouts | `ai-seo.module.css` in that route |
+| Motion preference | `src/components/studio/StudioMotion.tsx` |
+| Cursor-aware artwork | `src/components/studio/InteractiveMascot.tsx` |
+| Character artwork | `src/components/studio/AiSeoArtwork.tsx`, `AiSeoCharacters.tsx` |
+| Global route transition | `src/components/ui/curtains.tsx`, `PageTransitionBands.tsx` |
+
+## Completion checks for new pages
+
+Check a fresh load and a client-side navigation. Inspect 320px, a normal mobile width and a wide desktop. Confirm full-width sections, readable text, clear CTAs and no horizontal overflow. Check sticky-stage entry, mid-scroll, final docking, reverse scrolling and resizing. Move the pointer near a character and then leave the window; check both eyes and repulsion. Switch motion off and verify the static layout and CTA. Verify schema and the absence of a visible breadcrumb if using this page style.
+
+Run focused lint, TypeScript or the production build, and `git diff --check`. Reuse the existing form flow without sending real test enquiries unless that submission is explicitly requested.

@@ -1,27 +1,27 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Asterisk, BarChart3, Check, Code2, FileText, Globe2, MessageCircle, Search, Sparkles } from "lucide-react";
+import { ArrowUpRight, Asterisk, BarChart3, Check, Code2, FileText, Globe2, MessageCircle, Search, Sparkles } from "lucide-react";
 import { serviceBySlug, serviceTrail } from "@/data/services/catalog";
 import { serviceMetadata } from "@/lib/serviceMetadata";
 import { serviceGraph } from "@/lib/structuredData";
 import { findServiceInquiry } from "@/lib/serviceInquiry";
 import { HeaderNavigation } from "@/components/Home Page Components/HeaderNavigation";
 import { BrandFooterBanner } from "@/components/Home Page Components/BrandFooterBanner";
-import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { StructuredData } from "@/components/seo/StructuredData";
-import { MotionSwitch, StudioMotion } from "@/components/studio/StudioMotion";
+import { StudioMotion } from "@/components/studio/StudioMotion";
 import { ServicePointerCard } from "@/components/studio/ServicePointerCard";
 import { FounderPortraits } from "@/components/studio/FounderBrief";
 import { ContactForm } from "@/components/studio/ContactForm";
-import { AiSeoMascot, SearchOrbit, VisibilityArtwork } from "@/components/studio/AiSeoArtwork";
+import { SearchOrbit, VisibilityArtwork } from "@/components/studio/AiSeoArtwork";
 import { BuyerQuestionMascot, MiniSearchMascot } from "@/components/studio/AiSeoCharacters";
 import { AiSeoMotion } from "./AiSeoMotion";
 import { AiPlatformStory } from "./AiPlatformStory";
+import { AiSeoHero } from "./AiSeoHero";
 import "@/components/studio/supporting-services.css";
 import "@/components/studio/service-editorial.css";
 import styles from "./ai-seo.module.css";
 
 const service = serviceBySlug("ai-seo-agency-kolkata")!;
-const title = "AI SEO Company in Kolkata";
+const title = "AI SEO Agency Kolkata";
 const description = "See how your brand appears in Google AI Overviews, ChatGPT and Gemini. Get technical SEO, buyer-focused content and a plan to turn discovery into enquiries.";
 export const metadata = {
   ...serviceMetadata(service, { title, description }),
@@ -108,40 +108,7 @@ export default function AiSeoPage() {
             breadcrumbs: trail,
             faqs: faqs.map(([question, answer]) => ({ question, answer })),
           })} />
-          <div className="svc-breadcrumbs"><Breadcrumbs items={trail} /></div>
-
-          <section className={styles.hero} aria-labelledby="ai-title">
-            <div className={styles.heroPaper}>
-              <div className={styles.heroCopy} data-ai-sequence>
-                <h1 id="ai-title">{title}</h1>
-                <p className={styles.heroTagline}>Get found before buyers shortlist.</p>
-                <p className={styles.heroDetail}>
-                  Find out what buyers see when they ask ChatGPT, Gemini or Google for a recommendation.
-                  We check where you show up and identify which pages to improve so buyers can compare their options and get in touch.
-                </p>
-                <div className={styles.actions}>
-                  <EnquiryLink />
-                  <a className={styles.textLink} href="#ai-services">See what’s included <ArrowDown size={16} aria-hidden="true" /></a>
-                </div>
-                <span className={styles.microcopy}>Start with a visibility audit or ask about ongoing support.</span>
-              </div>
-              <div className={styles.heroCollage} data-ai-scene aria-hidden="true">
-                <ServicePointerCard className={styles.questionCard}>
-                  <span>WHAT BUYERS ASK</span>
-                  <Search size={23} />
-                  <p>“Who should I<br /><em>work with?”</em></p>
-                </ServicePointerCard>
-                <div className={styles.heroMascot}><AiSeoMascot /></div>
-                <ServicePointerCard className={styles.answerCard}>
-                  <div><Sparkles size={18} /><span>WHAT YOUR SITE CAN SHOW</span></div>
-                  <strong>What you do.<br />Who you help.</strong>
-                  <div className={styles.sourceTags}><span>Services</span><span>Projects</span><span>Expertise</span></div>
-                </ServicePointerCard>
-                <Asterisk className={styles.collageSpark} size={78} strokeWidth={1.2} />
-              </div>
-              <div className={styles.heroBottom}><MotionSwitch /></div>
-            </div>
-          </section>
+          <AiSeoHero />
 
           <div className={styles.platforms} data-ai-sequence>
             <span>CHANNELS WE CAN REVIEW</span>
