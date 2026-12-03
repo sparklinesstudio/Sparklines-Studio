@@ -1,4 +1,4 @@
-import type { SeoPageContent } from "@/data/services/seo-pages";
+import type { SeoPageContent } from "@/data/services/seo-page-types";
 
 /** Conceptual diagrams; no client performance data is represented. */
 export function SeoSourceIllustration({ kind }: { kind: SeoPageContent["visual"] }) {

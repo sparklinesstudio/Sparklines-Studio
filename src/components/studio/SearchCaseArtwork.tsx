@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { SearchCaseStudy } from "@/data/searchCaseStudies";
+import type { SearchCaseStudy } from "@/data/searchCaseStudyTypes";
 
 const artwork = {
   film: {

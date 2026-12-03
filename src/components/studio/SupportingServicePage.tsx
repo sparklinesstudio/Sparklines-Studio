@@ -2,9 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import {ArrowUpRight,ArrowRight,Asterisk,Check,Plus} from "lucide-react";
 import type {StudioService} from "@/data/services/types";
-import {serviceSalesCopy} from "@/data/services/service-sales-copy";
+import type { ServiceSalesCopy } from "@/data/services/sales-copy-types";
+import type { ServiceDepth } from "@/data/services/depth-types";
 import {serviceBySlug,serviceTrail} from "@/data/services/catalog";
-import {serviceDepth,serviceProcess} from "@/data/services/experience";
+import {serviceProcess} from "@/data/services/process";
 import {serviceCaseStudies} from "@/data/services/case-studies";
 import {serviceReading} from "@/data/services/editorial";
 import {studioFilms} from "@/data/studioFilms";
@@ -27,11 +28,13 @@ import {SearchCaseStudy} from "./SearchCaseStudy";
 import "./supporting-services.css";
 import "./service-editorial.css";
 
-export function SupportingServicePage({service}:{service:StudioService}){
+export function SupportingServicePage({ service, depth, salesCopy }: {
+ service: StudioService;
+ depth: ServiceDepth;
+ salesCopy?: ServiceSalesCopy;
+}){
  const trail=serviceTrail(service);
- const copy=serviceSalesCopy[service.slug];
  const quoteHref=`/contact?service=${service.slug}`;
- const depth=serviceDepth[service.slug];
  const process=serviceProcess[service.family];
  const caseStudy=serviceCaseStudies[service.slug];
  const paidAds=service.slug==="paid-ads-agency-kolkata";
@@ -45,7 +48,7 @@ export function SupportingServicePage({service}:{service:StudioService}){
  return <StudioMotion><div className="svc-page svc-editorial"><HeaderNavigation/><main id="main-content">
   <StructuredData data={serviceGraph({slug:service.slug,name:service.name,title:service.title,description:service.description,breadcrumbs:trail,faqs:service.faqs.map(([question,answer])=>({question,answer}))})}/>
   <div className="svc-breadcrumbs"><Breadcrumbs items={trail}/></div>
-  <ServiceHero service={service} proofHref={paidAds ? "#case-study" : undefined}/>
+  <ServiceHero service={service} depth={depth} salesCopy={salesCopy} proofHref={paidAds ? "#case-study" : undefined}/>
   <nav className="svc-chapter-nav" aria-label="On this service page">{paidAds?<a href="#ads-businesses">Which businesses benefit? <ArrowUpRight size={14}/></a>:<a href="#service-plan">The approach <ArrowUpRight size={14}/></a>}{paidAds?<a href="#ads-comparison">DIY or specialist? <ArrowUpRight size={14}/></a>:<a href="#service-proof">The proof <ArrowUpRight size={14}/></a>}<a href="#case-study">Case study <ArrowUpRight size={14}/></a><a href="#service-scope">Your scope <ArrowUpRight size={14}/></a></nav>
   {advertising ? <PaidAdsApproach service={service} /> : <>
   <section className="svc-goal svc-wrap"><div className="svc-goal-marker"><Asterisk size={54} strokeWidth={1.2}/><span>The point<br/>of the project.</span></div><p>{depth.goal}</p><Link href="/contact" className="svc-text-link">Tell us where you want to go <ArrowUpRight size={19}/></Link></section>
@@ -66,6 +69,6 @@ export function SupportingServicePage({service}:{service:StudioService}){
   <section className="svc-related svc-wrap"><div className="svc-section-heading"><h2>Good work<br/><em>connects the dots.</em></h2><Link href="/services" className="svc-text-link">Explore all studio services <ArrowUpRight size={18}/></Link></div><div className="svc-related-grid">{related.map(item=><Link href={"/"+item.slug} key={item.slug}><h3>{item.name}</h3><ArrowUpRight size={21}/></Link>)}{related.length%2===1&&<Link href="/services"><h3>Find the right combination</h3><ArrowUpRight size={21}/></Link>}</div></section>
   {reading.length>0&&<section className="svc-reading svc-wrap"><h2>Notes behind the work.</h2><div>{reading.map(slug=><Link href={"/blogs/"+slug} key={slug}><span>Studio notes</span><h3>{serviceReading[slug].title}</h3><p>{serviceReading[slug].summary}</p><ArrowRight size={20}/></Link>)}</div></section>}
   {Boolean(service.sources?.length)&&<aside className="svc-sources svc-wrap"><span>Further reference</span>{service.sources!.map(source=><a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.title}<ArrowUpRight size={13}/></a>)}</aside>}
-  <FounderBrief title={`Plan your ${service.name} project`} note={copy?.brief ?? service.description} href={quoteHref} label="Send your project brief"/>
+  <FounderBrief title={`Plan your ${service.name} project`} note={salesCopy?.brief ?? service.description} href={quoteHref} label="Send your project brief"/>
  </main><BrandFooterBanner/></div></StudioMotion>;
 }

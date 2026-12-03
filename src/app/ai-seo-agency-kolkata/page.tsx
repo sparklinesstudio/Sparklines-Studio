@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Asterisk, BarChart3, Check, Code2, FileText, Globe2, MessageCircle, Search, Sparkles } from "lucide-react";
-import { serviceBySlug, serviceTrail } from "@/data/services/catalog";
+import { serviceTrail } from "@/data/services/catalog";
 import { serviceMetadata } from "@/lib/serviceMetadata";
 import { serviceGraph } from "@/lib/structuredData";
 import { findServiceInquiry } from "@/lib/serviceInquiry";
@@ -16,11 +16,11 @@ import { BuyerQuestionMascot, MiniSearchMascot } from "@/components/studio/AiSeo
 import { AiSeoMotion } from "./AiSeoMotion";
 import { AiPlatformStory } from "./AiPlatformStory";
 import { AiSeoHero } from "./AiSeoHero";
+import { service } from "./content";
 import "@/components/studio/supporting-services.css";
 import "@/components/studio/service-editorial.css";
 import styles from "./ai-seo.module.css";
 
-const service = serviceBySlug("ai-seo-agency-kolkata")!;
 const title = "AI SEO Agency Kolkata";
 const description = "See how your brand appears in Google AI Overviews, ChatGPT and Gemini. Get technical SEO, buyer-focused content and a plan to turn discovery into enquiries.";
 export const metadata = {

@@ -60,6 +60,13 @@ src/
 
 ---
 
+### Editing public pages
+
+- Service pages are in `src/app/(service-pages)/<slug>/`. Open `page.tsx` to change the page and `content.ts` to edit its copy. The custom SEO and AI SEO pages have their own folders directly under `src/app/`.
+- Search case studies are in `src/app/work/(search-case-studies)/<slug>/`. Other portfolio pages live directly under `src/app/work/`.
+- Parenthesized route groups organize source files without adding a segment to the public URL. The shared layouts in `src/components/studio/` are used across pages. The service and case-study indexes in `src/data/` feed listings, related links, and the sitemap.
+- Publish articles through the blog admin. The blog resolves published articles from the database.
+
 ## 🎨 Design Features
 
 - **Typography**: Combined sans-serif (Geist) for clean UI and editorial serif (Playfair Display) for italic accents.

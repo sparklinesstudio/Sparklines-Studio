@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { notFound } from "next/navigation";
-import { PORTFOLIO_DATA } from "@/data/portfolioData";
+import { project } from "./content";
+import { project as prevProject } from "@/app/work/branding/house-of-kolam/content";
+import { project as nextProject } from "@/app/work/oraanj-interior-seo/content";
 import { HeaderNavigation } from "@/components/Home Page Components/HeaderNavigation";
 import { TestimonialsSection } from "@/components/Home Page Components/TestimonialsSection";
 import { CtaFloatingSection } from "@/components/Home Page Components/CtaFloatingSection";
@@ -19,14 +20,6 @@ import {
 } from "@/components/Work Page Components/CaseStudy";
 
 export default function MaisonMoghadamPaidPage() {
-  const project = PORTFOLIO_DATA.find((p) => p.id === "maison-moghadam-paid");
-  const prevProject = PORTFOLIO_DATA.find((p) => p.id === "synthetix-ai-cloud-ppc") || PORTFOLIO_DATA[0];
-  const nextProject = PORTFOLIO_DATA.find((p) => p.id === "riviera-estates-ppc") || PORTFOLIO_DATA[1];
-
-  if (!project) {
-    notFound();
-  }
-
   return (
     <div className="min-h-screen bg-white text-zinc-900 selection:bg-orange-500/20 selection:text-orange-950 font-sans overflow-x-hidden">
       <HeaderNavigation />
