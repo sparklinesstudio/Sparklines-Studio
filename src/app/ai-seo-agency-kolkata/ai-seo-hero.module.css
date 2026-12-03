@@ -1,37 +1,80 @@
-.hero { position: relative; padding: 112px 0 0; background: #f3f3ef; overflow: clip; border-bottom: 10px solid #073bff; }
-.heroStage { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 5%; margin: 0 clamp(24px, 4.5vw, 90px); padding: 48px 0 35px; isolation: isolate; }
-.heroKicker { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 20px; color: #073bff; font: 10px/1.5 monospace; letter-spacing: .07em; }
-.heroTitle { display: flex; flex-direction: column; margin: 0; font: 400 clamp(84px, 10.5vw, 180px)/.88 Impact, "Arial Narrow", Arial, sans-serif; letter-spacing: -.035em; }
-.heroTitle > span { display: block; white-space: nowrap; }
-.heroLineOne { align-self: flex-start; }
-.heroLineTwo { align-self: center; color: #073bff; font: 400 1.12em/1.02 var(--font-instrument-serif), Georgia, serif; letter-spacing: -.055em; --hero-delay: 100ms; }
-.heroLineThree { align-self: flex-start; --hero-delay: 200ms; }
-.heroCharacter { width: min(100%, 440px); justify-self: center; }
-.heroAfter { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px 6%; align-items: center; padding: 24px clamp(24px, 4.5vw, 90px); border-top: 1px solid #cccec5; }
-.hero .heroAfter > p { font-size: 15px; max-width: 570px; margin: 0; }
-.heroCtas { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 22px; }
-.heroMotion { grid-column: 2; display: flex; justify-content: flex-end; }
-.heroMotion :global(.motion-switch) { display: flex; align-items: center; gap: 6px; font: 9px monospace; color: #62665e; cursor: pointer; }
-.heroMotion :global(.motion-switch svg) { width: 13px; height: 13px; }
-.heroMotion :global(.motion-switch span) { padding: 3px 5px; color: #073bff; background: #e8edff; }
-.heroStage[data-ai-playing] .heroTitle > span { animation: typeArrive 750ms cubic-bezier(.16, 1, .3, 1) var(--hero-delay, 0ms) backwards; }
-.heroStage[data-ai-playing] .heroCharacter { animation: mascotArrive 850ms cubic-bezier(.17, .82, .3, 1.08) 220ms backwards; }
-@keyframes typeArrive { from { opacity: 0; translate: 0 25px; } to { opacity: 1; translate: 0 0; } }
-@keyframes mascotArrive { from { opacity: 0; scale: .92; translate: 0 20px; } to { opacity: 1; scale: 1; translate: 0 0; } }
-@media (max-width: 1000px) and (min-width: 701px) { .heroTitle { font-size: 10.8vw; } .heroAfter { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 700px) {
-  .hero { padding-top: 102px; border-bottom-width: 8px; }
-  .heroStage { grid-template-columns: 1fr; margin-inline: 22px; padding: 35px 0 14px; gap: 5px; }
-  .heroKicker { font-size: 8px; }
-  .heroKicker span:last-child { display: none; }
-  .heroTitle { display: block; font-size: clamp(38px, 11.8vw, 76px); line-height: 1.05; }
-  .heroTitle .heroLineOne, .heroTitle .heroLineTwo { display: inline; }
-  .heroLineTwo { font-size: 1.12em; }
-  .heroLineThree { font-size: 1.4em; line-height: 1; margin-top: 2px; }
-  .heroCharacter { width: min(70vw, 280px); }
-  .heroAfter { grid-template-columns: 1fr; padding: 22px; gap: 18px; }
-  .hero .heroAfter > p { font-size: 13px; }
-  .heroCtas { justify-content: flex-start; gap: 17px; }
-  .heroMotion { grid-column: 1; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .98fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 96px);
+  padding: clamp(114px, 9vw, 165px) clamp(24px, 4.8vw, 96px) clamp(36px, 4.2vw, 76px);
+  background: #f3f3ef;
+  border-bottom: 1px solid #c8c9bf;
+  color: #161813;
+  overflow: clip;
 }
-@media (prefers-reduced-motion: reduce) { .heroStage * { animation: none !important; } }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 10px/1.5 monospace;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; width: 23px; height: 3px; background: #ff601c; }
+.title {
+  margin: clamp(24px, 2.7vw, 48px) 0 20px;
+  font: 400 clamp(46px, 6vw, 116px)/.98 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -.045em;
+}
+.title > span { display: block; }
+.title em {
+  display: inline-block;
+  margin-left: .015em;
+  color: #073bff;
+  font: italic 400 1.12em/1 var(--font-instrument-serif), Georgia, serif;
+  letter-spacing: -.065em;
+}
+.title .city { font-size: 1.65em; line-height: .98; letter-spacing: -.04em; text-transform: uppercase; }
+.hero .copy > p { margin: 0; max-width: 48ch; color: #444a43; font-size: clamp(15px, 1.13vw, 19px); line-height: 1.65; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 17px 22px; margin-top: 25px; }
+.artColumn { position: relative; }
+.print {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #173ff5;
+  border: 1.5px solid #161813;
+  box-shadow: 5px 6px #161813;
+  transform: rotate(1.25deg);
+}
+.disc {
+  position: absolute;
+  inset: 7% 15%;
+  border-radius: 50%;
+  background-color: #b9c8ff;
+  background-image: radial-gradient(#768eff 19%, transparent 23%);
+  background-size: 4px 4px;
+}
+.floor {
+  position: absolute;
+  inset: 81% -20% -10%;
+  background-color: #254be4;
+  background-image: linear-gradient(#aabafa 1px, transparent 1px), linear-gradient(90deg, #aabafa 1px, transparent 1px);
+  background-size: 100% 19px, 10% 100%;
+  border-top: 1px solid #b9c8ff;
+  transform: perspective(100px) rotateX(30deg);
+  transform-origin: center top;
+}
+.printMarks { position: absolute; width: 100%; height: 100%; }
+.motion { position: absolute; top: calc(100% + 13px); right: 0; }
+.motion :global(.motion-switch) { display: flex; align-items: center; gap: 5px; color: #3b423b; font: 10px monospace; cursor: pointer; }
+.motion :global(.motion-switch span) { background: #dfe5fa; color: #163bae; padding: 3px 5px; }
+.hero[data-ai-playing] .title > span { animation: typeset 760ms cubic-bezier(.19,1,.22,1) backwards; }
+.hero[data-ai-playing] .title .city { animation-delay: 90ms; }
+.hero[data-ai-playing] .disc { animation: press 900ms cubic-bezier(.2,.84,.2,1) backwards; }
+@keyframes typeset { from { opacity: 0; translate: 0 .18em; } }
+@keyframes press { from { scale: .78; opacity: .55; } }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding: 106px 23px 49px; gap: 31px; }
+  .title { font-size: clamp(42px, 10.5vw, 78px); margin: 17px 0 14px; }
+  .actions { margin-top: 19px; }
+  .artColumn { width: min(100%, 490px); justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .hero * { animation: none !important; } }

@@ -70,13 +70,13 @@ Adapt the sequence to the service rather than copying AI SEO wording.
 
 Reference: `src/app/ai-seo-agency-kolkata/AiSeoHero.tsx` and `ai-seo-hero.module.css`.
 
-Keep the typography dominant and the service immediately clear. The current AI SEO H1 reads “AI SEO Agency Kolkata”, arranged as “AI SEO / Agency / Kolkata” on desktop. Agency uses blue Instrument Serif; AI SEO and Kolkata use the condensed display face. The composition pairs this title with one large, friendly search mascot.
+Keep the service immediately clear. The AI SEO H1 reads “AI SEO Agency Kolkata”. Set “AI SEO” and blue italic “Agency” on the first line and give “Kolkata” a larger display line of its own. Keep the buying question, service explanation and proposal link together below the title.
 
-Leave breathing room around the title and mascot. Do not add an animated looping line, arrow crossing the text, quote card, ribbon or seal to this hero. Support the visual with useful service copy and an obvious CTA. Test its position relative to the first fold.
+Give the hero one illustrated print. The orange search-console character sits inside a cobalt field with a halftone disc and perspective floor. The field stays fixed while the character responds to the pointer. Use the thin ink border, slightly tilted paper and hard offset shadow to give the artwork depth.
 
-Hero entrances are restrained and sequenced: headline lines about 100ms apart, with a 750ms ease-out rise/fade; the mascot enters after 220ms with an 850ms rise and slight scale. Retain its cursor-following pupils and bounded repulsion. Decorative animation must not delay access to the CTA.
+Set the headline lines about 90ms apart. Land the console on its feet, turn its tuning dial, wave once and end with a blink. Keep the eye tracking and bounded pointer response on separate layers. The CTA is available throughout the entrance.
 
-Mobile keeps the same type families, combines AI SEO and Agency onto the first line where space permits, and puts Kolkata below. The mascot sits beneath the title. Keep the explanation and primary CTA close to the composition; avoid decorative empty space.
+On mobile, keep the same type hierarchy. Place the explanation and proposal link before the illustration so a buyer can act immediately.
 
 ## Section motion
 
@@ -88,7 +88,7 @@ Mobile keeps the same type families, combines AI SEO and Agency onto the first l
 | `data-ai-sequence` | Child blocks enter in approximately 100ms increments |
 | `data-ai-scene` | An illustration plays its authored sequence |
 | `data-ai-character` | Character layers enter with a small turn and spring-like scale |
-| `data-ai-arm` | A short greeting movement on arrival |
+| `data-ai-arm="wave"` | One shoulder-anchored greeting with the sleeve, cuff and glove moving together |
 | `data-ai-draw` | A normalised SVG stroke draws in |
 
 Typical section entrances take 590–800ms. Movement is small: 16–36px for content; illustration pieces can travel farther. Keep the endpoint stable. Visible content must remain available before JavaScript loads, when motion is disabled and when an observer is unavailable.
@@ -118,6 +118,8 @@ When reusing this pattern, use icons that are meaningful to the new service. Pre
 Artwork lives in `src/components/studio/AiSeoArtwork.tsx` and `AiSeoCharacters.tsx`. Reuse a character when appropriate, or create a service-specific vector character with the same visual language: solid brand colours, dark outlines, oversized eyes, a simple expression, small limbs and a small grounding shadow.
 
 Wrap decorative artwork with `InteractiveMascot` from `src/components/studio/InteractiveMascot.tsx`. It is designed for static SVG children or decorative tiles, never form fields, links or text blocks.
+
+Use the `GlovedArm`, `SneakerLeg` and `MascotFace` drawings in `SearchMascotParts.tsx` for related characters. Place each limb origin inside the torso silhouette, draw the limbs first, then paint the body over the joints. Put placement, mirroring and rotation on the outer group. The inner arm rotates in local coordinates around the shoulder at (0, 0). For charts, draw the shaft and arrowhead as one closed contour and reveal that contour with a clip. Inspect the joins both at rest and midway through a gesture.
 
 For eyes that follow the cursor, keep the white eye shapes stationary and put only pupils inside a nested group:
 

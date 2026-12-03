@@ -1,0 +1,56 @@
+.seo-kolkata-page .svc-hero-note > .seo-search-stamp {
+  width: clamp(45px, 4.8vw, 78px);
+  height: clamp(30px, 3.2vw, 50px);
+  flex-shrink: 0;
+}
+.seo-kolkata-page .seo-decision {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .92fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 130px);
+  background: #f3f3ef;
+  scroll-margin-top: 85px;
+}
+.seo-decision h2 em { display: block; color: #073bff; text-transform: none; }
+.seo-decision > div > p { max-width: 60ch; margin: 17px 0; }
+.seo-decision .svc-text-link { margin-top: 8px; }
+.seo-break-even {
+  padding: clamp(23px, 3.2vw, 54px);
+  background: #ffe9ca;
+  color: #171911;
+  border: 1px solid currentColor;
+  box-shadow: 5px 5px #171911;
+}
+.seo-break-even h3 { font: 400 clamp(30px, 3vw, 48px)/1.04 var(--font-instrument-serif), Georgia, serif; }
+.seo-break-even p { margin-top: 18px; max-width: 44ch; font-size: 16px; }
+.seo-kolkata-page #seo-services .svc-wrap,
+.seo-kolkata-page #seo-cost .svc-wrap,
+.seo-kolkata-page #seo-comparison .svc-wrap,
+.seo-kolkata-page #seo-businesses,
+.seo-kolkata-page #seo-process { max-width: none; }
+@media (max-width: 740px) { .seo-kolkata-page .seo-decision { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enabled .seo-search-stamp { transition: transform .35s cubic-bezier(.2,.8,.25,1); }
+  .motion-enabled .svc-hero-note:is(:hover,:focus-visible) .seo-search-stamp { transform: rotate(-5deg) translateY(-2px); }
+}
+.seo-kolkata-page .svc-home-hero { padding-top: 84px; }
+.seo-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.seo-flyer { position: absolute; width: clamp(60px, 8vw, 125px); }
+.seo-flyer-pin { left: 45%; top: 8%; rotate: -8deg; }
+.seo-flyer-bubble { left: 3%; top: 30%; rotate: -12deg; --flight-delay: -3s; }
+.seo-flyer-star { right: 39%; bottom: 14%; rotate: 8deg; --flight-delay: -5s; }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-enabled .seo-flyer { animation: seo-flight 7s ease-in-out var(--flight-delay, 0s) infinite alternate; }
+  @keyframes seo-flight {
+    from { transform: translate(-8px, 5px) rotate(-5deg); }
+    to { transform: translate(10px, -9px) rotate(6deg); }
+  }
+}
+@media (max-width: 700px) {
+  .seo-kolkata-page .svc-home-hero { padding-top: 72px; }
+  .seo-flyer { width: 54px; }
+  .seo-flyer-pin { left: 39%; top: 20%; }
+  .seo-flyer-bubble { display: none; }
+  .seo-flyer-star { right: 43%; bottom: 26%; }
+}

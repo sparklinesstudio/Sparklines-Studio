@@ -151,9 +151,33 @@
 .page [data-ai-playing] [data-ai-character] { animation: arrive 800ms cubic-bezier(.17, .82, .3, 1.1) var(--ai-delay, 100ms) backwards; --ai-slide: -30px 35px; --ai-turn: -10deg; --ai-start-opacity: 0; transform-box: fill-box; transform-origin: center; }
 .page [data-ai-playing] [data-ai-character="buddy"] { --ai-delay: 280ms; --ai-slide: 25px -30px; --ai-turn: 16deg; }
 .page [data-ai-playing] [data-ai-character="note"] { --ai-delay: 480ms; --ai-slide: 50px 20px; --ai-turn: 8deg; }
-.page [data-ai-playing] [data-ai-arm] { animation: hello 1s ease-in-out 450ms both; transform-box: fill-box; transform-origin: center; }
-@keyframes lookAround { 0%, 100% { translate: 0 0; } 35% { translate: 4px 0; } 70% { translate: -3px 0; } }
-@keyframes hello { 0%, 100% { rotate: 0deg; } 30% { rotate: -8deg; } 60% { rotate: 7deg; } }
+.page [data-ai-playing] [data-ai-arm="wave"] {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: wave 1050ms cubic-bezier(.45, 0, .25, 1) 320ms;
+}
+.page [data-ai-playing] [data-ai-blink],
+.page [data-ai-playing] [data-ai-dial] { transform-box: fill-box; transform-origin: center; }
+.page [data-ai-playing] [data-ai-blink] { animation: blink 240ms ease-in-out 1150ms; }
+.page [data-ai-playing] [data-ai-dial] { animation: tune 850ms ease-in-out 240ms; }
+.page [data-ai-playing] [data-ai-console] {
+  transform-box: fill-box;
+  transform-origin: 50% 96%;
+  animation: settle 920ms cubic-bezier(.18, .74, .24, 1) backwards;
+}
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  26% { transform: rotate(-13deg); }
+  52% { transform: rotate(6deg); }
+  77% { transform: rotate(-4deg); }
+}
+@keyframes blink { 0%, 100% { scale: 1; } 45%, 55% { scale: 1 .09; } }
+@keyframes tune { 0% { rotate: -100deg; } 78% { rotate: 8deg; } 100% { rotate: 0deg; } }
+@keyframes settle {
+  0% { transform: translateY(-16px) rotate(4deg); }
+  58% { transform: translateY(2px) rotate(-2deg) scale(1.014, .986); }
+  100% { transform: none; }
+}
 .page .serviceCard[data-ai-playing] { --ai-slide: 0 36px; --ai-turn: -3deg; --ai-start-scale: .94; }
 .page .processGrid [data-ai-playing] { --ai-slide: 0 16px; }
 
@@ -182,7 +206,14 @@
 .page [data-ai-playing] [data-ai-draw] { animation: drawStroke 720ms ease-in-out var(--ai-delay, 140ms) backwards; stroke-dasharray: 1 1; }
 .orbit[data-ai-playing] [data-ai-lens] { animation: arrive 740ms cubic-bezier(.17, .82, .3, 1.07) 160ms backwards; --ai-slide: 58px 40px; --ai-turn: -21deg; --ai-start-scale: .75; transform-box: fill-box; transform-origin: center; }
 .orbit[data-ai-playing] [data-ai-spark] { animation: arrive 460ms cubic-bezier(.17, .82, .3, 1.13) 520ms backwards; --ai-slide: 0 0; --ai-start-scale: .15; --ai-turn: -55deg; transform-box: fill-box; transform-origin: center; }
-.fitVisual [data-ai-draw="tip"] { --ai-delay: 470ms; }
+.fitVisual[data-ai-playing] [data-ai-chart] {
+  transform-box: fill-box;
+  animation: chartReveal 640ms cubic-bezier(.25,.75,.25,1) 180ms backwards;
+}
+@keyframes chartReveal {
+  from { clip-path: inset(0 100% 0 0) fill-box; }
+  to { clip-path: inset(0) fill-box; }
+}
 .fitVisual[data-ai-playing] [data-ai-result] { animation: arrive 550ms cubic-bezier(.17, .82, .3, 1.13) 580ms backwards; --ai-start-opacity: 0; --ai-slide: 45px 0; --ai-turn: -8deg; transform-box: fill-box; transform-origin: center; }
 
 @media (min-width: 1101px) {
