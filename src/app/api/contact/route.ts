@@ -1,85 +1,57 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { findServiceInquiry } from "@/lib/serviceInquiry";
+
+export const runtime = "nodejs";
+
+const recipients = ["sparklinestudio.agency@gmail.com", "saifahmedteamtube@gmail.com", "mdasad798071@gmail.com"];
+const clean = (value: unknown, limit: number) => typeof value === "string" ? value.trim().slice(0, limit) : "";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, number, website, service, message, email, seo, inquiry } = body;
-    const selected = findServiceInquiry(inquiry) ?? findServiceInquiry(seo);
-    const phone = typeof number === "string" ? number.trim() : "";
-    const replyEmail = typeof email === "string" ? email.trim() : "";
-    const brief = typeof message === "string" ? message.trim() : "";
-    const hasContact = selected ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail) : Boolean(phone);
+    const selected = findServiceInquiry(body.inquiry) ?? findServiceInquiry(body.seo);
+    const name = clean(body.name, 150);
+    const email = clean(body.email, 254);
+    const phone = clean(body.number, 40);
+    const website = clean(body.website, 500);
+    const service = selected?.name || clean(body.service, 200) || "General consultation";
+    const message = clean(body.message, 10000);
 
-    const accessKey =
-      process.env.FORM_ACCESS_KEY ||
-      process.env.NEXT_PUBLIC_FORM_ACCESS_KEY ||
-      "1cbfea18-60e8-44fe-b580-5d84c46310b2";
-
-    if (!accessKey) {
-      return NextResponse.json(
-        { success: false, message: "Missing FORM_ACCESS_KEY configuration." },
-        { status: 500 }
-      );
+    if (!name || (selected ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) : !phone)) {
+      return NextResponse.json({ success: false, message: selected ? "Please add your name and a valid email address." : "Name and phone number are required." }, { status: 400 });
     }
-
-    if (typeof name !== "string" || !name.trim() || !hasContact) {
-      return NextResponse.json(
-        { success: false, message: selected ? "Please add your name and a valid email address." : "Name and Phone Number are required." },
-        { status: 400 }
-      );
-    }
-    if (selected && !brief) {
+    if (selected && !message) {
       return NextResponse.json({ success: false, message: "Please add a short project brief." }, { status: 400 });
     }
 
-    const serviceName = selected?.name || service || "General Consultation";
-    const payload = {
-      access_key: accessKey,
-      name: name.trim(),
-      ...(phone ? { phone } : {}),
-      ...(replyEmail ? { email: replyEmail } : {}),
-      website: website ? website.trim() : "Not provided",
-      service: serviceName,
-      message: brief || `Lead from Website - Interested in: ${serviceName}`,
-      subject: `New Lead: ${name.trim()} - ${selected ? serviceName : service || "Project Inquiry"}`,
-      from_name: "Sparklines Studio Website",
-    };
-
-    const response = await fetch("https://api.web3forms.com/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    const data = await response.json();
-
-    if (response.ok && (data.success || data.status === "success")) {
-      return NextResponse.json({
-        success: true,
-        message: "Message sent successfully!",
-      });
-    } else {
-      return NextResponse.json(
-        {
-          success: false,
-          message: data.message || "Failed to submit form to Web3Forms.",
-        },
-        { status: response.status || 400 }
-      );
+    const sender = process.env.CONTACT_SMTP_USER;
+    const password = process.env.CONTACT_SMTP_APP_PASSWORD;
+    if (!sender || !password) {
+      console.error("Contact SMTP credentials are missing.");
+      return NextResponse.json({ success: false, message: "The enquiry service is unavailable. Please email us directly." }, { status: 503 });
     }
-  } catch (error: unknown) {
-    console.error("Error submitting contact form:", error);
-    const errMessage = error instanceof Error ? error.message : "An unexpected error occurred. Please try again.";
-    return NextResponse.json(
-      {
-        success: false,
-        message: errMessage,
-      },
-      { status: 500 }
-    );
+
+    const transport = nodemailer.createTransport({
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      auth: { user: sender, pass: password },
+    });
+    await transport.sendMail({
+      from: { name: "Sparklines Studio Website", address: sender },
+      to: recipients,
+      replyTo: email || undefined,
+      subject: `New website enquiry: ${service}`,
+      text: [
+        `Name: ${name}`, `Email: ${email || "Not provided"}`,
+        `Phone: ${phone || "Not provided"}`, `Website: ${website || "Not provided"}`,
+        `Service: ${service}`, "", "Message:", message || "No additional message provided.",
+      ].join("\n"),
+    });
+    return NextResponse.json({ success: true, message: "Message sent successfully!" });
+  } catch (error) {
+    console.error("Contact mail delivery failed:", error);
+    return NextResponse.json({ success: false, message: "Your enquiry could not be sent. Please try again or email us directly." }, { status: 502 });
   }
 }

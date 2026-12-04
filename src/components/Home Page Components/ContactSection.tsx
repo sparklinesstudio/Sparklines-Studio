@@ -63,69 +63,10 @@ export function ContactSection() {
           message: "",
         });
       } else {
-        // Fallback: direct Web3Forms client-side call if API route has issue
-        const directKey =
-          process.env.NEXT_PUBLIC_FORM_ACCESS_KEY ||
-          "1cbfea18-60e8-44fe-b580-5d84c46310b2";
-
-        const directRes = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            access_key: directKey,
-            name: formData.name,
-            phone: formData.number,
-            website: formData.website || "Not provided",
-            service: formData.service,
-            message: formData.message || `Interest in ${formData.service}`,
-            subject: `New Lead: ${formData.name} - ${formData.service}`,
-          }),
-        });
-
-        const directData = await directRes.json();
-        if (directData.success) {
-          setSubmitted(true);
-        } else {
-          setErrorMessage(
-            data.message || directData.message || "Failed to submit. Please contact us directly."
-          );
-        }
+        setErrorMessage(data.message || "Something went wrong while sending your request. Please call or email us directly.");
       }
     } catch (err: unknown) {
       console.error("Form submit error:", err);
-      // Fallback try
-      try {
-        const directKey =
-          process.env.NEXT_PUBLIC_FORM_ACCESS_KEY ||
-          "1cbfea18-60e8-44fe-b580-5d84c46310b2";
-
-        const directRes = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            access_key: directKey,
-            name: formData.name,
-            phone: formData.number,
-            website: formData.website || "Not provided",
-            service: formData.service,
-            message: formData.message || `Interest in ${formData.service}`,
-            subject: `New Lead: ${formData.name} - ${formData.service}`,
-          }),
-        });
-        const directData = await directRes.json();
-        if (directData.success) {
-          setSubmitted(true);
-          return;
-        }
-      } catch {
-        // ignore
-      }
       setErrorMessage("Something went wrong while sending your request. Please call or email us directly.");
     } finally {
       setLoading(false);
