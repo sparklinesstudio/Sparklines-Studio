@@ -27,6 +27,7 @@ import {
 import { AdminHeader } from "@/components/blog/AdminHeader";
 import { PostCallModal } from "./PostCallModal";
 import { EditLeadModal } from "./EditLeadModal";
+import { CallsMadeView } from "./CallsMadeView";
 import {
   CallerId,
   Lead,
@@ -55,7 +56,7 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
   const searchParams = useSearchParams();
   const initialLeadParam = searchParams.get("lead");
 
-  const [tab, setTab] = useState<"dialer" | "followups" | "bookmarks">("dialer");
+  const [tab, setTab] = useState<"dialer" | "followups" | "calls" | "bookmarks">("dialer");
   const [lists, setLists] = useState<LeadList[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
@@ -229,7 +230,13 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
     if (!res.ok) throw new Error(data.error || "Save failed");
 
     setLeads((prev) => prev.map((l) => (l.id === payload.lead.id ? data.lead : l)));
-    if (data.log) setCallLogs((prev) => [data.log, ...prev]);
+    if (data.log) {
+      setCallLogs((prev) =>
+        data.updatedExistingLog
+          ? prev.map((c) => (c.id === data.log.id ? data.log : c))
+          : [data.log, ...prev]
+      );
+    }
     clearPendingCallLead();
     setPromptLead(null);
     if (nextLead && nextLead.id !== payload.lead.id) {
@@ -302,6 +309,10 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
 
   const dueCount = followUpGroups.overdue.length + followUpGroups.today.length;
   const bookmarkedLeads = useMemo(() => leads.filter((l) => l.is_bookmarked), [leads]);
+  const callerCallsCount = useMemo(() => {
+    const myLeadIds = new Set(leads.map((l) => l.id));
+    return callLogs.filter((c) => c.caller === caller || myLeadIds.has(c.lead_id)).length;
+  }, [callLogs, leads, caller]);
 
   return (
     <div className="crm-shell">
@@ -333,6 +344,14 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
               <CalendarClock size={14} />
               <span>Follow-Ups</span>
               {dueCount > 0 && <span className="crm-count-text">({dueCount})</span>}
+            </button>
+            <button
+              onClick={() => setTab("calls")}
+              className={`crm-tab-btn ${tab === "calls" ? "is-active" : ""}`}
+            >
+              <History size={14} />
+              <span>Calls Made</span>
+              <span className="crm-count-text">({callerCallsCount})</span>
             </button>
             <button
               onClick={() => setTab("bookmarks")}
@@ -860,6 +879,20 @@ export function CallerWorkspace({ caller }: CallerWorkspaceProps) {
                   </div>
                 ))}
               </div>
+            )}
+
+            {tab === "calls" && (
+              <CallsMadeView
+                callerScope={caller}
+                callLogs={callLogs}
+                leads={leads}
+                onStartCall={(lead) => void handleStartCall(lead)}
+                onOpenInDialer={(id) => {
+                  setSelectedLeadId(id);
+                  setTab("dialer");
+                }}
+                onLogOutcome={(lead) => setPromptLead(lead)}
+              />
             )}
 
             {tab === "bookmarks" && (

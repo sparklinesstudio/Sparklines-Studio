@@ -56,7 +56,10 @@ export async function PATCH(
 
     // Full post-call log (outcome + notes + follow-up)
     if (body.action === "log_call") {
-      const existingRows = await sbFetch<Lead[]>(`leads?id=eq.${id}&limit=1`);
+      const [existingRows, recentLogs] = await Promise.all([
+        sbFetch<Lead[]>(`leads?id=eq.${id}&limit=1`),
+        sbFetch<CallLog[]>(`call_logs?lead_id=eq.${id}&order=called_at.desc&limit=1`),
+      ]);
       const existing = existingRows?.[0];
       if (!existing) {
         return NextResponse.json({ error: "Lead not found" }, { status: 404 });
@@ -67,7 +70,14 @@ export async function PATCH(
       const followUpAt = body.follow_up_at !== undefined ? body.follow_up_at : existing.follow_up_at;
       const duration = Number(body.duration_seconds) || 0;
 
-      const [updatedLeads, insertedLogs] = await Promise.all([
+      // If quick_call created a pending 'called' log in the last 30 mins, upgrade it instead of double-counting
+      const latestLog = recentLogs?.[0];
+      const isRecentPendingCall =
+        latestLog &&
+        latestLog.outcome === "called" &&
+        Date.now() - new Date(latestLog.called_at).getTime() < 30 * 60 * 1000;
+
+      const [updatedLeads, savedLogs] = await Promise.all([
         sbFetch<Lead[]>(`leads?id=eq.${id}`, {
           method: "PATCH",
           prefer: "return=representation",
@@ -75,27 +85,41 @@ export async function PATCH(
             status: outcome,
             notes,
             follow_up_at: followUpAt,
-            call_attempts: (existing.call_attempts || 0) + 1,
+            call_attempts: isRecentPendingCall
+              ? Math.max(1, existing.call_attempts || 1)
+              : (existing.call_attempts || 0) + 1,
             last_called_at: now,
           }),
         }),
-        sbFetch<CallLog[]>("call_logs", {
-          method: "POST",
-          prefer: "return=representation",
-          body: JSON.stringify({
-            lead_id: id,
-            caller,
-            outcome,
-            duration_seconds: duration,
-            notes: notes || "",
-            called_at: now,
-          }),
-        }),
+        isRecentPendingCall
+          ? sbFetch<CallLog[]>(`call_logs?id=eq.${latestLog.id}`, {
+              method: "PATCH",
+              prefer: "return=representation",
+              body: JSON.stringify({
+                caller: caller || latestLog.caller || null,
+                outcome,
+                duration_seconds: duration,
+                notes: notes || "",
+              }),
+            })
+          : sbFetch<CallLog[]>("call_logs", {
+              method: "POST",
+              prefer: "return=representation",
+              body: JSON.stringify({
+                lead_id: id,
+                caller,
+                outcome,
+                duration_seconds: duration,
+                notes: notes || "",
+                called_at: now,
+              }),
+            }),
       ]);
 
       return NextResponse.json({
         lead: updatedLeads[0],
-        log: insertedLogs[0],
+        log: savedLogs[0],
+        updatedExistingLog: Boolean(isRecentPendingCall),
       });
     }
 

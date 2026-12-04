@@ -13,10 +13,12 @@ import {
   AlertCircle,
   UserCheck,
   Pencil,
+  History,
 } from "lucide-react";
 import { AdminHeader } from "@/components/blog/AdminHeader";
 import { SettingsModal } from "./SettingsModal";
 import { EditLeadModal } from "./EditLeadModal";
+import { CallsMadeView } from "./CallsMadeView";
 import {
   Lead,
   LeadList,
@@ -28,7 +30,7 @@ import {
 import "./crm.css";
 
 export function MainCrmWorkspace() {
-  const [tab, setTab] = useState<"batches" | "bookmarks">("batches");
+  const [tab, setTab] = useState<"batches" | "calls" | "bookmarks">("batches");
   const [lists, setLists] = useState<LeadList[]>([]);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
@@ -207,6 +209,14 @@ export function MainCrmWorkspace() {
               <Layers size={14} />
               <span>Batches & Split</span>
               <span className="crm-count-text">({lists.length})</span>
+            </button>
+            <button
+              onClick={() => setTab("calls")}
+              className={`crm-tab-btn ${tab === "calls" ? "is-active" : ""}`}
+            >
+              <History size={14} />
+              <span>Calls Made</span>
+              <span className="crm-count-text">({callLogs.length})</span>
             </button>
             <button
               onClick={() => setTab("bookmarks")}
@@ -426,6 +436,14 @@ export function MainCrmWorkspace() {
                   ))}
                 </div>
               </div>
+            )}
+
+            {tab === "calls" && (
+              <CallsMadeView
+                callLogs={callLogs}
+                leads={leads}
+                onEditLead={(lead) => setEditingLead(lead)}
+              />
             )}
 
             {tab === "bookmarks" && (
