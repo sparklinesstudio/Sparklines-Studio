@@ -235,6 +235,7 @@ export default function AiSeoPage() {
                 </ol>
                 <FounderPortraits />
                 <a href="tel:+919641861932" className={styles.textLink}>Call +91 96418 61932</a>
+                <a href="tel:+918101520236" className={styles.textLink}>Call +91 81015 20236</a>
               </div>
               <div id="ai-enquiry-form" className={styles.formWrap} tabIndex={-1} data-ai-reveal>
                 <div className={styles.formHeading}><h3>Request an AI SEO proposal</h3><Sparkles size={24} aria-hidden="true" /></div>

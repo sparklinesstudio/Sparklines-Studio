@@ -6,8 +6,11 @@ import { project as atelier } from "@/app/work/(search-case-studies)/atelier-nom
 import { project as halsted } from "@/app/work/(search-case-studies)/halsted-legal/content";
 import { project as jamesChristian } from "@/app/work/(search-case-studies)/james-christian-cosmetics/content";
 import type { SearchCaseStudy } from "./searchCaseStudyTypes";
+import { contekstSearchCase, luxoriaSearchCase } from "./studioSearchCases";
 
 export const searchCaseStudies = {
+  contekst: contekstSearchCase,
+  luxoria: luxoriaSearchCase,
   indigo,
   allIsland,
   walker,
@@ -17,6 +20,8 @@ export const searchCaseStudies = {
   jamesChristian,
 };
 
+export const allSearchCases: SearchCaseStudy[] = Object.values(searchCaseStudies);
+
 export const searchCaseHref = (project: SearchCaseStudy) => `/work/${project.slug}`;
 
 export const searchCaseByService: Partial<Record<string, { project: SearchCaseStudy; takeaway: string }>> = {
@@ -25,7 +30,7 @@ export const searchCaseByService: Partial<Record<string, { project: SearchCaseSt
   "chatgpt-seo-agency-kolkata": { project: northbridge, takeaway: "See how the project used commercial questions to check which brands ChatGPT named during buyer research." },
   "gemini-seo-agency-kolkata": { project: northbridge, takeaway: "The initial audit covered Gemini. The case shows how to check the same buying questions across several tools." },
   "claude-seo-agency-kolkata": { project: northbridge, takeaway: "The initial citation audit covered Claude. The case offers an example of benchmarking before changing content." },
-  "b2b-saas-seo-agency-pricing": { project: halsted, takeaway: "See how a professional services firm built around one buying need and tracked qualified consultations from search." },
+  "b2b-seo-company-kolkata": { project: halsted, takeaway: "See how a professional services firm built around one buying need and tracked qualified consultations from search." },
   "ecommerce-seo-retainer-pricing": { project: atelier, takeaway: "See what to protect when your store changes platform, from product URLs to organic revenue reporting." },
   "technical-seo-audit-pricing": { project: atelier, takeaway: "See how a crawl baseline, a tested redirect map and monitoring helped a store manage migration risk." },
   "local-seo-packages-for-small-business": { project: walker, takeaway: "If you operate in more than one Kolkata locality, give each real location accurate hours and contact details. Link its eligible Google Business Profile to the page customers need for directions or bookings." },

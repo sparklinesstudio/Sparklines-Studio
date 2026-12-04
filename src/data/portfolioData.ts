@@ -1,5 +1,4 @@
 import { project as houseOfKolam } from "@/app/work/branding/house-of-kolam/content";
-import { project as oraanjInteriorSeo } from "@/app/work/oraanj-interior-seo/content";
 import { project as contekstArchitectureSeo } from "@/app/work/contekst-architecture-seo/content";
 import { project as luxoriaMultilingualSeo } from "@/app/work/luxoria-multilingual-seo/content";
 import { project as maisonMoghadamPaid } from "@/app/work/maison-moghadam-paid/content";
@@ -31,7 +30,6 @@ export interface PortfolioItem {
 
 export const PORTFOLIO_DATA: PortfolioItem[] = [
   houseOfKolam,
-  oraanjInteriorSeo,
   contekstArchitectureSeo,
   luxoriaMultilingualSeo,
   maisonMoghadamPaid,

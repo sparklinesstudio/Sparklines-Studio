@@ -1,50 +1,28 @@
-import type { CSSProperties } from "react";
 import type { SearchCaseStudy } from "@/data/searchCaseStudyTypes";
 
-const artwork = {
-  film: {
-    paper: "#dbddff", ink: "#252f93", accent: "#ff784d",
-    scene: <><rect x="99" y="81" width="282" height="140" rx="10"/><path d="M100 110h280M122 95h8m9 0h8m9 0h8M125 184l45-38 33 28 28-20 46 40M128 200h224"/><circle cx="303" cy="154" r="24" fill="var(--art-accent)"/><path d="m298 144 15 10-15 10z"/><path d="M127 239h225m-180-7v14m60-14v14m60-14v14"/></>,
-  },
-  renovation: {
-    paper: "#fae1c7", ink: "#633818", accent: "#fb794d",
-    scene: <><path d="M103 93h274v140H103zM199 93v73h89v67m-185-62h54m16 0h26m34 0h55m43-78v54h46M149 93v38h50"/><path d="M113 222h28v-31h-28zm98-117h63v46h-63zm93 112h55v-29h-55z" fill="var(--art-accent)"/><path d="M103 249h274m-274-7v14m274-14v14M88 92v142m-7-142h14m-14 142h14"/></>,
-  },
-  hospitality: {
-    paper: "#e3e8ff", ink: "#2443a1", accent: "#f37154",
-    scene: <><path d="M109 128h262m-262 53h262m-197-91v147m63-147v147m66-147v147M109 220l262-110"/><rect x="108" y="88" width="264" height="150" rx="12"/><path d="M158 118c-11-21 19-32 29-13 5 11-7 25-14 32-5-6-11-12-15-19zm64 49c-11-21 19-32 29-13 5 11-7 25-14 32-5-6-11-12-15-19zm67-42c-11-21 19-32 29-13 5 11-7 25-14 32-5-6-11-12-15-19z" fill="var(--art-accent)"/><path d="M123 253h86m53 0h94"/></>,
-  },
-  research: {
-    paper: "#dbeee7", ink: "#19594d", accent: "#71bd9d",
-    scene: <><rect x="111" y="88" width="178" height="111" rx="12"/><rect x="191" y="135" width="178" height="101" rx="12" fill="var(--art-paper)"/><path d="M130 110h80m-80 18h105m-105 18h40m42 57h107m-107-16h134"/><path d="M246 99v36m-18-18h36m-30-12 24 24m0-24-24 24" strokeWidth="3"/><circle cx="220" cy="157" r="8" fill="var(--art-accent)"/><path d="M237 157h54m-156 66h35m116 29h83"/></>,
-  },
-  storefront: {
-    paper: "#ffe6d5", ink: "#8a432a", accent: "#ff9064",
-    scene: <><rect x="95" y="96" width="118" height="131" rx="8"/><rect x="267" y="96" width="118" height="131" rx="8"/><path d="M95 122h118m54 0h118M111 180h87m-87 14h57m116-14h84m-84 14h57M224 160h33m-9-9 9 9-9 9"/><path d="M111 135h87v32h-87zm173 0h38v32h-38zm46 0h38v32h-38z" fill="var(--art-accent)"/><circle cx="110" cy="109" r="2"/><circle cx="282" cy="109" r="2"/></>,
-  },
-  editorial: {
-    paper: "#ebe3fa", ink: "#55377a", accent: "#c698ef",
-    scene: <><rect x="177" y="80" width="126" height="73" rx="8" fill="var(--art-accent)"/><path d="M198 102h84m-84 14h60m-60 14h74M240 153v29m-112 22v-22h224v22m-112-22v22"/><rect x="88" y="204" width="80" height="45" rx="6"/><rect x="200" y="204" width="80" height="45" rx="6"/><rect x="312" y="204" width="80" height="45" rx="6"/><path d="M100 220h56m-56 12h40m72-12h56m-56 12h40m72-12h56m-56 12h40"/></>,
-  },
-  clinic: {
-    paper: "#f4e2ef", ink: "#773960", accent: "#e89fc5",
-    scene: <><rect x="118" y="86" width="150" height="150" rx="10"/><path d="M118 125h150m-125-20h7m10 0h7m10 0h7M142 151h72m-72 20h96m-96 20h52"/><rect x="233" y="147" width="128" height="91" rx="10" fill="var(--art-paper)"/><path d="M278 182h38m-19-19v38" strokeWidth="6"/><path d="M250 223h93m-204 29h100" stroke="var(--art-accent)" strokeWidth="3"/></>,
-  },
+const scenes = {
+  film: <><rect x="230" y="174" width="280" height="165" rx="7" fill="#11130f"/><path d="M247 191h246M247 319h246" stroke="#f3f3ef" strokeDasharray="12 11"/><circle cx="370" cy="256" r="40" fill="#ff601c"/><path d="m361 236 29 20-29 20Z" fill="#f3f3ef"/><path d="m210 374 70-30 72 23 76-34 104 20" className="search-art-draw" stroke="#073bff" strokeWidth="7"/></>,
+  renovation: <><path d="m236 246 128-97 128 97v109H236Z" fill="#e8edff"/><path d="m214 246 150-116 150 116" strokeWidth="9" stroke="#ff601c"/><path d="M336 355v-80h58v80m-132-86h44v42h-44zm162 0h44v42h-44z" fill="#f3f3ef"/><path d="M224 384h288m-288-8v16m288-16v16"/><g className="search-art-pin"><path d="M490 178c-48-48-48-80 0-80s48 32 0 80Z" fill="#ff601c"/><circle cx="490" cy="128" r="12" fill="#f3f3ef"/></g></>,
+  hospitality: <><rect x="280" y="155" width="180" height="210" fill="#e8edff"/><path d="M265 155h210M265 365h210" strokeWidth="8"/><path d="M345 365v-66h50v66" fill="#ff601c"/>{[0,1,2].map(r=>[0,1,2].map(c=><rect key={`${r}-${c}`} x={305+c*48} y={180+r*35} width="24" height="17" fill="#073bff" stroke="none"/>))}<g className="search-art-pin"><path d="M238 282c-43-42-43-72 0-72s43 30 0 72Z" fill="#ff601c"/><circle cx="238" cy="237" r="10" fill="#f3f3ef"/></g><path d="m491 326 26-44 26 44Z" fill="#b9d9ca"/><path d="M517 326v40"/></>,
+  research: <><path d="M265 216h211m-106 0v106" strokeDasharray="8 7" stroke="#073bff"/><rect x="216" y="165" width="147" height="83" rx="15" fill="#e8edff"/><rect x="398" y="165" width="147" height="83" rx="15" fill="#ffb48d"/><rect x="300" y="290" width="147" height="83" rx="15" fill="#f3f3ef"/><path d="M238 189h72m-72 19h101m81-19h72m-72 19h101m-198 104h72m-72 19h101"/><g className="search-art-spark" transform="translate(370 145)"><path d="M0-27V27M-27 0h54M-19-19l38 38m0-24-38 38" stroke="#073bff" strokeWidth="5"/></g></>,
+  storefront: <><rect x="213" y="173" width="130" height="183" rx="4" fill="#e8edff"/><rect x="417" y="173" width="130" height="183" rx="4" fill="#f3f3ef"/><path d="M213 199h130m74 0h130"/><path d="M231 220h94v65h-94z" fill="#b9d9ca"/><path d="M435 220h39v65h-39zm55 0h39v65h-39z" fill="#ff601c"/><path d="M231 307h75m-75 20h48m181-20h70m-70 20h48"/><g className="search-art-transfer"><path d="M358 261h43m-13-13 13 13-13 13" stroke="#073bff" strokeWidth="6"/></g></>,
+  editorial: <><rect x="304" y="156" width="140" height="92" rx="3" fill="#ff601c"/><path d="M326 179h94m-94 21h70m-70 21h86"/><path d="M374 248v41M246 321v-32h256v32m-128-32v32" className="search-art-draw" stroke="#073bff" strokeWidth="4"/>{[208,336,464].map(x=><g key={x}><rect x={x} y="321" width="78" height="62" rx="3" fill="#e8edff"/><path d={`M${x+13} 340h52m-52 17h36`}/></g>)}</>,
+  clinic: <><rect x="235" y="159" width="195" height="212" rx="5" fill="#e8edff"/><path d="M235 204h195m-166-23h19m15 0h19M259 232h104m-104 22h146m-146 22h81"/><rect x="384" y="255" width="142" height="106" rx="8" fill="#f3f3ef"/><path d="M430 306h49m-25-24v49" stroke="#ff601c" strokeWidth="12"/><g className="search-art-pin"><path d="M492 225c-41-41-41-71 0-71s41 30 0 71Z" fill="#ff601c"/><circle cx="492" cy="181" r="10" fill="#f3f3ef"/></g></>,
+  interiors: <><path d="M240 272v-48a59 59 0 0 1 118 0v48Z" fill="#e8edff"/><path d="M299 165v107m-59-53h118"/><path d="M263 325v-35q0-15 15-15h176q15 0 15 15v35" fill="#ffb48d"/><rect x="248" y="316" width="237" height="49" rx="12" fill="#ff601c"/><path d="M269 365v16m193-16v16m-103-95v30m-94 32h202"/><path d="M514 207v168m-30-168h60l-10-45h-40Z" fill="#f3cd76"/><path d="M215 387h332"/></>,
+  architecture: <><path d="M225 351V218l123-49v182Z" fill="#e8edff"/><path d="M348 351V142l178 56v153Z" fill="#b9d9ca"/><path d="M374 190h122v40H374zm0 64h122v40H374z" fill="#11130f"/><path d="M246 245h76m-76 33h76m-76 33h76"/><path d="M208 371h339" strokeWidth="4"/><path d="M348 126V91m-123 86v-35m301 32v-35M225 118h301" stroke="#ff601c" strokeDasharray="7 6"/></>,
+  international: <><circle cx="369" cy="263" r="103" fill="#e8edff"/><ellipse cx="369" cy="263" rx="48" ry="103"/><path d="M266 263h206m-194-46h182m-182 92h182M369 160v206"/><g className="search-art-pin"><path d="M402 254c-43-43-43-73 0-73s43 30 0 73Z" fill="#ff601c"/><circle cx="402" cy="210" r="10" fill="#f3f3ef"/></g>{["EN","FR","RU"].map((text,i)=><g key={text} transform={`translate(${214+i*119} 380)`}><rect width="72" height="34" fill="#f3f3ef"/><text x="36" y="23" textAnchor="middle" fill="#11130f" stroke="none" fontSize="17" fontFamily="monospace">{text}</text></g>)}</>,
 };
 
-export function SearchCaseArtwork({ visual }: { visual: SearchCaseStudy["visual"] }) {
-  const { paper, ink, accent, scene } = artwork[visual];
-
-  return (
-    <svg viewBox="0 0 480 300" className="search-case-art" aria-hidden="true" focusable="false"
-      style={{ "--art-paper": paper, "--art-accent": accent } as CSSProperties}>
-      <rect width="480" height="300" fill={paper}/>
-      <g stroke={ink} fill="none">
-        <rect x="22" y="22" width="436" height="256" rx="10" opacity=".23"/>
-        <path d="M22 61h436M22 265h436M58 61v204m364-204v204M38 42h8m7 0h8m7 0h8m316 0h46" opacity=".25"/>
-        <circle cx="240" cy="164" r="95" opacity=".15"/>
-        <g strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{scene}</g>
-      </g>
-    </svg>
-  );
+/** Authored vector scenes, not analytics screenshots. Results stay in HTML. */
+export function SearchCaseArtwork({ visual, compact = false }: { visual: SearchCaseStudy["visual"]; compact?: boolean }) {
+  return <svg viewBox="0 0 800 560" className={`search-case-art${compact ? " search-case-art-compact" : ""}`} aria-hidden="true" focusable="false">
+    <rect width="800" height="560" fill="#073bff" />
+    <g stroke="#f3f3ef" strokeWidth="1" opacity=".14" fill="none">{[80,160,240,320,400,480,560,640,720].map(x=><path key={x} d={`M${x} 0v560`} />)}{[80,160,240,320,400,480].map(y=><path key={y} d={`M0 ${y}h800`} />)}<circle cx="402" cy="282" r="220"/><circle cx="402" cy="282" r="170"/></g>
+    <path d="M30 54V30h24m692 0h24v24M30 506v24h24m692 0h24v-24" fill="none" stroke="#f3f3ef" strokeWidth="2"/>
+    <g className="search-art-scene" fill="none" stroke="#11130f" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M174 118h450v319H174Z" fill="#11130f" stroke="none"/><rect x="160" y="103" width="450" height="319" rx="5" fill="#f3f3ef"/><path d="M160 142h450"/><g fill="#ff601c" stroke="none"><circle cx="181" cy="123" r="4"/><circle cx="196" cy="123" r="4"/><circle cx="211" cy="123" r="4"/></g><path d="M429 123h157" stroke="#cccec5"/>{scenes[visual]}</g>
+    <g className="search-art-note" transform="translate(82 358) rotate(-9)"><rect x="6" y="8" width="176" height="115" fill="#11130f"/><rect width="176" height="115" fill="#f3cd76" stroke="#11130f" strokeWidth="2"/><path d="M18 87h138M20 68l28-14 27 7 31-32 40 8" fill="none" stroke="#11130f" strokeWidth="3"/><path d="m132 27 16 10-12 15" fill="none" stroke="#ff601c" strokeWidth="5"/><text x="19" y="23" fontFamily="monospace" fontSize="11" fill="#11130f">SEARCH / THE APPROACH</text></g>
+    <g className="search-art-mascot" stroke="#11130f" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M617 403v48l-29 17m87-65v48l27 17" fill="none"/><path d="M582 467q18-14 31-5v13h-40q-3-5 9-8Zm112-5q15-9 29 5 10 3 8 8h-39Z" fill="#f3f3ef"/><path d="M599 365q-39 10-34-20m117 21q35-2 33-33" fill="none"/><path d="m561 345-4-18q4-6 8 1l2 8 4-13q7-3 7 4l-3 18Zm149-14-4-18q4-6 8 1l2 8 4-13q7-3 7 4l-3 18Z" fill="#f3f3ef"/><rect x="591" y="291" width="100" height="124" rx="34" fill="#ff601c"/><ellipse cx="623" cy="335" rx="14" ry="20" fill="#f3f3ef"/><ellipse cx="655" cy="335" rx="14" ry="20" fill="#f3f3ef"/><g data-ai-pupils data-pupil-range="4" fill="#11130f" stroke="none"><ellipse cx="626" cy="338" rx="5" ry="9"/><ellipse cx="658" cy="338" rx="5" ry="9"/></g><path d="M626 371q17 16 33-2" fill="none"/><path d="M630 294v-23m-10 0h20"/></g>
+    <g className="search-art-spark" transform="translate(666 156)" stroke="#f3cd76" strokeWidth="4"><path d="M0-28V28M-28 0h56M-20-20l40 40m0-40-40 40"/></g>
+    <text x="32" y="510" fill="#f3f3ef" fontFamily="monospace" fontSize="11" letterSpacing="2">SPARKLINES STUDIO / SEARCH STORIES</text>
+  </svg>;
 }

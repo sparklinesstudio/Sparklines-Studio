@@ -21,7 +21,7 @@ import {
 export default function AigTravelInsurancePage() {
   const project = PORTFOLIO_DATA.find((p) => p.id === "aig-travel-insurance");
   const prevProject = PORTFOLIO_DATA.find((p) => p.id === "synthetix-keynote-film") || PORTFOLIO_DATA[0];
-  const nextProject = PORTFOLIO_DATA.find((p) => p.id === "oraanj-interior-seo") || PORTFOLIO_DATA[1];
+  const nextProject = PORTFOLIO_DATA.find((p) => p.id === "contekst-architecture-seo") || PORTFOLIO_DATA[1];
 
   if (!project) {
     notFound();

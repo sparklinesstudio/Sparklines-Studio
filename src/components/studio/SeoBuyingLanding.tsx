@@ -82,6 +82,7 @@ export function SeoBuyingLanding({ page }: { page: SeoBuyingPage }) {
               <h2 id="seo-enquiry-heading">{page.inquiry.label}</h2>
               <p>{page.inquiry.prompt}</p>
               <a className="svc-text-link" href="tel:+919641861932">Call +91 96418 61932</a>
+              <a className="svc-text-link" href="tel:+918101520236">Call +91 81015 20236</a>
             </div>
             <ContactForm inquiry={{ slug: page.slug, name: page.name, prompt: page.inquiry.prompt, seo: true }} showInquiryIntro={false} />
           </div>

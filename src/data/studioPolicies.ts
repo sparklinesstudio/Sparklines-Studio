@@ -90,7 +90,7 @@ export const termsSections: PolicySection[] = [
   {
     "id": "contact-legal",
     "title": "10. Inquiries & Legal Notices",
-    "content": "For legal notices, contract inquiries, or Statement of Work clarification, please direct all formal correspondence to:\n\nSparklines Studio Inc.\nLegal & Compliance Operations\nKolkata, West Bengal, India\nEmail: sparklinestudio.agency@gmail.com\nDirect: +91 9641861932"
+    "content": "For legal notices, contract inquiries, or Statement of Work clarification, please direct all formal correspondence to:\n\nSparklines Studio Inc.\nLegal & Compliance Operations\nKolkata, West Bengal, India\nEmail: sparklinestudio.agency@gmail.com\nDirect Lines: +91 9641861932 / +91 8101520236"
   }
 ];
 export const refundSections: PolicySection[] = [
@@ -102,6 +102,6 @@ export const refundSections: PolicySection[] = [
   {
     "id": "contact-legal",
     "title": "2. Inquiries & Legal Notices",
-    "content": "For legal notices, contract inquiries, or Statement of Work clarification, please direct all formal correspondence to:\n\nSparklines Studio Inc.\nLegal & Compliance Operations\nKolkata, West Bengal, India\nEmail: sparklinestudio.agency@gmail.com\nDirect: +91 9641861932"
+    "content": "For legal notices, contract inquiries, or Statement of Work clarification, please direct all formal correspondence to:\n\nSparklines Studio Inc.\nLegal & Compliance Operations\nKolkata, West Bengal, India\nEmail: sparklinestudio.agency@gmail.com\nDirect Lines: +91 9641861932 / +91 8101520236"
   }
 ];

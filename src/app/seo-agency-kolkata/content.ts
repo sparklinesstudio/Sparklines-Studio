@@ -70,7 +70,7 @@ export const service: StudioService = {
   related: [
     "local-seo-packages-for-small-business",
     "technical-seo-audit-pricing",
-    "b2b-saas-seo-agency-pricing",
+    "b2b-seo-company-kolkata",
     "ecommerce-seo-retainer-pricing",
     "ai-seo-agency-kolkata"
   ],

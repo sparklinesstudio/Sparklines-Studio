@@ -7,7 +7,7 @@ export const articleServices:Record<string,string[]>={
  "local-seo-for-small-businesses":["local-seo-packages-for-small-business","google-ads-agency-kolkata","website-development-agency-kolkata"],
  "brand-authenticity-strategy":["brand-strategy-agency-kolkata","branding-agency-kolkata","personal-branding-agency-kolkata"],
  "choose-website-framework-for-business":["website-development-agency-kolkata","ecommerce-development-agency-kolkata","technical-seo-audit-pricing"],
- "b2b-saas-marketing-funnel":["b2b-saas-seo-agency-pricing","saas-video-agency-kolkata","linkedin-ads-agency-kolkata"],
+ "b2b-saas-marketing-funnel":["saas-seo-agency-kolkata","saas-video-agency-kolkata","linkedin-ads-agency-kolkata"],
  "user-intent-optimization-ai-search-engines":["chatgpt-seo-agency-kolkata","gemini-seo-agency-kolkata","claude-seo-agency-kolkata"],
  "how-to-do-keyword-research":["seo-agency-kolkata","google-ads-agency-kolkata","ecommerce-seo-retainer-pricing"],
 };

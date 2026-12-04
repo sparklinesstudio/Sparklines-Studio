@@ -106,6 +106,11 @@ export function ContactForm({ inquiry, showInquiryIntro = true }: Props) {
         </button>
         <p className="contact-form-note">{inquiry ? "We’ll review your brief and get in touch to discuss scope and next steps." : "You’ll be taken to a confirmation page once your enquiry is sent."}</p>
       </fieldset>
+      <div className="contact-form-phones" aria-label="Call Sparklines Studio">
+        <span>Prefer to call?</span>
+        <a href="tel:+919641861932">+91 96418 61932</a>
+        <a href="tel:+918101520236">+91 81015 20236</a>
+      </div>
     </form>
   );
 }

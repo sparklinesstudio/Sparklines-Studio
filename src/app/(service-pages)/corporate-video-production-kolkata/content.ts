@@ -72,7 +72,7 @@ export const service: StudioService = {
     "",
     "brand-film-production-kolkata",
     "personal-branding-agency-kolkata",
-    "b2b-saas-seo-agency-pricing"
+    "b2b-seo-company-kolkata"
   ],
   reading: [
     "brand-authenticity-strategy"

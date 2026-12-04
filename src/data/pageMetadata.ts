@@ -20,7 +20,7 @@ export const pageMetadata: Readonly<Partial<Record<string, PageCopy>>> = {
   },
   work: {
     title: "Selected Work and Search Case Studies in Kolkata",
-    description: "See selected work by Sparklines Studio and third-party search case studies.",
+    description: "Explore Sparklines Studio projects in brand identity, SEO and AI search.",
   },
   "video-gallery": {
     title: "Video Gallery for Brand Films and Reels in Kolkata",
@@ -181,10 +181,6 @@ export const pageMetadata: Readonly<Partial<Record<string, PageCopy>>> = {
   "work/branding/house-of-kolam": {
     title: "House of Kolam Visual Identity & Packaging by Our Kolkata Team",
     description: "See House of Kolam’s identity, type and packaging designed by our Kolkata studio.",
-  },
-  "work/oraanj-interior-seo": {
-    title: "Oraanj Interiors SEO Case Study from Our Kolkata Studio",
-    description: "See the search strategy for Oraanj’s interiors portfolio from our Kolkata studio.",
   },
   "work/contekst-architecture-seo": {
     title: "Contekst Architecture SEO Case Study from Our Kolkata Studio",

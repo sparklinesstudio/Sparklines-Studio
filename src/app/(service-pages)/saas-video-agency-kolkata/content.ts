@@ -74,7 +74,7 @@ export const service: StudioService = {
   ],
   related: [
     "explainer-video-production-kolkata",
-    "b2b-saas-seo-agency-pricing",
+    "saas-seo-agency-kolkata",
     "linkedin-ads-agency-kolkata",
     "motion-graphics-agency-kolkata"
   ],

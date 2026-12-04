@@ -9,7 +9,6 @@ import { buyingPage as ecommerceTechnicalSeoAuditServices } from "@/app/(service
 import { buyingPage as shopifySeoServicesPricing } from "@/app/(service-pages)/shopify-seo-services-pricing/content";
 import { buyingPage as shopifySeoAuditCost } from "@/app/(service-pages)/shopify-seo-audit-cost/content";
 import { buyingPage as wordpressToShopifySeoMigrationServices } from "@/app/(service-pages)/wordpress-to-shopify-seo-migration-services/content";
-import { buyingPage as b2bSaasSeoAgencyPricing } from "@/app/(service-pages)/b2b-saas-seo-agency-pricing/content";
 import { seoBuyingRedirects } from "./seo-buying-redirects";
 
 export const seoBuyingPages = [
@@ -24,7 +23,6 @@ export const seoBuyingPages = [
   shopifySeoServicesPricing,
   shopifySeoAuditCost,
   wordpressToShopifySeoMigrationServices,
-  b2bSaasSeoAgencyPricing,
 ];
 
 export const seoBuyingPageBySlug = (slug: string) => seoBuyingPages.find(page => page.slug === slug);

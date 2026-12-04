@@ -2,24 +2,25 @@ import Link from "next/link";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { HeaderNavigation } from "@/components/Home Page Components/HeaderNavigation";
 import { BrandFooterBanner } from "@/components/Home Page Components/BrandFooterBanner";
-import { StudioMotion } from "@/components/studio/StudioMotion";
+import { MotionSwitch, StudioMotion } from "@/components/studio/StudioMotion";
 import { BrandingFeature, MotionMarquee } from "@/components/studio/HomeExperience";
 import { PortfolioArchive } from "@/components/studio/PortfolioArchive";
-import { SearchCaseArtwork } from "@/components/studio/SearchCaseArtwork";
+import { SearchCaseGrid } from "@/components/studio/SearchCaseGrid";
 import { StudioCta } from "@/components/studio/StudioSections";
 import {StructuredData} from "@/components/seo/StructuredData";
 import {pageGraph} from "@/lib/structuredData";
 import {ServiceConnections} from "@/components/studio/ServiceConnections";
 import { serviceMetadata } from "@/lib/serviceMetadata";
-import { searchCaseHref, searchCaseStudies } from "@/data/searchCaseStudies";
+import { allSearchCases } from "@/data/searchCaseStudies";
 import "@/components/studio/studio.css";
 import "@/components/studio/experience.css";
-import "@/components/studio/search-portfolio.css";
+import "@/components/studio/search-portfolio-editorial.css";
+import "@/components/studio/service-editorial.css";
 
 export const metadata = serviceMetadata({
   title: "Branding Portfolio & Search Case Studies",
   slug: "work",
-  description: "Explore the House of Kolam identity by Sparklines Studio and third-party case studies on local, technical and AI search.",
+  description: "Explore Sparklines Studio projects in branding, local SEO, technical search and AI visibility, from the brief to the results.",
 });
 
 export default function WorkPage() {
@@ -34,7 +35,7 @@ export default function WorkPage() {
             <div>
               <h1>Selected <em>work</em><span className="orange-period">.</span></h1>
               <div>
-                <p>Explore selected work, including the House of Kolam identity by Sparklines Studio and third-party search case studies. See the brief, the decisions and the files or reported outcomes available for each project.</p>
+                <p>Brand identities with a point of view. Search strategies with a business purpose. Explore the briefs, the decisions and the work behind Sparklines Studio projects.</p>
                 <a href="#portfolio-archive" className="studio-text-link">Explore the project boards <ArrowDownRight size={20} /></a>
                 <a href="#search-case-studies" className="studio-text-link">Browse the search case studies <ArrowDownRight size={20} /></a>
                 <Link href="/brand-film-production-kolkata" className="studio-text-link">Explore our film production <ArrowUpRight size={18} /></Link>
@@ -45,30 +46,10 @@ export default function WorkPage() {
           <BrandingFeature listing />
           <section id="search-case-studies" className="search-archive experience-pad" aria-labelledby="search-case-studies-title">
             <div className="search-archive-heading">
-              <h2 id="search-case-studies-title">Search case studies<span className="orange-period">.</span></h2>
-              <p>Six third-party case studies and one project spotlight, with reported results and lessons for Kolkata businesses.</p>
+              <div><p className="search-kicker">SPARKLINES STUDIO / SEO PORTFOLIO</p><h2 id="search-case-studies-title">Search with<br /><em>something to show.</em></h2></div>
+              <div><p>From London interiors to New York production studios. Explore how we connect search strategy, useful pages and business goals across different industries.</p><div className="search-archive-controls"><span>{allSearchCases.length} PROJECTS / LOCAL, TECHNICAL & AI SEO</span><MotionSwitch /></div></div>
             </div>
-            <div className="search-archive-grid">
-              {Object.values(searchCaseStudies).map(project => (
-                <article key={project.slug}>
-                  <Link href={searchCaseHref(project)} className="search-archive-card">
-                    <SearchCaseArtwork visual={project.visual} />
-                    <div className="search-card-copy">
-                      <span className="search-card-label">{"spotlight" in project ? "Project spotlight" : project.industry} · {project.duration}</span>
-                      <h3>{project.client}</h3>
-                      <p>{project.title}</p>
-                      <p className="search-card-label">{project.location}</p>
-                      <div className="search-card-bottom">
-                        <dl className="search-card-metrics">
-                          {project.metrics.map(([value, label]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                        </dl>
-                        <span className="search-card-action">{"spotlight" in project ? "Read spotlight" : "Read case study"} <ArrowUpRight size={18} aria-hidden="true" /></span>
-                      </div>
-                    </div>
-                  </Link>
-                </article>
-              ))}
-            </div>
+            <SearchCaseGrid />
           </section>
           <MotionMarquee reverse words={["Identity", "Packaging", "Motion", "Every touchpoint matters"]} />
           <PortfolioArchive />

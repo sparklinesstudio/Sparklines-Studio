@@ -179,3 +179,14 @@ Only visible artwork on devices with a fine mouse pointer tracks the cursor. Poi
 Check a fresh load and a client-side navigation. Inspect 320px, a normal mobile width and a wide desktop. Confirm full-width sections, readable text, clear CTAs and no horizontal overflow. Check sticky-stage entry, mid-scroll, final docking, reverse scrolling and resizing. Move the pointer near a character and then leave the window; check both eyes and repulsion. Switch motion off and verify the static layout and CTA. Verify schema and the absence of a visible breadcrumb if using this page style.
 
 Run focused lint, TypeScript or the production build, and `git diff --check`. Reuse the existing form flow without sending real test enquiries unless that submission is explicitly requested.
+
+## SEO portfolio and case studies
+
+The SEO portfolio uses the same paper, ink, blue and orange system. Its shared implementation is `SearchCaseStory.tsx`, with project-specific editorial content in `src/data/searchCaseDetails.ts` and styling in `search-portfolio-editorial.css`.
+
+- Keep the case-study sequence: illustrated hero, headline results, chapter links, expandable project facts, challenge, four illustrated strategy chapters, conversion interlude, results with measurement context, rationale, service-aware enquiry and related projects.
+- All published SEO projects appear in the work-page archive through `SearchCaseGrid`. Use three columns on wide screens, two on tablets and one on mobile, with thin ink borders, paper cards, small offset shadows and restrained pointer tilt.
+- Covers use authored SVG scenes in `SearchCaseArtwork`, with a different industry illustration for each project. Supporting SVGs explain the strategy; they are decorative diagrams rather than analytics screenshots or measured data plots.
+- Keep text and reported metrics in HTML. Credit Sparklines Studio for project delivery, as confirmed by the owner. Preserve the supplied figures, periods and attribution; expanded explanations must not introduce invented results or testimonials.
+- Animation, pointer response and SVG pupil tracking respect `StudioMotion`, its visible motion switch and the operating system's reduced-motion preference. Maintain a complete static page when movement is off.
+- Preserve each project URL and canonical. Each case study links to its relevant SEO service, the work archive and other search projects, with page, breadcrumb and article structured data.

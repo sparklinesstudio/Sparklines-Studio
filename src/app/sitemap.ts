@@ -23,6 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/video-gallery",
     "/contact",
     "/about",
+    "/b2b-seo-company-kolkata",
+    "/saas-seo-agency-kolkata",
     "/privacy-policy",
     "/terms-and-conditions",
     "/refund-policy",

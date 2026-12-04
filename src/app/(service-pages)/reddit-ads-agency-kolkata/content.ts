@@ -71,7 +71,7 @@ export const service: StudioService = {
   related: [
     "paid-ads-agency-kolkata",
     "saas-video-agency-kolkata",
-    "b2b-saas-seo-agency-pricing",
+    "b2b-seo-company-kolkata",
     "google-ads-agency-kolkata"
   ],
   reading: [

@@ -73,7 +73,7 @@ export const service: StudioService = {
     "ai-seo-agency-kolkata",
     "chatgpt-seo-agency-kolkata",
     "gemini-seo-agency-kolkata",
-    "b2b-saas-seo-agency-pricing"
+    "b2b-seo-company-kolkata"
   ],
   reading: [
     "user-intent-optimization-ai-search-engines",

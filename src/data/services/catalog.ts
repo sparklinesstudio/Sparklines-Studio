@@ -9,7 +9,6 @@ import { service as seoAgencyKolkata } from "@/app/seo-agency-kolkata/content";
 import { service as chatgptSeoAgencyKolkata } from "@/app/(service-pages)/chatgpt-seo-agency-kolkata/content";
 import { service as geminiSeoAgencyKolkata } from "@/app/(service-pages)/gemini-seo-agency-kolkata/content";
 import { service as claudeSeoAgencyKolkata } from "@/app/(service-pages)/claude-seo-agency-kolkata/content";
-import { service as b2bSaasSeoAgencyPricing } from "@/app/(service-pages)/b2b-saas-seo-agency-pricing/content";
 import { service as ecommerceSeoRetainerPricing } from "@/app/(service-pages)/ecommerce-seo-retainer-pricing/content";
 import { service as realEstateSeoAgencyKolkata } from "@/app/(service-pages)/real-estate-seo-agency-kolkata/content";
 import { service as interiorDesignSeoAgencyKolkata } from "@/app/(service-pages)/interior-design-seo-agency-kolkata/content";
@@ -47,7 +46,6 @@ export const studioServices: StudioService[] = [
   chatgptSeoAgencyKolkata,
   geminiSeoAgencyKolkata,
   claudeSeoAgencyKolkata,
-  b2bSaasSeoAgencyPricing,
   ecommerceSeoRetainerPricing,
   realEstateSeoAgencyKolkata,
   interiorDesignSeoAgencyKolkata,

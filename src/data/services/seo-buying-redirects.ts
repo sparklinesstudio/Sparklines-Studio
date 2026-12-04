@@ -10,5 +10,5 @@ export const seoBuyingRedirects: Record<string, string> = {
   "ecommerce-technical-seo-audit": "ecommerce-technical-seo-audit-services",
   "shopify-seo-services": "shopify-seo-services-pricing",
   "shopify-seo-audit": "shopify-seo-audit-cost",
-  "b2b-seo-agency-kolkata": "b2b-saas-seo-agency-pricing",
+  "b2b-seo-agency-kolkata": "b2b-seo-company-kolkata",
 };

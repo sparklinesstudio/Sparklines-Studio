@@ -22,5 +22,5 @@ export const project: SearchCaseStudy = {
   ],
   measurement: "The case reports qualified consultations attributed to organic search over 12 months and matter revenue attributed to organic and referral channels over 18 months.",
   application: "A Kolkata professional services firm can pick one engagement it wants more of, document what a suitable enquiry looks like, and build pages that answer scope, timing and eligibility questions.",
-  service: "b2b-saas-seo-agency-pricing",
+  service: "b2b-seo-company-kolkata",
 };

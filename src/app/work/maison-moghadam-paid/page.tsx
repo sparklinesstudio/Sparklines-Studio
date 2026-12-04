@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { project } from "./content";
 import { project as prevProject } from "@/app/work/branding/house-of-kolam/content";
-import { project as nextProject } from "@/app/work/oraanj-interior-seo/content";
+import { project as nextProject } from "@/app/work/contekst-architecture-seo/content";
 import { HeaderNavigation } from "@/components/Home Page Components/HeaderNavigation";
 import { TestimonialsSection } from "@/components/Home Page Components/TestimonialsSection";
 import { CtaFloatingSection } from "@/components/Home Page Components/CtaFloatingSection";
