@@ -17,6 +17,10 @@ export async function POST(request: Request) {
     const website = clean(body.website, 500);
     const service = selected?.name || clean(body.service, 200) || "General consultation";
     const message = clean(body.message, 10000);
+    const submittedPath = clean(body.sourcePage, 300);
+    const sourcePage = /^\/[a-zA-Z0-9/_-]*$/.test(submittedPath)
+      ? new URL(submittedPath, request.url).toString()
+      : "Not provided";
 
     if (!name || (selected ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) : !phone)) {
       return NextResponse.json({ success: false, message: selected ? "Please add your name and a valid email address." : "Name and phone number are required." }, { status: 400 });
@@ -46,7 +50,8 @@ export async function POST(request: Request) {
       text: [
         `Name: ${name}`, `Email: ${email || "Not provided"}`,
         `Phone: ${phone || "Not provided"}`, `Website: ${website || "Not provided"}`,
-        `Service: ${service}`, "", "Message:", message || "No additional message provided.",
+        `Service: ${service}`, `Source page: ${sourcePage}`,
+        "", "Message:", message || "No additional message provided.",
       ].join("\n"),
     });
     return NextResponse.json({ success: true, message: "Message sent successfully!" });

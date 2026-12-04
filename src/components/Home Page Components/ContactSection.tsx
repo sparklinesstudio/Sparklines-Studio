@@ -48,7 +48,7 @@ export function ContactSection() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, sourcePage: window.location.pathname }),
       });
 
       const data = await res.json();

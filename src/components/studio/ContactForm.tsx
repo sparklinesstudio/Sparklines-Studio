@@ -49,7 +49,7 @@ export function ContactForm({ inquiry, showInquiryIntro = true }: Props) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, number, website, ...details }),
+        body: JSON.stringify({ name, email, number, website, sourcePage: window.location.pathname, ...details }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message || "Your enquiry could not be sent. Please try again or email us.");

@@ -14,8 +14,8 @@ export function findServiceInquiry(value: unknown): ServiceInquiry | undefined {
   if (value === "saas-seo-agency-kolkata") return { slug: value, name: "SaaS SEO Agency Kolkata", prompt: "Tell us about your SaaS product, target buyers and demo goals.", seo: true };
   const seo = seoBuyingPageForInquiry(value);
   if (seo) return { slug: seo.slug, name: seo.name, prompt: seo.inquiry.prompt, seo: true };
-  if (typeof value !== "string" || !Object.hasOwn(serviceSalesCopy, value)) return undefined;
+  if (typeof value !== "string") return undefined;
   const service = serviceBySlug(value);
   const copy = serviceSalesCopy[value];
-  if (service && copy) return { slug: service.slug, name: service.name, prompt: copy.brief };
+  if (service) return { slug: service.slug, name: service.name, prompt: copy?.brief ?? service.description };
 }
