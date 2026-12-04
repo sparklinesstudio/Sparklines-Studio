@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { founders } from "@/data/founders";
+import { ContactForm } from "./ContactForm";
+import { findServiceInquiry } from "@/lib/serviceInquiry";
 import "./founder-brief.css";
 
 export function FounderPortraits() {
@@ -17,15 +19,18 @@ export function FounderPortraits() {
 }
 
 export function FounderBrief({ title, note, href, label }: { title: string; note: string; href: string; label: string }) {
+  const serviceSlug = new URL(href, "https://sparklinesstudio.com").searchParams.get("service");
+  const inquiry = findServiceInquiry(serviceSlug);
   return (
-    <section className="founder-brief">
+    <section className="founder-brief" id="service-enquiry">
       <div className="svc-wrap founder-brief-layout">
-        <FounderPortraits />
         <div>
+          <FounderPortraits />
           <h2>{title}</h2>
           <p>{note}</p>
           <Link href={href} className="svc-button">{label}</Link>
         </div>
+        <div className="founder-brief-form"><h3>Tell us about your project</h3><ContactForm inquiry={inquiry} showInquiryIntro={false} /></div>
       </div>
     </section>
   );
