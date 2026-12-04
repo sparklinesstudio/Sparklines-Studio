@@ -42,9 +42,8 @@ export async function POST(request: Request) {
       secure: true,
       auth: { user: sender, pass: password },
     });
-    await transport.sendMail({
+    const mail = {
       from: { name: "Sparklines Studio Website", address: sender },
-      to: recipients,
       replyTo: email || undefined,
       subject: `New website enquiry: ${service}`,
       text: [
@@ -53,7 +52,18 @@ export async function POST(request: Request) {
         `Service: ${service}`, `Source page: ${sourcePage}`,
         "", "Message:", message || "No additional message provided.",
       ].join("\n"),
-    });
+    };
+    const deliveries = await Promise.allSettled(recipients.map(async recipient => {
+      const result = await transport.sendMail({ ...mail, to: recipient });
+      if (!result.accepted.includes(recipient) || result.rejected.length) {
+        throw new Error(`SMTP did not accept ${recipient}`);
+      }
+    }));
+    const failed = deliveries.flatMap((result, index) => result.status === "rejected" ? [recipients[index]] : []);
+    if (failed.length) {
+      console.error("Contact mail delivery failed for:", failed.join(", "));
+      return NextResponse.json({ success: false, message: "Your enquiry could not reach every studio inbox. Please call or email us directly." }, { status: 502 });
+    }
     return NextResponse.json({ success: true, message: "Message sent successfully!" });
   } catch (error) {
     console.error("Contact mail delivery failed:", error);
