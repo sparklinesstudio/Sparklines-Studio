@@ -6,16 +6,17 @@ export const weddingLandings = {
   photography: {
     path: weddingPhotography,
     title: "Wedding Photoshoot Company In India",
-    description: "Wedding photoshoot company in India for candid wedding photography, traditional family portraits, bridal shoots and pre-wedding sessions. Plan your coverage with Sparklines Studio.",
+    description: "Wedding photoshoot company in India for candid wedding photography, bridal portraits and pre-wedding shoots. Plan your coverage with Sparklines Studio.",
+    relatedKeywords: ["candid wedding photography India", "pre-wedding photoshoot India", "traditional wedding photography", "bridal portrait photography"],
     hero: "Candid moments, family portraits and all the details you chose. Wedding photography planned around your people and your celebrations, anywhere in India.",
-    introTitle: "Photographs of the day. And everyone who made it yours.",
-    intro: "A wedding photoshoot needs room for both the planned pictures and everything happening around them. Our photographers make time for your couple portraits and family groups, then stay close to the moments you cannot schedule.",
+    introTitle: "Wedding photography in India, with room for every moment.",
+    intro: "Sparklines Studio is a wedding photoshoot company in India, based in Kolkata. We plan candid wedding photography, couple portraits and traditional family photographs around your celebrations, with time for the moments you cannot schedule.",
     details: [
       ["Candid wedding photography", "The conversations, reactions and celebrations as they happen. We work around your rituals and give gentle direction when you need it."],
       ["Traditional photographs & portraits", "A clear family photo list, bridal and groom portraits, and photographs of your outfits, jewellery and venue details."],
       ["An edited photo collection", "A curated digital gallery of edited photographs. Albums, priority selections and extra sessions are listed separately in your proposal."],
     ],
-    planningTitle: "A little planning makes better photographs.",
+    planningTitle: "Planning your wedding photoshoot in India.",
     planning: "Share your ceremony schedule, venues and the family photographs that matter to you. If both sides are getting ready at different locations, we plan separate photographers. For outdoor portraits, we choose a practical window with comfortable light and a weather alternative.",
     pricing: "Wedding photography packages depend on the number of events, coverage hours, photographer count and travel. Tell us your budget and we will explain what can fit, including editing, albums and any venue or travel charges. A budget range is a starting point, not a confirmed package price.",
     faqs: [
@@ -30,16 +31,17 @@ export const weddingLandings = {
   videography: {
     path: weddingVideography,
     title: "Wedding Videoshoot Company In India",
-    description: "Wedding videoshoot company in India for cinematic wedding films, ceremony recordings, pre-wedding videos and wedding reels. Plan your videography with Sparklines Studio.",
+    description: "Wedding videoshoot company in India for cinematic wedding films, ceremony recordings and pre-wedding videos. Plan with Sparklines Studio.",
+    relatedKeywords: ["wedding videography India", "cinematic wedding films India", "pre-wedding videoshoot", "wedding ceremony videography", "wedding reels"],
     hero: "Your vows, your family’s voices and a dance floor worth remembering. Wedding videography and cinematic films for celebrations across India.",
-    introTitle: "A wedding film with your people at its heart.",
-    intro: "A good wedding video gives you more than a sequence of beautiful shots. We plan the filming around your events, the voices you want to keep and the way you want to watch it back. Your traditions and your schedule shape the coverage.",
+    introTitle: "Wedding videography in India, with your people at its heart.",
+    intro: "Sparklines Studio is a wedding videoshoot company in India, creating cinematic wedding films, ceremony recordings and pre-wedding videos. We plan the filming around your events, the voices you want to keep and the way you want to watch it back.",
     details: [
       ["Cinematic wedding films", "An edited highlights film built around the people and moments of your wedding. We agree the style, approximate length and music approach before filming."],
       ["Ceremony & performance recordings", "Longer recordings of rituals, speeches or sangeet performances can be included. Continuous coverage and sound access are planned in advance."],
       ["Pre-wedding videos & wedding reels", "A couple film before the wedding, a save-the-date video or short vertical edits for sharing. Each format is scoped in your proposal."],
     ],
-    planningTitle: "The sound matters as much as the picture.",
+    planningTitle: "Planning your wedding videoshoot, picture and sound.",
     planning: "Tell us which vows, speeches and family messages you want recorded. We coordinate with your officiant, venue and sound team for microphone access and camera positions. Share the running order and filming restrictions so we can plan continuous coverage where it is needed.",
     pricing: "Wedding videography packages depend on the events, filming hours, camera crew, audio setup and edits you choose. A short cinematic highlights film and a full ceremony recording are different deliverables. Your quote lists each film, its format, delivery schedule and any travel costs.",
     faqs: [

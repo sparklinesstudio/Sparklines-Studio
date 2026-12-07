@@ -37,22 +37,22 @@ export function WeddingForm({ inquiry, initialCelebration, coverage = "Photograp
   if (sent) return <div ref={successRef} className={styles.formSuccess} tabIndex={-1} role="status"><Check size={32} aria-hidden="true" /><h3>Thank you for your enquiry.</h3><p>We’ll call you to discuss your shoot, check availability and explain the next steps. Your dates are confirmed only after the booking process is complete.</p><a href="tel:+919641861932" className={styles.cta}>Call the studio <ArrowUpRight size={17} aria-hidden="true" /></a></div>;
 
   return <form className={styles.form} onSubmit={submit} aria-busy={pending} aria-label="Wedding shoot enquiry">
-    <h3>Request a quote</h3><p>For {coverage.toLowerCase()}. All fields below are required.</p>
+    <div className={styles.formTitle}><h3>Your wedding details</h3><span>{coverage}</span></div><p>Complete the details below and we’ll call you about your shoot. All fields are required.</p>
     <fieldset disabled={pending}>
       <div className={styles.formGrid}>
         <label>Name<input name="name" required autoComplete="name" placeholder="Your full name" maxLength={150} /></label>
-        <label>Phone number<input type="tel" name="number" required autoComplete="tel" placeholder="e.g. +91 98765 43210" minLength={7} maxLength={40} /></label>
+        <label>Phone number<input type="tel" inputMode="tel" name="number" required autoComplete="tel" placeholder="e.g. +91 98765 43210" minLength={7} maxLength={40} /></label>
         <label>Location<input name="location" required placeholder="City and venue, if known" maxLength={300} /></label>
         <label>Budget<select name="budget" required defaultValue=""><option value="" disabled>Select your budget</option>{weddingBudgets.map(budget => <option key={budget}>{budget}</option>)}</select></label>
       </div>
       <fieldset ref={choicesRef} className={styles.shootChoices} aria-describedby="shoot-help">
-        <legend>Type of shoot <small id="shoot-help">— choose one or more</small></legend>
+        <legend>Type of shoot <small id="shoot-help">{selected.length ? `${selected.length} selected` : "Choose one or more"}</small></legend>
         <div>{weddingShootTypes.map(name => <label key={name}><input type="checkbox" name="celebration" value={name} checked={selected.includes(name)} onChange={() => setSelected(current => current.includes(name) ? current.filter(item => item !== name) : [...current, name])} /><span>{name === "The wedding day" ? "Wedding day" : name}</span></label>)}</div>
       </fieldset>
       <label className={styles.consent}><input type="checkbox" required /><span>I agree that Sparklines Studio can use these details to contact me about this enquiry.</span></label>
       {error && <p ref={errorRef} className={styles.formError} tabIndex={-1} role="alert">{error} You can also call <a href="tel:+919641861932">+91 96418 61932</a>.</p>}
       <button className={styles.cta} type="submit" disabled={pending}>{pending ? <><Loader2 size={17} className={styles.spinner} aria-hidden="true" />Sending enquiry…</> : <>Request a call back<ArrowUpRight size={17} aria-hidden="true" /></>}</button>
-      <p className={styles.formNote}>We use your details to respond and prepare a quote. Your enquiry is sent to our studio team by email. This form does not reserve your dates.</p>
+      <p className={styles.formNote}>Your budget helps us plan the scope; the final quote is agreed with you. Your enquiry is emailed to our studio team and does not reserve your dates.</p>
     </fieldset>
   </form>;
 }

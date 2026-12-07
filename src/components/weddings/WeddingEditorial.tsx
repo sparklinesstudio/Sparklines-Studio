@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
-import { AmbientVideo, Reveal } from "@/components/studio/StudioMotion";
+import { AmbientVideo } from "@/components/studio/StudioMotion";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { weddingCelebrations, weddingFaqs, weddingGallery, weddingHome, weddingHref, weddingPhotography, weddingVideography, relatedWeddingPages, type WeddingCelebration, type WeddingFaq } from "@/data/weddings";
 import { weddingGalleryAssets, weddingHeroPhoto, weddingPhoto, weddingPhotos, weddingVideos, type WeddingGalleryAsset } from "@/data/weddingMedia";
@@ -12,6 +12,7 @@ import { WeddingForm } from "./WeddingForm";
 import { WeddingMasonry } from "./WeddingMasonry";
 import { WeddingTransition } from "./WeddingMotion";
 import { WeddingWords } from "./WeddingWords";
+import { WeddingDepth } from "./WeddingDepth";
 import styles from "./wedding-editorial.module.css";
 
 function Photo({ index = 0, haldi = false, className = "" }: { index?: number; haldi?: boolean; className?: string }) {
@@ -21,6 +22,12 @@ function Photo({ index = 0, haldi = false, className = "" }: { index?: number; h
 
 function Cta({ children = "Get a wedding quote", light = false }: { children?: React.ReactNode; light?: boolean }) {
   return <a href="#wedding-enquiry" className={`${styles.cta} ${light ? styles.lightCta : ""}`}>{children}<ArrowUpRight size={17} aria-hidden="true" /></a>;
+}
+
+function PhotoStack({ kind }: { kind: WeddingDiscipline }) {
+  const main = weddingPhoto("pre-wedding", kind === "photography" ? 4 : 27);
+  const overlay = weddingPhoto("haldi", 3);
+  return <div className={styles.photoStack} data-wedding-photo-stack><Image className={styles.stackMain} src={main.src} alt={main.alt} width={main.width} height={main.height} unoptimized loading="lazy" /><Image className={styles.stackOverlay} src={overlay.src} alt={overlay.alt} width={overlay.width} height={overlay.height} unoptimized loading="lazy" /></div>;
 }
 
 function Hero({ kind, celebration }: { kind?: WeddingDiscipline; celebration?: WeddingCelebration }) {
@@ -36,23 +43,25 @@ function Hero({ kind, celebration }: { kind?: WeddingDiscipline; celebration?: W
 }
 
 export function WeddingEnquiry({ inquiry = weddingHome.slice(1), initialCelebration, coverage = "Photography & videography" }: { inquiry?: string; initialCelebration?: string; coverage?: string }) {
+  const shoot = coverage === "Photography" ? "wedding photoshoot" : coverage === "Videography" ? "wedding videoshoot" : "wedding photography & films";
   return <section id="wedding-enquiry" className={`${styles.section} ${styles.enquiry}`} aria-labelledby="enquiry-heading">
-    <div className={styles.enquiryAside}><Photo index={19} /><div><h2 id="enquiry-heading">Tell us about<br /><em>your shoot.</em></h2><p>Share your location, celebrations and budget. We’ll get back to you about availability and a coverage plan.</p><a href="tel:+919641861932">Call +91 96418 61932 <ArrowUpRight size={17} aria-hidden="true" /></a></div></div>
-    <WeddingForm key={inquiry} inquiry={inquiry} initialCelebration={initialCelebration} coverage={coverage} />
+    <WeddingDepth scene="enquiry" />
+    <div className={styles.enquiryHeader}><h2 id="enquiry-heading">Let’s plan your{" "}<br /><em>{shoot}.</em></h2><div><p>Tell us where you’re celebrating, the events you need covered and your budget. We’ll check availability and call you to discuss a clear plan.</p><a href="tel:+919641861932">Prefer a conversation? +91 96418 61932 <ArrowUpRight size={15} aria-hidden="true" /></a></div></div>
+    <div className={styles.enquiryLayout}><div className={styles.enquiryAside}><Photo index={19} /><div><h3>What happens next</h3><ol><li>We discuss your events, location and the coverage you need.</li><li>You receive a proposal with the team, deliverables and costs.</li></ol><p>We confirm your dates after the agreed booking process.</p></div></div><WeddingForm key={inquiry} inquiry={inquiry} initialCelebration={initialCelebration} coverage={coverage} /></div>
   </section>;
 }
 
 function Faqs({ faqs, kind }: { faqs: readonly WeddingFaq[]; kind?: WeddingDiscipline }) {
-  return <section className={`${styles.section} ${styles.faqSection}`} aria-labelledby="faq-heading"><div className={styles.faqPhoto}><Photo index={kind === "videography" ? 35 : 8} /><h2 id="faq-heading">Before you<br /><em>book.</em></h2></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={18} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></section>;
+  return <section className={`${styles.section} ${styles.faqSection}`} aria-labelledby="faq-heading"><div className={styles.faqPhoto}><Photo index={kind === "videography" ? 35 : 8} /><h2 id="faq-heading">{kind === "photography" ? "Wedding photography questions." : kind === "videography" ? "Wedding videography questions." : "Wedding shoot questions."}</h2></div><div className={styles.faqs}>{faqs.map(([question, answer]) => <details key={question}><summary>{question}<Plus size={18} aria-hidden="true" /></summary><p>{answer}</p></details>)}</div></section>;
 }
 
 function Services({ kind }: { kind?: WeddingDiscipline }) {
-  return <section id="celebrations" className={`${styles.section} ${styles.services}`} aria-labelledby="services-heading"><div className={styles.sectionHeading}><h2 id="services-heading">Coverage for<br /><em>every celebration.</em></h2><p>Book a single shoot or plan the full wedding with us. Explore the coverage and planning details for each event.</p></div><div className={styles.serviceGrid}>{weddingCelebrations.filter(item => !item.kind).map((item, index) => <Link key={item.slug} href={weddingHref(item)} className={styles.serviceCard}><div><Photo index={index === 0 ? 3 : index * 7} haldi={index === 0} /></div><h3>{item.name}<ArrowUpRight size={18} aria-hidden="true" /></h3><p>{kind === "photography" ? "Photography" : kind === "videography" ? "Videography" : "Photography & video"}</p></Link>)}</div></section>;
+  return <section id="celebrations" className={`${styles.section} ${styles.services}`} aria-labelledby="services-heading"><div className={styles.sectionHeading}><h2 id="services-heading">{kind === "photography" ? "Photography for every wedding celebration." : kind === "videography" ? "Videography for every wedding celebration." : "Coverage for every wedding celebration."}</h2><p>From pre-wedding shoots and engagement to haldi, mehndi, sangeet and reception coverage. Book one event or plan your full wedding photography and videography with us.</p></div><div className={styles.serviceGrid}>{weddingCelebrations.filter(item => !item.kind).map((item, index) => <Link key={item.slug} href={weddingHref(item)} className={styles.serviceCard}><div><Photo index={index === 0 ? 3 : index * 7} haldi={index === 0} /></div><h3>{item.name}<ArrowUpRight size={18} aria-hidden="true" /></h3><p>{kind === "photography" ? "Photography" : kind === "videography" ? "Videography" : "Photography & video"}</p></Link>)}</div></section>;
 }
 
 function Work({ kind, assets, title }: { kind?: WeddingDiscipline; assets?: WeddingGalleryAsset[]; title?: string }) {
   const items = assets ?? (kind === "videography" ? weddingVideos : kind === "photography" ? weddingPhotos.filter((_, index) => index % 5 === 0) : weddingGalleryAssets.filter((asset, index) => asset.type === "video" || index % 8 === 0));
-  return <section id="wedding-work" className={`${styles.section} ${styles.work}`} aria-labelledby="work-heading"><div className={styles.sectionHeading}><h2 id="work-heading">{title ?? (kind === "videography" ? "Wedding films, in motion." : kind === "photography" ? "A few photographs from our shoots." : "Our wedding work.")}</h2><div><p>{kind === "videography" ? "Watch our films below. Use the sound control to listen; tap a playing film to pause." : "Couple portraits, pre-wedding sessions and haldi celebrations. Open a photograph to see the full frame."}</p><Link href={weddingGallery} className={styles.textLink}>View the complete gallery <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div><WeddingMasonry assets={items} /></section>;
+  return <section id="wedding-work" className={`${styles.section} ${styles.work}`} aria-labelledby="work-heading"><div className={styles.sectionHeading}><h2 id="work-heading">{title ?? (kind === "videography" ? "Cinematic wedding films & videos." : kind === "photography" ? "Candid wedding photography & pre-wedding shoots." : "Our wedding photography & films.")}</h2><div><p>{kind === "videography" ? "Watch our wedding films below. Use the sound control to listen; tap a playing film to pause." : "Couple portraits, pre-wedding photoshoots and haldi photography from our work. Open a photograph to see the full frame."}</p><Link href={weddingGallery} className={styles.textLink}>View the complete gallery <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div><WeddingMasonry assets={items} /></section>;
 }
 
 function OtherDiscipline({ kind }: { kind: WeddingDiscipline }) {
@@ -63,11 +72,11 @@ function OtherDiscipline({ kind }: { kind: WeddingDiscipline }) {
 export function WeddingDisciplinePage({ kind }: { kind: WeddingDiscipline }) {
   const data = weddingLandings[kind];
   return <main id="main-content"><StructuredData id="wedding-service-schema" data={weddingGraph(data.title, data.description, data.path, data.faqs, kind === "photography" ? "Wedding photography" : "Wedding videography")} /><Hero kind={kind} />
-    <section className={`${styles.section} ${styles.intro}`} aria-labelledby="intro-heading"><div className={styles.introPhotos} data-wedding-photo-row><Photo index={kind === "photography" ? 4 : 27} /><Photo index={3} haldi /></div><Reveal className={styles.introCopy}><h2 id="intro-heading">{data.introTitle}</h2><p>{data.intro}</p>{data.details.map(([heading, body]) => <div className={styles.scope} key={heading}><h3>{heading}</h3><p>{body}</p></div>)}<Cta>Check availability</Cta></Reveal></section>
+    <section className={`${styles.section} ${styles.intro} ${styles.introLanding}`} aria-labelledby="intro-heading"><WeddingDepth scene="intro" /><div className={styles.introCopy}><h2 id="intro-heading">{data.introTitle}</h2><p>{data.intro}</p>{data.details.map(([heading, body]) => <div className={styles.scope} key={heading}><h3>{heading}</h3><p>{body}</p></div>)}<Cta>Check availability</Cta></div><PhotoStack kind={kind} /></section>
     <WeddingTransition /><Services kind={kind} />
-    <section className={`${styles.section} ${styles.planning}`} aria-labelledby="planning-heading"><Reveal><h2 id="planning-heading">{data.planningTitle}</h2><p>{data.planning}</p><h3>Planning a destination wedding?</h3><p>Whether it’s a wedding in your hometown or a celebration in Rajasthan, Goa, Kerala or another part of India, we confirm the crew, travel and venue access before booking.</p><Link href="/weddings/destination-wedding-photography-videography-india" className={styles.textLink}>Destination wedding coverage <ArrowUpRight size={16} aria-hidden="true" /></Link></Reveal><Photo index={kind === "photography" ? 23 : 42} /></section>
+    <section className={`${styles.section} ${styles.planning}`} aria-labelledby="planning-heading"><div><h2 id="planning-heading">{data.planningTitle}</h2><p>{data.planning}</p><h3>Planning a destination wedding?</h3><p>Whether it’s a wedding in your hometown or a celebration in Rajasthan, Goa, Kerala or another part of India, we confirm the crew, travel and venue access before booking.</p><Link href="/weddings/destination-wedding-photography-videography-india" className={styles.textLink}>Destination wedding coverage <ArrowUpRight size={16} aria-hidden="true" /></Link></div><Photo index={kind === "photography" ? 23 : 42} /></section>
     <WeddingTransition offset={5} /><Work kind={kind} />
-    <section className={`${styles.section} ${styles.budget}`} aria-labelledby="budget-heading"><Photo index={1} haldi /><div><h2 id="budget-heading">What goes into<br /><em>your quote.</em></h2><p>{data.pricing}</p><Cta>Discuss your budget</Cta></div></section>
+    <section className={`${styles.section} ${styles.budget}`} aria-labelledby="budget-heading"><Photo index={1} haldi /><div><h2 id="budget-heading">{kind === "photography" ? "Wedding photography packages & costs." : "Wedding videography packages & costs."}</h2><p>{data.pricing}</p><Cta>Discuss your budget</Cta></div></section>
     <WeddingEnquiry inquiry={data.path.slice(1)} coverage={kind === "photography" ? "Photography" : "Videography"} /><Faqs faqs={data.faqs} kind={kind} /><OtherDiscipline kind={kind} />
   </main>;
 }

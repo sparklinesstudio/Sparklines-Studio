@@ -6,13 +6,13 @@ import { weddingHeroPhoto } from "@/data/weddingMedia";
 export const weddingTitle = "Wedding Video and Photo Shoot in India";
 export const weddingDescription = "Wedding photography and videography across India. From haldi and mehndi to your wedding day, discover candid photographs and heartfelt films by Sparklines Studio.";
 
-export function weddingMetadata(title: string, description: string, path: string): Metadata {
+export function weddingMetadata(title: string, description: string, path: string, relatedKeywords: readonly string[] = []): Metadata {
   const fullTitle = `${title} | Sparklines Weddings`;
   const photo = weddingHeroPhoto(path.split("/").pop());
   const image = { url: photo.src, width: photo.width, height: photo.height, alt: title };
   return {
     title: fullTitle, description,
-    keywords: [title, "wedding photography India", "wedding videography India", "Sparklines Weddings"],
+    keywords: [title, ...relatedKeywords, "wedding photography India", "wedding videography India", "Sparklines Weddings"],
     alternates: { canonical: absoluteUrl(path) },
     openGraph: { title: fullTitle, description, url: absoluteUrl(path), siteName: "Sparklines Weddings", type: "website", locale: "en_IN", images: [image] },
     twitter: { card: "summary_large_image", title: fullTitle, description, images: [image.url] },
