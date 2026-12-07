@@ -37,9 +37,8 @@
 .lightCta { background: var(--w-paper); border-color: var(--w-paper); color: var(--w-maroon); }
 .textLink { display: inline-flex; align-items: center; gap: 15px; border-bottom: 1px solid currentColor; padding-bottom: 4px; margin-top: 18px; font-size: 13px; }
 .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; align-items: center; }
-.introPhotos { position: relative; padding: 0 15% 90px 0; }
-.introPhotos > img:first-child { width: 100%; aspect-ratio: .72; object-fit: cover; }
-.introPhotos > img:last-child { position: absolute; right: 0; bottom: 0; width: 48%; aspect-ratio: .8; object-fit: cover; border: 8px solid var(--w-paper); }
+.introPhotos, .transitionRow { display: flex; align-items: flex-start; gap: clamp(10px, 1.2vw, 22px); }
+.introPhotos > img, .transitionRow > img { display: block; flex-basis: 0; min-width: 0; width: 0; height: auto; object-fit: contain; }
 .intro h2 { font-size: clamp(40px, 4.2vw, 68px); margin-bottom: 22px; }
 .introCopy > p, .planning p, .budget p { font-size: 15px; line-height: 1.8; max-width: 570px; }
 .scope { border-top: 1px solid var(--w-rule); margin-top: 23px; padding-top: 21px; }
@@ -159,16 +158,13 @@
 .galleryBody { padding: 0 4.5vw 90px; }
 .wordMask { display: inline-block; overflow: clip; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
 .wordMask > span { display: inline-block; }
-.transitionBand { height: clamp(170px, 21vw, 330px); display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 12px; overflow: hidden; background: var(--w-maroon); padding-block: 12px; }
-.transitionBand > div { overflow: hidden; min-width: 0; height: calc(100% + 140px); margin-top: -70px; }
-.transitionBand img { width: 100%; height: 100%; object-fit: cover; }
+.transitionBand { padding: 0 4.5vw clamp(32px, 4vw, 64px); background: var(--w-paper); }
 @media (min-width: 1700px) { .hero { min-height: 860px; } }
 @media (max-width: 1100px) {
   .megaMenu { grid-template-columns: 1fr 1.25fr; gap: 45px; }
   .megaPhoto { display: none; }
   .hero { min-height: 720px; }
   .intro { gap: 5vw; }
-  .introPhotos { padding-bottom: 70px; }
   .navLinks .quickNav { display: none; }
   .enquiry { gap: 4vw; grid-template-columns: .75fr 1.25fr; }
   .enquiryAside { min-height: 640px; padding: 25px; }
@@ -194,9 +190,7 @@
   .heroMotion > span { max-width: 210px; }
   .cta { font-size: 12px; padding: 14px 19px; gap: 20px; }
   .intro { grid-template-columns: 1fr; gap: 38px; }
-  .introPhotos { padding: 0 22% 45px 0; }
-  .introPhotos > img:first-child { aspect-ratio: .95; }
-  .introPhotos > img:last-child { width: 42%; aspect-ratio: .8; border-width: 6px; }
+  .transitionBand { padding-inline: 22px; }
   .intro h2 { font-size: 43px; }
   .scope h3 { font-size: 28px; }
   .sectionHeading { grid-template-columns: 1fr; gap: 22px; margin-bottom: 30px; }
@@ -249,6 +243,7 @@
   .megaServices > div { grid-template-columns: 1fr 1fr; }
   .megaPrimary > a { font-size: 29px; }
   .section { padding: 52px 18px; }
+  .transitionBand { padding-inline: 18px; }
   .intro h2 { font-size: 39px; }
   .formGrid { grid-template-columns: 1fr; gap: 20px; }
   .form { padding: 26px 19px; }

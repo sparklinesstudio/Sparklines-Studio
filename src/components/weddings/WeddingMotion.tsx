@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { useStudioMotion } from "@/components/studio/StudioMotion";
 import { weddingPhoto } from "@/data/weddingMedia";
@@ -27,7 +27,7 @@ export function WeddingMotion() {
         observer.unobserve(element);
       }
     }, { threshold: .08, rootMargin: "0px 0px -30px 0px" });
-    main.querySelectorAll<HTMLElement>("h1, h2, h3, p, [data-wedding-tile], [class*='serviceCard'], [class*='introPhotos'] > img, [class*='planning'] > img, [class*='budget'] > img, [class*='faqPhoto'] img").forEach(element => {
+    main.querySelectorAll<HTMLElement>("h1, h2, h3, p, [data-wedding-tile], [class*='serviceCard'], [data-wedding-photo-row], [class*='planning'] > img, [class*='budget'] > img, [class*='faqPhoto'] img").forEach(element => {
       if (!element.closest("form, dialog, [class*='masonryItem']") || element.hasAttribute("data-wedding-tile")) observer.observe(element);
     });
     return () => { observer.disconnect(); animations.forEach(animation => animation.cancel()); };
@@ -36,11 +36,6 @@ export function WeddingMotion() {
 }
 
 export function WeddingTransition({ offset = 0 }: { offset?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
   const { enabled } = useStudioMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const left = useTransform(scrollYProgress, [0, 1], [-70, 70]);
-  const right = useTransform(scrollYProgress, [0, 1], [70, -70]);
-  const scale = useTransform(scrollYProgress, [0, .5, 1], [1.18, 1, 1.18]);
-  return <div ref={ref} className={styles.transitionBand} aria-hidden="true">{[weddingPhoto("pre-wedding", 11 + offset), weddingPhoto("haldi", 2 + offset), weddingPhoto("pre-wedding", 29 + offset)].map((photo, index) => <motion.div key={photo.src} style={enabled ? { y: index === 1 ? right : left, scale } : undefined}><Image src={photo.src} alt="" width={photo.width} height={photo.height} unoptimized loading="lazy" /></motion.div>)}</div>;
+  return <motion.div className={styles.transitionBand} aria-hidden="true" initial={false} whileInView={enabled ? { opacity: [0, 1], y: [28, 0] } : undefined} viewport={{ once: true, amount: .15 }} transition={{ duration: .85, ease: [.16, 1, .3, 1] }}><div className={styles.transitionRow}>{[weddingPhoto("pre-wedding", 11 + offset), weddingPhoto("haldi", 2 + offset), weddingPhoto("pre-wedding", 29 + offset)].map(photo => <Image key={photo.src} src={photo.src} alt="" width={photo.width} height={photo.height} style={{ flexGrow: photo.width / photo.height }} unoptimized loading="lazy" />)}</div></motion.div>;
 }
