@@ -71,6 +71,7 @@ export function Curtains({
 
   const [state, setState] = useState<TransitionState>("idle");
   const [activeEffect, setActiveEffect] = useState<CurtainEffect>(effect);
+  const [weddingTransition, setWeddingTransition] = useState(false);
   const [responsiveCols, setResponsiveCols] = useState(columnCount);
   const panelCount = activeEffect === "bands" ? 3 : responsiveCols;
 
@@ -149,6 +150,7 @@ export function Curtains({
         pendingPathRef.current = href.split("?")[0].split("#")[0];
       }
 
+      setWeddingTransition([currentPathname, pendingPathRef.current].some(path => path === "/wedding-video-and-photo-shoot-in-india" || path?.startsWith("/weddings/")));
       setState("covering");
 
       const coverDuration =
@@ -265,7 +267,7 @@ export function Curtains({
           style={{ willChange: "transform" }}
           aria-hidden="true"
         >
-          {activeEffect === "bands" && <PageTransitionBands state={state} color={color} accentColor={accentColor} duration={duration} stagger={stagger} />}
+          {activeEffect === "bands" && <PageTransitionBands state={state} color={weddingTransition ? "#651d2c" : color} accentColor={weddingTransition ? "#233d32" : accentColor} duration={duration} stagger={stagger} wedding={weddingTransition} />}
           {/* Columns Curtain Effect (Fluid Staggered Slats) */}
           {activeEffect === "columns" && (
             <div className="relative flex w-full h-full">

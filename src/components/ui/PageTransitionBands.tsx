@@ -10,11 +10,11 @@ function TransitionGlyph({ index }: { index: number }) {
   return <svg className={styles.spark} viewBox="0 0 100 100" aria-hidden="true"><path d="m50 0 9 29 24-20-12 29 29 12-29 9 20 24-29-12L50 100l-9-29-24 20 12-29L0 50l29-9L9 17l29 12Z" fill="currentColor" /><circle cx="50" cy="50" r="15" fill="var(--band-dot)" /></svg>;
 }
 
-export function PageTransitionBands({ state, color, accentColor, duration, stagger }: { state: "covering" | "covered" | "revealing"; color: string; accentColor: string; duration: number; stagger: number }) {
+export function PageTransitionBands({ state, color, accentColor, duration, stagger, wedding = false }: { state: "covering" | "covered" | "revealing"; color: string; accentColor: string; duration: number; stagger: number; wedding?: boolean }) {
   const bands = [
-    { word: "IDENTITY", background: "#f3f3ef", foreground: "#11130f", tilt: -3 },
-    { word: "SPEED", background: accentColor, foreground: "#fff1e6", tilt: 3 },
-    { word: "SALES", background: color, foreground: "#e4e9ff", tilt: -2 },
+    { word: wedding ? "TOGETHER" : "IDENTITY", background: wedding ? "#faf4e8" : "#f3f3ef", foreground: wedding ? "#651d2c" : "#11130f", tilt: -3 },
+    { word: wedding ? "ALWAYS" : "SPEED", background: accentColor, foreground: wedding ? "#efc566" : "#fff1e6", tilt: 3 },
+    { word: wedding ? "FOREVER" : "SALES", background: color, foreground: wedding ? "#faf4e8" : "#e4e9ff", tilt: -2 },
   ];
 
   return <div className={styles.overlay} data-page-transition={state} aria-hidden="true">

@@ -6,6 +6,7 @@ import { PORTFOLIO_DATA } from "@/data/portfolioData";
 import { searchCaseHref, searchCaseStudies } from "@/data/searchCaseStudies";
 import { listPublicBlogSitemapEntries } from "@/lib/blog/public";
 import { BLOG_FOLDERS } from "@/lib/blog/taxonomy";
+import { weddingCelebrations, weddingHome, weddingHref } from "@/data/weddings";
 
 // Always read MongoDB at request time: publish, unpublish, trash and scheduling
 // are reflected without a deployment or a manually edited URL list.
@@ -23,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/video-gallery",
     "/contact",
     "/about",
+    weddingHome,
+    ...weddingCelebrations.map(weddingHref),
     "/b2b-seo-company-kolkata",
     "/saas-seo-agency-kolkata",
     "/privacy-policy",
