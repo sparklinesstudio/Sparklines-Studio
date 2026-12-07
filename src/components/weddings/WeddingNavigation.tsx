@@ -16,6 +16,15 @@ export function WeddingNavigation() {
   const pathname = usePathname();
   const id = useId();
   useEffect(() => {
+    const element = header.current;
+    if (!element) return;
+    const update = () => element.parentElement?.style.setProperty("--w-header-height", `${element.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
     const outside = (event: PointerEvent) => { if (!header.current?.contains(event.target as Node)) setOpen(false); };
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && open) { setOpen(false); trigger.current?.focus(); } };
     document.addEventListener("pointerdown", outside);
@@ -27,6 +36,10 @@ export function WeddingNavigation() {
   return <header ref={header} className={styles.navigation} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) close(); }}>
     <Link href={weddingHome} className={styles.logo} onClick={close} aria-label="Sparklines Weddings home"><Image src="/logo.png" alt="Sparklines Studio" width={3755} height={1113} unoptimized preload /></Link>
     <nav aria-label="Wedding navigation" className={styles.navLinks}>
+      <Link href={weddingPhotography} onClick={close} aria-current={pathname === weddingPhotography ? "page" : undefined}>Photography</Link>
+      <Link href={weddingVideography} onClick={close} aria-current={pathname === weddingVideography ? "page" : undefined}>Films</Link>
+      <Link href="/weddings/pre-wedding-photo-video-shoot-india" className={styles.quickNav} onClick={close}>Pre-wedding</Link>
+      <Link href="/weddings/destination-wedding-photography-videography-india" className={styles.quickNav} onClick={close}>Destinations</Link>
       <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>Services <ChevronDown size={14} aria-hidden="true" /></button>
       <Link href={weddingGallery} onClick={close} aria-current={pathname === weddingGallery ? "page" : undefined}>Gallery</Link>
       <a href="#wedding-enquiry" className={styles.navEnquiry} onClick={close}>Get a quote <ArrowUpRight size={14} aria-hidden="true" /></a>

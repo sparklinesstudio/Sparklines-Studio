@@ -32,6 +32,8 @@
 .brand { display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0; color: inherit; text-decoration: none; }
 .brandLogo { display: block; width: 154px; height: auto; }
 .footer .brand { padding: 11px 15px; background: var(--w-paper); border-radius: 2px; }
+.footer .brandLogo { width: 210px; }
+.footerPhones { display: flex; flex-wrap: wrap; gap: 16px 28px; font-size: 13px; }
 .nav { display: flex; gap: clamp(20px, 3vw, 50px); font-size: 12px; }
 .nav a { padding: 8px 0; border-bottom: 1px solid transparent; transition: border-color .2s; }
 .nav a:hover { border-color: currentColor; }

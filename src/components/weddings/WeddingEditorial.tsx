@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Plus } from "lucide-react";
-import { AmbientVideo, MotionSwitch, Reveal } from "@/components/studio/StudioMotion";
+import { AmbientVideo, Reveal } from "@/components/studio/StudioMotion";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { weddingCelebrations, weddingFaqs, weddingGallery, weddingHome, weddingHref, weddingPhotography, weddingVideography, relatedWeddingPages, type WeddingCelebration, type WeddingFaq } from "@/data/weddings";
 import { weddingGalleryAssets, weddingHeroPhoto, weddingPhoto, weddingPhotos, weddingVideos, type WeddingGalleryAsset } from "@/data/weddingMedia";
@@ -10,6 +10,8 @@ import { weddingDescription, weddingGraph, weddingTitle } from "@/lib/weddingMet
 import { absoluteUrl, websiteId } from "@/lib/structuredData";
 import { WeddingForm } from "./WeddingForm";
 import { WeddingMasonry } from "./WeddingMasonry";
+import { WeddingTransition } from "./WeddingMotion";
+import { WeddingWords } from "./WeddingWords";
 import styles from "./wedding-editorial.module.css";
 
 function Photo({ index = 0, haldi = false, className = "" }: { index?: number; haldi?: boolean; className?: string }) {
@@ -28,8 +30,8 @@ function Hero({ kind, celebration }: { kind?: WeddingDiscipline; celebration?: W
   return <section className={styles.hero} aria-labelledby="wedding-title">
     {celebration ? <Image className={styles.heroMedia} src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} unoptimized preload /> : <AmbientVideo className={styles.heroMedia} src={film.src} poster={film.poster ?? photo.src} />}
     <div className={styles.heroGradient} />
-    <div className={styles.heroCopy}><h1 id="wedding-title">{data ? <>{kind === "photography" ? "Wedding Photoshoot" : "Wedding Videoshoot"}{" "}<em>Company In India</em></> : celebration ? celebration.title : <>Wedding Photography{" "}<em>& Videography In India</em></>}</h1><p>{data?.hero ?? celebration?.intro ?? "Photography and films for your wedding, from the first celebration to the reception. Based in Kolkata. Available for shoots across India."}</p><div className={styles.heroActions}><Cta /><Link href={weddingGallery}>See our work <ArrowDown size={16} aria-hidden="true" /></Link></div></div>
-    {!celebration && <div className={styles.heroMotion}><MotionSwitch /><a href="#wedding-work">Explore our work <ArrowDown size={15} aria-hidden="true" /></a></div>}
+    <div className={styles.heroCopy}><h1 id="wedding-title">{data ? <><WeddingWords text={kind === "photography" ? "Wedding Photoshoot" : "Wedding Videoshoot"} />{" "}<em><WeddingWords text="Company In India" /></em></> : celebration ? <WeddingWords text={celebration.title} /> : <><WeddingWords text="Wedding Photography" />{" "}<em><WeddingWords text="& Videography In India" /></em></>}</h1><p>{data?.hero ?? celebration?.intro ?? "Photography and films for your wedding, from the first celebration to the reception. Based in Kolkata. Available for shoots across India."}</p><div className={styles.heroActions}><Cta /><Link href={weddingGallery}>See our work <ArrowDown size={16} aria-hidden="true" /></Link></div></div>
+    {!celebration && <div className={styles.heroMotion}><a href="#wedding-work">Explore our work <ArrowDown size={15} aria-hidden="true" /></a></div>}
   </section>;
 }
 
@@ -62,9 +64,9 @@ export function WeddingDisciplinePage({ kind }: { kind: WeddingDiscipline }) {
   const data = weddingLandings[kind];
   return <main id="main-content"><StructuredData id="wedding-service-schema" data={weddingGraph(data.title, data.description, data.path, data.faqs, kind === "photography" ? "Wedding photography" : "Wedding videography")} /><Hero kind={kind} />
     <section className={`${styles.section} ${styles.intro}`} aria-labelledby="intro-heading"><div className={styles.introPhotos}><Photo index={kind === "photography" ? 4 : 27} /><Photo index={3} haldi /></div><Reveal className={styles.introCopy}><h2 id="intro-heading">{data.introTitle}</h2><p>{data.intro}</p>{data.details.map(([heading, body]) => <div className={styles.scope} key={heading}><h3>{heading}</h3><p>{body}</p></div>)}<Cta>Check availability</Cta></Reveal></section>
-    <Services kind={kind} />
+    <WeddingTransition /><Services kind={kind} />
     <section className={`${styles.section} ${styles.planning}`} aria-labelledby="planning-heading"><Reveal><h2 id="planning-heading">{data.planningTitle}</h2><p>{data.planning}</p><h3>Planning a destination wedding?</h3><p>Whether it’s a wedding in your hometown or a celebration in Rajasthan, Goa, Kerala or another part of India, we confirm the crew, travel and venue access before booking.</p><Link href="/weddings/destination-wedding-photography-videography-india" className={styles.textLink}>Destination wedding coverage <ArrowUpRight size={16} aria-hidden="true" /></Link></Reveal><Photo index={kind === "photography" ? 23 : 42} /></section>
-    <Work kind={kind} />
+    <WeddingTransition offset={5} /><Work kind={kind} />
     <section className={`${styles.section} ${styles.budget}`} aria-labelledby="budget-heading"><Photo index={1} haldi /><div><h2 id="budget-heading">What goes into<br /><em>your quote.</em></h2><p>{data.pricing}</p><Cta>Discuss your budget</Cta></div></section>
     <WeddingEnquiry inquiry={data.path.slice(1)} coverage={kind === "photography" ? "Photography" : "Videography"} /><Faqs faqs={data.faqs} kind={kind} /><OtherDiscipline kind={kind} />
   </main>;

@@ -24,7 +24,7 @@ export function weddingGraph(title: string, description: string, path: string, f
   const trail = [{ name: "Sparklines Weddings", path: weddingHome }, ...(path === weddingHome ? [] : [{ name: title, path }])];
   return { "@context": "https://schema.org", "@graph": [
     { "@type": "Service", "@id": `${url}#service`, name: title, serviceType, description, url,
-      image: weddingHeroPhoto(path.split("/").pop()).src, provider: { "@id": organizationId }, areaServed: { "@type": "Country", name: "India" }, mainEntityOfPage: { "@id": `${url}#webpage` } },
+      image: absoluteUrl(weddingHeroPhoto(path.split("/").pop()).src), provider: { "@id": organizationId }, areaServed: { "@type": "Country", name: "India" }, mainEntityOfPage: { "@id": `${url}#webpage` } },
     { "@type": ["WebPage", "FAQPage"], "@id": `${url}#webpage`, name: title, description, url, inLanguage: "en-IN",
       isPartOf: { "@id": websiteId }, about: { "@id": `${url}#service` }, breadcrumb: { "@id": `${url}#breadcrumbs` },
       mainEntity: faqs.map(([question, answer]) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })) },

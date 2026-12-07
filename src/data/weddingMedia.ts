@@ -1,4 +1,5 @@
 import imported from "./importedWeddingMedia.json";
+import { cachedMediaUrl } from "@/lib/mediaDelivery";
 
 export type WeddingMediaGroup = "films" | "pre-wedding" | "haldi";
 export interface WeddingMediaAsset {
@@ -23,7 +24,7 @@ export interface WeddingMediaPost {
   complete: boolean;
 }
 
-export const weddingMedia = imported as WeddingMediaPost[];
+export const weddingMedia: WeddingMediaPost[] = (imported as WeddingMediaPost[]).map(post => ({ ...post, assets: post.assets.map(asset => ({ ...asset, src: cachedMediaUrl(asset.src), ...(asset.poster ? { poster: cachedMediaUrl(asset.poster) } : {}) })) }));
 export const weddingFilms = weddingMedia.filter(post => post.group === "films");
 export const weddingAlbums = weddingMedia.filter(post => post.group !== "films").sort((a, b) => (a.group === "haldi" ? 1 : 0) - (b.group === "haldi" ? 1 : 0));
 export const weddingPhotos = weddingAlbums.flatMap(post => post.assets.filter(asset => asset.type === "image").map(asset => ({ ...asset, code: post.code, group: post.group, sourceUrl: post.sourceUrl })));
