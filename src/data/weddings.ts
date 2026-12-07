@@ -1,4 +1,9 @@
 export const weddingHome = "/wedding-video-and-photo-shoot-in-india";
+export const weddingPhotography = "/wedding-photoshoot-company-in-india";
+export const weddingVideography = "/wedding-videoshoot-company-in-india";
+export const weddingGallery = "/weddings/gallery";
+export const weddingBudgets = ["Under ₹50,000", "Under ₹1.5 lakh", "Under ₹3 lakh", "Under ₹5 lakh", "More than ₹5 lakh"] as const;
+export const weddingShootTypes = ["Haldi", "Mehndi", "Sangeet", "Engagement", "Pre-wedding", "The wedding day", "Reception", "Destination weddings"] as const;
 export const weddingArtwork = "/weddings/indian-wedding-garden.webp";
 
 export type WeddingMotif = "flower" | "henna" | "music" | "rings" | "sun" | "lotus" | "palace" | "spark";

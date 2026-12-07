@@ -27,6 +27,11 @@ export const weddingMedia = imported as WeddingMediaPost[];
 export const weddingFilms = weddingMedia.filter(post => post.group === "films");
 export const weddingAlbums = weddingMedia.filter(post => post.group !== "films").sort((a, b) => (a.group === "haldi" ? 1 : 0) - (b.group === "haldi" ? 1 : 0));
 export const weddingPhotos = weddingAlbums.flatMap(post => post.assets.filter(asset => asset.type === "image").map(asset => ({ ...asset, code: post.code, group: post.group, sourceUrl: post.sourceUrl })));
+export const weddingVideos = weddingMedia.flatMap(post => post.assets.filter(asset => asset.type === "video").map(asset => ({ ...asset, code: post.code, group: post.group, sourceUrl: post.sourceUrl })));
+export type WeddingGalleryAsset = WeddingMediaAsset & { sourceUrl: string; group: WeddingMediaGroup };
+
+// Alternate films and photographs without hiding any collection behind tabs.
+export const weddingGalleryAssets: WeddingGalleryAsset[] = weddingPhotos.flatMap((photo, index) => [photo, ...(index % 6 === 2 && weddingVideos[Math.floor(index / 6)] ? [weddingVideos[Math.floor(index / 6)]] : [])]);
 
 export function weddingPhoto(group?: WeddingMediaGroup, index = 0) {
   const photos = group ? weddingPhotos.filter(photo => photo.group === group) : weddingPhotos;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { findServiceInquiry } from "@/lib/serviceInquiry";
+import { weddingBudgets, weddingShootTypes } from "@/data/weddings";
 
 export const runtime = "nodejs";
 
@@ -16,13 +17,25 @@ export async function POST(request: Request) {
     const phone = clean(body.number, 40);
     const website = clean(body.website, 500);
     const service = selected?.name || clean(body.service, 200) || "General consultation";
-    const message = clean(body.message, 10000);
+    let message = clean(body.message, 10000);
     const submittedPath = clean(body.sourcePage, 300);
     const sourcePage = /^\/[a-zA-Z0-9/_-]*$/.test(submittedPath)
       ? new URL(submittedPath, request.url).toString()
       : "Not provided";
 
-    if (!name || (selected ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) : !phone)) {
+    if (selected?.wedding) {
+      if (!name || !/^[+\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))) {
+        return NextResponse.json({ success: false, message: "Please add your name and a valid phone number." }, { status: 400 });
+      }
+      const details = body.weddingDetails;
+      const location = clean(details?.location, 300);
+      const budget = clean(details?.budget, 100);
+      const celebrations = details?.celebrations;
+      if (!location || !weddingBudgets.some(item => item === budget) || !Array.isArray(celebrations) || !celebrations.length || celebrations.length > weddingShootTypes.length || !celebrations.every(item => weddingShootTypes.some(type => type === item))) {
+        return NextResponse.json({ success: false, message: "Please choose your shoot type, location and budget." }, { status: 400 });
+      }
+      message = [`Location: ${location}`, `Shoot types: ${[...new Set(celebrations)].join(", ")}`, `Budget: ${budget}`, `Coverage: ${clean(details.coverage, 100) || service}`].join("\n");
+    } else if (!name || (selected ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) : !phone)) {
       return NextResponse.json({ success: false, message: selected ? "Please add your name and a valid email address." : "Name and phone number are required." }, { status: 400 });
     }
     if (selected && !message) {

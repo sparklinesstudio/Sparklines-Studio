@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { WeddingCelebrationPage } from "@/components/weddings/WeddingPage";
+import { WeddingCelebrationPage } from "@/components/weddings/WeddingEditorial";
 import { weddingBySlug, weddingCelebrations, weddingHref } from "@/data/weddings";
 import { weddingMetadata } from "@/lib/weddingMetadata";
 

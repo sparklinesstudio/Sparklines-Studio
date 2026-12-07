@@ -19,11 +19,11 @@ export function weddingMetadata(title: string, description: string, path: string
   };
 }
 
-export function weddingGraph(title: string, description: string, path: string, faqs: readonly WeddingFaq[]) {
+export function weddingGraph(title: string, description: string, path: string, faqs: readonly WeddingFaq[], serviceType = "Wedding photography and videography") {
   const url = absoluteUrl(path);
   const trail = [{ name: "Sparklines Weddings", path: weddingHome }, ...(path === weddingHome ? [] : [{ name: title, path }])];
   return { "@context": "https://schema.org", "@graph": [
-    { "@type": "Service", "@id": `${url}#service`, name: title, serviceType: "Wedding photography and videography", description, url,
+    { "@type": "Service", "@id": `${url}#service`, name: title, serviceType, description, url,
       image: weddingHeroPhoto(path.split("/").pop()).src, provider: { "@id": organizationId }, areaServed: { "@type": "Country", name: "India" }, mainEntityOfPage: { "@id": `${url}#webpage` } },
     { "@type": ["WebPage", "FAQPage"], "@id": `${url}#webpage`, name: title, description, url, inLanguage: "en-IN",
       isPartOf: { "@id": websiteId }, about: { "@id": `${url}#service` }, breadcrumb: { "@id": `${url}#breadcrumbs` },

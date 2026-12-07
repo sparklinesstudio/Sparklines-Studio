@@ -150,7 +150,7 @@ export function Curtains({
         pendingPathRef.current = href.split("?")[0].split("#")[0];
       }
 
-      setWeddingTransition([currentPathname, pendingPathRef.current].some(path => path === "/wedding-video-and-photo-shoot-in-india" || path?.startsWith("/weddings/")));
+      setWeddingTransition([currentPathname, pendingPathRef.current].some(path => path === "/wedding-video-and-photo-shoot-in-india" || path === "/wedding-photoshoot-company-in-india" || path === "/wedding-videoshoot-company-in-india" || path?.startsWith("/weddings/")));
       setState("covering");
 
       const coverDuration =

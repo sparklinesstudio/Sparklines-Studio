@@ -1,0 +1,7 @@
+import { WeddingDisciplinePage } from "@/components/weddings/WeddingEditorial";
+import { weddingLandings } from "@/data/weddingLandings";
+import { weddingMetadata } from "@/lib/weddingMetadata";
+
+const page = weddingLandings.videography;
+export const metadata = weddingMetadata(page.title, page.description, page.path);
+export default function Page() { return <WeddingDisciplinePage kind="videography" />; }
