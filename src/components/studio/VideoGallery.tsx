@@ -54,6 +54,7 @@ export function VideoGallery() {
             <span>{videos.length} {videos.length === 1 ? "film" : "films"}</span>
           </div>
           <div className="video-gallery-grid">{videos.map(video => <VideoCard key={video.id} video={video} />)}</div>
+          {category === "Clothing" && <p className="gallery-boutique-links">Planning a collection launch? Explore <Link href="/boutique-video-production-company-kolkata">boutique video production in Kolkata</Link> or see how <Link href="/best-marketing-company-for-boutiques">boutique marketing</Link> can put the films to work.</p>}
         </section>;
       })}
       <Link className="video-gallery-contact" href="/contact">Send a film brief with your references <ArrowUpRight size={18} /></Link>

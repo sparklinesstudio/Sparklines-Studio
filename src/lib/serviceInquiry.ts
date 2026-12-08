@@ -19,6 +19,8 @@ export function findServiceInquiry(value: unknown): ServiceInquiry | undefined {
   }
   if (value === "b2b-seo-company-kolkata") return { slug: value, name: "B2B SEO Company Kolkata", prompt: "Tell us which B2B services and buyers you want to reach.", seo: true };
   if (value === "saas-seo-agency-kolkata") return { slug: value, name: "SaaS SEO Agency Kolkata", prompt: "Tell us about your SaaS product, target buyers and demo goals.", seo: true };
+  if (value === "boutique-video-production-company-kolkata") return { slug: value, name: "Boutique Video Production Company Kolkata", prompt: "Tell us about the collection, launch date, where the films will run and the formats you need." };
+  if (value === "best-marketing-company-for-boutiques") return { slug: value, name: "Boutique Marketing", prompt: "Tell us what you sell, where customers buy, which channels you use and what you want to improve." };
   const seo = seoBuyingPageForInquiry(value);
   if (seo) return { slug: seo.slug, name: seo.name, prompt: seo.inquiry.prompt, seo: true };
   if (typeof value !== "string") return undefined;

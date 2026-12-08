@@ -22,6 +22,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/blog",
     ...BLOG_FOLDERS.map((folder) => `/blog/${folder.slug}`),
     "/video-gallery",
+    "/boutique-video-production-company-kolkata",
+    "/best-marketing-company-for-boutiques",
     "/contact",
     "/about",
     weddingHome,

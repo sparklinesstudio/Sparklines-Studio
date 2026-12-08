@@ -87,3 +87,5 @@
 .video-gallery-grid .video-gallery-card-wide{grid-column:1/-1;transform:none}
 .video-gallery-card-wide .video-gallery-media{aspect-ratio:16/9}
 .video-gallery-card-wide .video-gallery-media video{object-fit:contain}
+.gallery-boutique-links{margin:35px 0 0;font:400 clamp(17px,2vw,26px)/1.4 var(--font-instrument-serif),Georgia,serif;max-width:840px}
+.gallery-boutique-links a{text-decoration:underline;text-decoration-color:#073bff;text-underline-offset:4px}
