@@ -2,6 +2,8 @@
 
 Use this document when building or redesigning public marketing and service pages. The working reference is `/ai-seo-agency-kolkata`. Carry the visual language and interaction patterns into new pages, then write the content and choose the illustrations for the actual brief.
 
+The boutique pages (`/boutique-video-production-company-kolkata` and `/best-marketing-company-for-boutiques`) keep the editorial type, colour fields, full-width layout and conversion structure but use clothing films from the existing video gallery as section artwork. Their heroes and section visuals have no mascots or decorative SVGs. Films play muted, loop, start when visible and pause offscreen; they show no playback controls, progress bar, timestamp or film labels. Keep poster frames for loading and reduced-motion preferences.
+
 This is a repository implementation guide. Update it when the approved visual system changes. Admin screens, dashboards, articles and case studies can retain their established layouts unless their brief calls for this treatment.
 
 ## Design intent
